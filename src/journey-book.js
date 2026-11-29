@@ -1,7 +1,7 @@
 // Voyage reader: result first, then each image and its record on the same page.
-import { PLACES, SIGHTS } from './voyage.js?v=v30.42.0-01cc667';
-import { stamp } from './album.js?v=v30.42.0-01cc667';
-import { pickDrawn, arriveDrawn, sealOf } from './illus.js?v=v30.42.0-01cc667';   // v28.18 키위가 그린 그림 · v30.18 낙서·도장
+import { PLACES, SIGHTS } from './voyage.js?v=v30.43.0-2321758';
+import { stamp } from './album.js?v=v30.43.0-2321758';
+import { pickDrawn, arriveDrawn, sealOf } from './illus.js?v=v30.43.0-2321758';   // v28.18 키위가 그린 그림 · v30.18 낙서·도장
 
 export function diaryLeaves(text, size = 90) {
   const chars = Array.from(text || ''), leaves = [];

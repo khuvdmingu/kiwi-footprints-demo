@@ -9,17 +9,19 @@
 //  · 바다 색은 그림에서 뽑은 얕은·중간·깊은 세 빛깔. 너울은 방향·길이·빠르기가 다른 세 갈래가 묶음(세트)으로 들쭉날쭉 온다 (기계적인 줄무늬 X)
 //  · 바위 2.5D: 바위 있는 땅 ÷ 바위 없는 모래의 밝기 비율을 그림에 곱한다 (윗면·해 쪽 밝게, 반대쪽·드리운 그림자 짙게) + 들이치는 물의 물보라
 import * as THREE from 'three';
-import { Sim } from '../sandsim/sim.js?v=v30.42.0-01cc667';
-import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.42.0-01cc667';
-import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.42.0-01cc667';
-import { buildRocks } from './rocks3d.js?v=v30.42.0-01cc667';
-import { artAt } from '../atmos.js?v=v30.42.0-01cc667';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
-import { skyAt } from '../gfx3d/sky.js?v=v30.42.0-01cc667';    // 시간대의 밤·노을 정도
+import { Sim } from '../sandsim/sim.js?v=v30.43.0-2321758';
+import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.43.0-2321758';
+import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.43.0-2321758';
+import { buildRocks } from './rocks3d.js?v=v30.43.0-2321758';
+import { artAt } from '../atmos.js?v=v30.43.0-2321758';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
+import { skyAt } from '../gfx3d/sky.js?v=v30.43.0-2321758';    // 시간대의 밤·노을 정도
 
 const ART = { day: '', sunset: '-sunset', night: '-night', dawn: '-dawn' };   // 시간대 그림 파일 꼬리표
 const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const SUN = new THREE.Vector3(0.45, 0.78, -0.45).normalize();   // 그림의 빛 (오른쪽 위에서)
 //  너울 세 갈래의 [방향 x, 방향 z, 물결 수 K, 빠르기 S] — 아래 셰이더 swells() 와 같은 값 (윤슬이 물마루를 타는 데 쓴다 — glintAt)
+//  물가 거품 띠 (계획 2단계): on = 0 이면 예전처럼 그림을 통째로 민다 · gap = 거품이 물가선에서 이만큼(세계) 뒤처지면 다 스러진다
+export const FOAM = { on: 1, gap: 0.9 };
 export const SWELLS = [[0.32, -1, 1.05, 1.7], [-0.32, -1, 1.2, 1.85], [-0.06, -1, 0.75, 1.3]];
 
 const GRID_GLSL = (g) => /* glsl */`
@@ -62,8 +64,16 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
   uniform sampler2D uDryB, uArtB, uSeaPB; uniform float uMixB, uCaus;   // 시간대 그림: 지금 판(uDry·uArt·uSeaP)에 넘어가는 판(…B)을 uMixB 만큼 섞는다 (2026-11-28 — 노을·밤에도 새 물)
   vec4 dryT(vec2 uv) { vec4 a = texture(uDry, uv); return uMixB > .002 ? mix(a, texture(uDryB, uv), uMixB) : a; }
   uniform sampler2D uArt, uSeaP, uEdgeOff;   // 원래 그림 · 바위 지운 바다 판 · 칸 줄마다 물가선이 그려진 물가선에서 밀린 거리(세계, + = 바다 쪽)
-  float edgeOff(float x) { float f = x * GRID.x - .5; int i = int(floor(f)); float r = f - floor(f);
-    return mix(texelFetch(uEdgeOff, ivec2(clamp(i, 0, int(GRID.x) - 1), 0), 0).r, texelFetch(uEdgeOff, ivec2(clamp(i + 1, 0, int(GRID.x) - 1), 0), 0).r, r); }
+  //  r = 빠질 때는 천천히 따라가는 물가선(거품이 남는 자리) · g = 지금 물가선
+  vec2 edgeOff2(float x) { float f = x * GRID.x - .5; int i = int(floor(f)); float r = f - floor(f);
+    return mix(texelFetch(uEdgeOff, ivec2(clamp(i, 0, int(GRID.x) - 1), 0), 0).rg, texelFetch(uEdgeOff, ivec2(clamp(i + 1, 0, int(GRID.x) - 1), 0), 0).rg, r); }
+  float edgeOff(float x) { return edgeOff2(x).r; }
+  //  거품 띠 판 (assets/<판>-foam.webp — tools/foam-layer.py, 2026-11-29): 위 칸 = 거품을 지운 바다 색 · 아래 칸 = 거품인 정도(옅은 물막 ~ 흰 가닥).
+  //  거품의 모습 = 원래 바다 판 − 거품 지운 색. 그 차이를 그대로 얹으면 원래 그림, 덜 얹으면 거품이 스러진다 → 물빛과 거품을 따로 움직일 수 있다
+  uniform sampler2D uFoamT; uniform float uFoamOk;
+  const float FOAM_GAP = ${FOAM.gap.toFixed(3)};   // 거품이 물가선에서 이만큼(세계) 뒤처지면 다 스러진다
+  vec3 foamSea(vec2 uv) { return texture(uFoamT, vec2(uv.x, .5 + clamp(uv.y, .003, .997) * .5)).rgb; }
+  float foamAmt(vec2 uv, float lod) { return sqrt(texture(uFoamT, vec2(uv.x, clamp(uv.y, .02, .98) * .5), lod).r); }
   vec4 artT(vec2 uv) { vec4 a = texture(uArt, uv); return uMixB > .002 ? mix(a, texture(uArtB, uv), uMixB) : a; }
   //  바위 지운 바다 판은 낮 것만 원래 그림과 색이 맞다. 노을·밤 판은 색조가 달라(청록) 돌 둘레에 얼룩이 졌다 (2026-11-28)
   //  → 낮이 아닌 판은 그 시간의 원래 그림을 넓게 흐려 읽는다 (돌이 둘레 물빛에 섞여 옅은 그늘처럼 남는다 — 그 위에 3D 바위가 선다)
@@ -110,6 +120,9 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
     vec3 sw = swells(xz, uT);
     float shiftK = 1. - smoothstep(.12, .5, -h0);   // 그림 바다를 물가선만큼 미는 것은 물가 가까이만 — 깊은 바다는 제자리
     float deepK = smoothstep(.2, 1.1, max(w, -h0));
+    vec2 fw = xz + vv.rg * .1;
+    float lace = max(texture(uWTex, fw / 4.6).r, texture(uWTex, ROT * fw / 7.3 + .37).r * .85);   // 그린 거품 그물 두 겹 — 가닥과 구멍
+    float dayK = uFoamOk * uSeaOk * (1. - uMixB);   // 거품 띠 판은 낮 그림에서 뗀 것 — 노을·밤 그림에는 예전 방식(그림을 통째로 민다)
     if (w > .0015) {
       vec2 e = 1. / GRID;
       vec2 sl = vec2(Ws(s + vec2(e.x, 0.)) - Ws(s - vec2(e.x, 0.)), Ws(s + vec2(0., e.y)) - Ws(s - vec2(0., e.y))) / (2. * CELL);
@@ -123,8 +136,21 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
       bed *= 1. + .7 * uCaus * smoothstep(.5, 1.05, min(c1, c2) * 1.5 + c1 * c2 * .6) * (1. - smoothstep(.08, .9, w)) * smoothstep(.01, .07, w);   // 물막 끝에서는 없다 (모래가 누렇게 뜬다)
       //  물빛 = 원래 그림의 바다를 지금 물가선만큼 밀어 읽는다 → 그림 속 물가 거품 띠·청록 띠·붓결이 물가선을 따라 오르내린다
       //  (바위 자리는 바위 지운 판 — 바위는 바닥 그림으로 제자리에 비친다). 너울만큼 조금 일렁인다
-      vec2 su = vec2(vUv.x, vUv.y + edgeOff(vUv.x) * shiftK / (GRID.y * CELL)) + sw.xy * deepK * vec2(.0025, -.0025) + vec2(off.x, -off.y) * .5;
-      vec3 seaP = mix(artT(su).rgb, seaT(su).rgb, smoothstep(.15, .6, texture(uRockM, su).a));
+      vec2 eo = edgeOff2(vUv.x) * shiftK / (GRID.y * CELL), wob = sw.xy * deepK * vec2(.0025, -.0025) + vec2(off.x, -off.y) * .5;
+      vec2 su = vec2(vUv.x, vUv.y + eo.r) + wob;
+      vec3 seaP = vec3(0.);
+      if (dayK < .995) seaP = mix(artT(su).rgb, seaT(su).rgb, smoothstep(.15, .6, texture(uRockM, su).a));
+      //  물가 거품 띠를 그림에서 떼어 냈다 (2026-11-29, 계획 2단계): 물빛은 거품을 지운 바다에서 읽어 지금 물가선을 따라가고,
+      //  거품(원래 그림 − 거품 지운 것)은 따로 얹는다 — 얕은 물막에서는 뒤처진 자리에 남아 늘어지고, 빠지는 동안 옅은 물막부터 스러져 가닥만 그물 결로 남는다.
+      //  (예전: 거품과 물빛이 한 덩어리로 미끄러졌다.) 다 얹으면 원래 그림과 똑같다
+      if (dayK > .005) {
+        vec2 sN = vec2(vUv.x, vUv.y + eo.g) + wob;
+        vec3 clean = mix(mix(texture(uArt, sN).rgb, texture(uSeaP, sN).rgb, smoothstep(.15, .6, texture(uRockM, sN).a)), foamSea(sN), smoothstep(.01, .08, foamAmt(sN, 4.5)));
+        vec2 sF = vec2(vUv.x, vUv.y + mix(eo.r, eo.g, smoothstep(.0, .07, w))) + wob;
+        float er = clamp(max(eo.g - eo.r, 0.) * (GRID.y * CELL) / FOAM_GAP, 0., 1.), keep = foamAmt(sF, 0.) * .8 + lace * .4;
+        clean += (texture(uSeaP, sF).rgb - foamSea(sF)) * smoothstep(.01, .08, foamAmt(sF, 4.5)) * (1. - smoothstep(keep, keep + .3, er * 1.5));
+        seaP = mix(seaP, clean, dayK);
+      }
       float op = 1. - exp(-w * 7.);                         // 조금 불투명하게 — 아주 얕은 물가에서만 모래가 비친다
       //  물속 돌 둘레: 돌의 밑동이 바닥을 높여 물이 얕게 잡히고, 그 자리로 모래가 비쳐 돌마다 희끄무레한 둥근 테가 생겼다.
       //  돌 바로 옆만 물빛으로 덮으면 그 바깥에 테가 남는다 → 넓게 번진 돌 틀(밑동이 닿는 데까지)로 덮는다 (2026-11-28)
@@ -138,7 +164,8 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
       //  또렷한 빛 조각은 효과 층(src/glitter.js)이 이 물마루 위에 얹는다. 여기는 그 밑의 물빛만 (시간 빛 층 아래라 밤엔 은은하다)
       if (uGlit.x + uGlit.y > .01) {
         float gdy = max(s.y - uGlitP.z, 0.), gdx = vUv.x - .5;
-        float pS = exp(-.5 * pow(gdx / (.11 * uGlitP.x + .2 * uGlitP.y * gdy), 2.)), pM = exp(-.5 * pow(gdx / (.04 * uGlitP.x + .04 * uGlitP.y * gdy), 2.));
+        float qS = gdx / (.11 * uGlitP.x + .2 * uGlitP.y * gdy), qM = gdx / (.04 * uGlitP.x + .04 * uGlitP.y * gdy);   // 제곱은 곱으로 — 음수를 pow 에 넣으면 값이 정해져 있지 않다 (폰 그래픽 칩에서는 화면 왼쪽 절반의 물이 깨질 수 있다, 2026-11-29)
+        float pS = exp(-.5 * qS * qS), pM = exp(-.5 * qM * qM);
         float gband = smoothstep(.05, .6, sw.z) * (.45 + .55 * smoothstep(.3, .7, texture(uWTex, vec2(xz.x / 26., xz.y / 7.) + uT * vec2(.006, -.02)).b));
         float gfar = smoothstep(.04, .3, -h0) * (1. - .8 * rockish);
         wc += (vec3(1., .74, .42) * uGlit.x * pS * (.09 + .4 * gband) + vec3(.62, .74, 1.) * uGlit.y * pM * (.08 + .36 * gband)) * gfar;
@@ -162,12 +189,12 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
     {
       vec2 su2 = vec2(vUv.x, vUv.y + edgeOff(vUv.x) * shiftK / (GRID.y * CELL));
       vec3 a2 = artT(su2).rgb;
-      float white = smoothstep(.78, .93, dot(a2, vec3(.3, .59, .11))) * smoothstep(.55, .95, st.a) * (1. - under);
-      col = mix(col, mix(col, uFoamCol * (uSky * .45 + uSunCol * .7), .55), white * smoothstep(.4, .75, vnoise(xz * 3.1 + 7.)));
+      float white = smoothstep(.78, .93, dot(a2, vec3(.3, .59, .11))) * smoothstep(.55, .95, st.a) * (1. - under) * smoothstep(.4, .75, vnoise(xz * 3.1 + 7.));
+      //  거품 띠 판이 있으면 거품인 정도에서: 흰 가닥 자리에만 남고, 모래가 마를수록 그물 결로 구멍이 커지며 스민다
+      if (dayK > .5) white = smoothstep(.35, .8, foamAmt(su2, 0.)) * smoothstep(.45, .95, st.a) * (1. - under) * smoothstep(1.02 - st.a, 1.3 - st.a, lace + .45);
+      col = mix(col, mix(col, uFoamCol * (uSky * .45 + uSunCol * .7), .55), white);
     }
     // 거품: 흐름에 실린 레이스 + 물 가장자리 가는 줄 + 너울 마루가 물가 가까이서 부서지는 흰 물결 (들쭉날쭉) + 바위에 들이친 거품
-    vec2 fw = xz + vv.rg * .1;
-    float lace = max(texture(uWTex, fw / 4.6).r, texture(uWTex, ROT * fw / 7.3 + .37).r * .85);   // 그린 거품 그물 두 겹 — 가닥과 구멍
     float pat = lace * .72 + vnoise(fw * 2.4 + uT * .1) * .28;
     float fa = clamp(vv.b, 0., 1.2) * (1. - smoothstep(.2, .5, w));   // 흐르는 물 거품은 얕은 물에서만 — 깊은 물에 하얀 구름처럼 떠다녔다 (사용자 2026-11-25)
     float brk = smoothstep(-.6, -.38, h0) * (1. - smoothstep(-.25, -.08, h0));
@@ -223,7 +250,7 @@ export class SimWater {
     const g = this.g = gridOf(plate.pw, plate.ph);
     this.shoreZ = shoreFn(plate.shoreP, plate.pw, plate.ph, g);
     const loadImg = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = this.base + src; });
-    const r25img = await loadImg((plate.name || 'plate') + '-rock25.webp?v=v30.42.0-01cc667').catch(() => null), rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
+    const r25img = await loadImg((plate.name || 'plate') + '-rock25.webp?v=v30.43.0-2321758').catch(() => null), rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
     const rockA = plate.rockArt ? pixelsOf(plate.rockArt, g.nx, g.nz) : null;
     this.baseArr = buildBase(g, this.shoreZ, { rock25, rockA });
     this.rock25 = rock25;   // 물속 돌 자리 (R) — 윤슬이 바위 위를 비우는 데 쓴다
@@ -234,16 +261,19 @@ export class SimWater {
     const tex = this.texOf = (im, mips = false) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips; t.needsUpdate = true; return t; };
     const wt = this.waveTex = new THREE.DataTexture(makeWaveSlopes(), WAVE_TEX, WAVE_TEX);
     wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.generateMipmaps = true; wt.minFilter = THREE.LinearMipmapLinearFilter; wt.magFilter = THREE.LinearFilter; wt.needsUpdate = true;
-    const wtImg = await loadImg('water-tex.webp?v=v30.42.0-01cc667').catch(() => null);
+    const wtImg = await loadImg('water-tex.webp?v=v30.43.0-2321758').catch(() => null);
     let wtex; if (wtImg) { wtex = new THREE.Texture(wtImg); wtex.generateMipmaps = true; wtex.minFilter = THREE.LinearMipmapLinearFilter; wtex.magFilter = THREE.LinearFilter; } else { wtex = new THREE.DataTexture(new Uint8Array([110, 60, 128, 255]), 1, 1); }   // 그림이 없으면 밋밋한 값
     wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.needsUpdate = true;
     let r25t; if (r25img) { r25t = new THREE.Texture(r25img); r25t.generateMipmaps = true; r25t.minFilter = THREE.LinearMipmapLinearFilter; r25t.needsUpdate = true; } else { r25t = new THREE.DataTexture(new Uint8Array(4), 1, 1); r25t.needsUpdate = true; }
     let rm; if (plate.rockArt) { rm = new THREE.Texture(plate.rockArt); rm.generateMipmaps = true; rm.minFilter = THREE.LinearMipmapLinearFilter; rm.magFilter = THREE.LinearFilter; rm.needsUpdate = true; } else { rm = new THREE.DataTexture(new Uint8Array(4), 1, 1); rm.needsUpdate = true; }
-    this.edgeOffTex = new THREE.DataTexture(new Float32Array(g.nx), g.nx, 1, THREE.RedFormat, THREE.FloatType); this.edgeOffTex.needsUpdate = true;
+    this.edgeOffTex = new THREE.DataTexture(new Float32Array(g.nx * 2), g.nx, 1, THREE.RGFormat, THREE.FloatType); this.edgeOffTex.needsUpdate = true;   // 칸마다 [뒤처진 물가선, 지금 물가선]
+    //  거품 띠 판: 없으면(다른 판·못 읽음) 예전 방식 그대로
+    const foamImg = FOAM.on ? await loadImg((plate.name || 'plate') + '-foam.webp?v=v30.43.0-2321758').catch(() => null) : null;
+    let foamT; if (foamImg) { foamT = tex(foamImg, true); foamT.magFilter = THREE.LinearFilter; } else { foamT = new THREE.DataTexture(new Uint8Array(4), 1, 1); foamT.needsUpdate = true; }
     const C = (v) => ({ value: v });
     this.uni = {
       uS: C(this.sim.state), uV: C(this.sim.vel), uBase: C(this.sim.baseTex), uDry: C(tex(plate.dry)), uWave: C(wt), uRockM: C(rm), uR25: C(r25t), uWTex: C(wtex),
-      uArt: C(tex(plate.img)), uSeaP: C(tex(plate.sea)), uEdgeOff: C(this.edgeOffTex),
+      uArt: C(tex(plate.img)), uSeaP: C(tex(plate.sea)), uEdgeOff: C(this.edgeOffTex), uFoamT: C(foamT), uFoamOk: C(foamImg ? 1 : 0),
       uDryB: C(null), uArtB: C(null), uSeaPB: C(null), uMixB: C(0), uSeaOk: C(1), uSeaOkB: C(1), uCaus: C(1), uTone: C(new THREE.Color(1, 1, 1)), uGlit: C(new THREE.Vector2(0, 0)), uGlitP: C(new THREE.Vector3(1, 0.56, 0.5)),
       uT: C(0), uRain: C(0), uFog: C(0), uPx: C(600), uRock3D: C(r25img ? 1 : 0),
       uSun: C(SUN.clone()), uSunCol: C(new THREE.Color(1.0, 0.97, 0.9)), uSky: C(new THREE.Color(0.78, 0.9, 0.95)),
@@ -329,7 +359,7 @@ export class SimWater {
     const name = this.plate.name || 'plate', p = this.plate;
     if (kind === 'day') { this.sets.day = { dry: this.texOf(p.dry), art: this.texOf(p.img), sea: this.texOf(p.sea), seaOk: 1 }; return; }
     //  노을·밤·새벽은 두 장만 읽는다 (바위 지운 바다 판은 색이 안 맞아 쓰지 않는다 — 원래 그림을 흐려 읽으므로 밉맵을 만든다)
-    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.42.0-01cc667`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.42.0-01cc667`)])
+    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.43.0-2321758`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.43.0-2321758`)])
       .then(([dry, art]) => { if (this.ready) { const a = this.texOf(art, true); this.sets[kind] = { dry: this.texOf(dry), art: a, sea: a, seaOk: 0 }; } }, () => { this.missing = { ...(this.missing || {}), [kind]: true }; })
       .then(() => { delete this.loadingSet[kind]; if (this.ready) this.applySets(); });
   }
@@ -376,7 +406,7 @@ export class SimWater {
       //  그림 거품 띠를 미는 거리: 물이 올라오면(dw 작아짐) 바로 따라가고, 빠질 때는 천천히 — 띠가 통째로 미끄러져 내려가지 않게
       if (!this.offLag) this.offLag = new Float32Array(g.nx).fill(dw);
       const o = this.offLag[i]; this.offLag[i] = dw < o ? dw : o + (dw - o) * Math.min(1, this.edgeDt * 0.9);
-      this.edgeOffTex.image.data[i] = this.offLag[i];
+      this.edgeOffTex.image.data[i * 2] = this.offLag[i]; this.edgeOffTex.image.data[i * 2 + 1] = dw;
     }
     this.edgeOffTex.needsUpdate = true;
     this.sim.setEdgeLevels(this.levels);
@@ -391,7 +421,7 @@ export class SimWater {
   }
   dispose() {
     this.ready = false; this.sim?.dispose(); this.waveTex?.dispose();
-    for (const k of ['uRockM', 'uR25', 'uEdgeOff', 'uWTex']) this.uni?.[k].value.dispose();
+    for (const k of ['uRockM', 'uR25', 'uEdgeOff', 'uWTex', 'uFoamT']) this.uni?.[k].value.dispose();
     for (const set of Object.values(this.sets || {})) for (const t of Object.values(set)) t.dispose?.();
     this.sets = {};
     this.ground?.geometry.dispose(); this.ground?.material.dispose(); this.rocks?.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); this.spray?.geometry.dispose(); this.spray?.material.dispose();
