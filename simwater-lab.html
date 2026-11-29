@@ -18,10 +18,10 @@
   <!-- 게임을 거치지 않고 「새 물」(src/painted/gamewater.js)만 띄운다. 물가선은 게임 대신 해변 모형의 철썩임 식을 넣는다.
        주소: ?hour=12 (시각) · ?manual (스스로 돌지 않음 — 콘솔에서 __step(초) 로 돌린다) · 세로로 긴 창이면 세로 그림 -->
   <script type="module">
-    import { loadPlate } from './src/plate.js?v=v30.40.0-bb99cd3';
-    import { MAPS } from './src/maps.js?v=v30.40.0-bb99cd3';
-    import { SimWater } from './src/painted/gamewater.js?v=v30.40.0-bb99cd3';
-    import { edgeD } from './src/beach3d/model.js?v=v30.40.0-bb99cd3';
+    import { loadPlate } from './src/plate.js?v=v30.41.0-71e72a9';
+    import { MAPS } from './src/maps.js?v=v30.41.0-71e72a9';
+    import { SimWater } from './src/painted/gamewater.js?v=v30.41.0-71e72a9';
+    import { edgeD } from './src/beach3d/model.js?v=v30.41.0-71e72a9';
     const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), m = MAPS.beach;
     const tall = innerHeight > innerWidth, name = tall ? m.tall : m.wide;
     const plate = await loadPlate('assets/', name, { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[tall ? 'tall' : 'wide'], moss: !!m.moss, art: m.art !== false, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve });

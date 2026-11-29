@@ -49,10 +49,10 @@
   </div>
   <main><canvas id="cv"></canvas><div id="msg">불러오는 중…</div></main>
   <script type="module">
-    import { mountBeach3D, canUse3D } from './src/beach3d/index.js?v=v30.40.0-bb99cd3';
-    import { waterFor, waterOfKind, tuneWater, WATER_KIND_NAME } from './src/beach3d/water-gfx.js?v=v30.40.0-bb99cd3';
-    import { LAYERS, parseLayers, layersToString } from './src/beach3d/water/layers.js?v=v30.40.0-bb99cd3';   // 물의 겹 (값만)
-    import { terrainFor, tuneTerrain } from './src/beach3d/terrain-gfx.js?v=v30.40.0-bb99cd3';   // 지형 모듈 (값만)   // 워터 그래픽 모듈 (값만 — three.js 를 읽지 않는다)
+    import { mountBeach3D, canUse3D } from './src/beach3d/index.js?v=v30.41.0-71e72a9';
+    import { waterFor, waterOfKind, tuneWater, WATER_KIND_NAME } from './src/beach3d/water-gfx.js?v=v30.41.0-71e72a9';
+    import { LAYERS, parseLayers, layersToString } from './src/beach3d/water/layers.js?v=v30.41.0-71e72a9';   // 물의 겹 (값만)
+    import { terrainFor, tuneTerrain } from './src/beach3d/terrain-gfx.js?v=v30.41.0-71e72a9';   // 지형 모듈 (값만)   // 워터 그래픽 모듈 (값만 — three.js 를 읽지 않는다)
     const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
     const st = { hour: num('hour', 12), tilt: num('tilt', 0), waves: num('waves', 1), bloom: q.get('bloom') !== '0', debug: num('debug', 0), map: q.get('map') || 'beach', q: num('q', 1), text: q.get('text') || '', kiwi: q.get('kiwi') !== '0', weather: q.get('weather') || 'clear' };
     const $ = id => document.getElementById(id), main = document.querySelector('main'), msg = $('msg'), cv = $('cv');
