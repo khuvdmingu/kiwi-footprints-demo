@@ -45,7 +45,7 @@ export class BeachGfx {
     plateEl.after(cv);
     this.plate = plate; this.size = ''; this.hour = null;
     const sim = this.kind === 'sim';
-    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.41.0-71e72a9') : import('./beach3d.js?v=v30.41.0-71e72a9')).then(async (mod) => {
+    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.42.0-01cc667') : import('./beach3d.js?v=v30.42.0-01cc667')).then(async (mod) => {
       const s = sim ? new mod.SimWater(cv, { map: mapId, plate, game: true }) : new mod.Beach3D(cv, { map: mapId, plate, game: true, bloom: false });
       await s.load();
       if (this.pending !== job) { s.dispose(); return; }   // 그 사이 장소가 바뀌었거나 꺼졌다
@@ -54,7 +54,7 @@ export class BeachGfx {
     }).catch((e) => { if (this.pending === job) { this.pending = null; this.failed = plate; console.warn('3D 그래픽을 열지 못해 기본 그림으로 그립니다:', e); } });
   }
   // 프레임마다 부른다. 3D 가 그렸으면 true (부른 쪽은 2D 물 그리기를 건너뛴다)
-  draw({ plateEl, plate, mapId, map, W, H, dpr, beach, hour, rain = 0, fog = 0, glitter = false }) {
+  draw({ plateEl, plate, mapId, map, W, H, dpr, beach, hour, rain = 0, fog = 0, glitter = false, glit = null }) {
     if (!this.on || !plate || !supports3D(map) || beach.snow > 0.02 || this.failed === plate || (this.kind === 'sim' && mapId !== 'beach')) { this.show(false, plateEl); return false; }   // 새 물은 아직 바닷가 낮만
     if (this.plate !== plate) this.mount(plateEl, plate, mapId);
     const s = this.scene;
@@ -63,7 +63,7 @@ export class BeachGfx {
     if (this.size !== key) { this.size = key; this.cv.style.width = W + 'px'; this.cv.style.height = H + 'px'; s.resize(W, H, dpr); }
     if (this.hour == null || Math.abs(hour - this.hour) > 0.004) { this.hour = hour; s.setHour(hour); }
     s.setWeatherNow(rain, fog);
-    s.setGlitter(glitter);   // 2D 윤슬이 함께 그려지면 3D 반짝임은 옅게
+    s.setGlitter(glitter, glit);   // 2D 윤슬이 함께 그려지면 3D 반짝임은 옅게 · 새 물은 세기(glit = { sun, moon })를 받아 빛길의 물빛을 그린다
     const m = plate.map;   // 화면 ← 판 맞춤 (cover): 화면 x = 판 x × s + ox
     s.setEdge(edgeSamples((x) => beach.edge(x), (x) => beach.shoreAt(x), W, m.s, s.u, 128, this.buf), -m.ox / m.s, (W - m.ox) / m.s);
     try { s.frame(); } catch (e) { this.failed = plate; console.warn('3D 그래픽이 멈춰 기본 그림으로 돌아갑니다:', e); this.show(false, plateEl); return false; }

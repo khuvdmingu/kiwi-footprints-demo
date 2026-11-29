@@ -9,16 +9,18 @@
 //  · 바다 색은 그림에서 뽑은 얕은·중간·깊은 세 빛깔. 너울은 방향·길이·빠르기가 다른 세 갈래가 묶음(세트)으로 들쭉날쭉 온다 (기계적인 줄무늬 X)
 //  · 바위 2.5D: 바위 있는 땅 ÷ 바위 없는 모래의 밝기 비율을 그림에 곱한다 (윗면·해 쪽 밝게, 반대쪽·드리운 그림자 짙게) + 들이치는 물의 물보라
 import * as THREE from 'three';
-import { Sim } from '../sandsim/sim.js?v=v30.41.0-71e72a9';
-import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.41.0-71e72a9';
-import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.41.0-71e72a9';
-import { buildRocks } from './rocks3d.js?v=v30.41.0-71e72a9';
-import { artAt } from '../atmos.js?v=v30.41.0-71e72a9';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
-import { skyAt } from '../gfx3d/sky.js?v=v30.41.0-71e72a9';    // 시간대의 밤·노을 정도
+import { Sim } from '../sandsim/sim.js?v=v30.42.0-01cc667';
+import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.42.0-01cc667';
+import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.42.0-01cc667';
+import { buildRocks } from './rocks3d.js?v=v30.42.0-01cc667';
+import { artAt } from '../atmos.js?v=v30.42.0-01cc667';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
+import { skyAt } from '../gfx3d/sky.js?v=v30.42.0-01cc667';    // 시간대의 밤·노을 정도
 
 const ART = { day: '', sunset: '-sunset', night: '-night', dawn: '-dawn' };   // 시간대 그림 파일 꼬리표
 const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const SUN = new THREE.Vector3(0.45, 0.78, -0.45).normalize();   // 그림의 빛 (오른쪽 위에서)
+//  너울 세 갈래의 [방향 x, 방향 z, 물결 수 K, 빠르기 S] — 아래 셰이더 swells() 와 같은 값 (윤슬이 물마루를 타는 데 쓴다 — glintAt)
+export const SWELLS = [[0.32, -1, 1.05, 1.7], [-0.32, -1, 1.2, 1.85], [-0.06, -1, 0.75, 1.3]];
 
 const GRID_GLSL = (g) => /* glsl */`
   const vec2 GRID = vec2(${g.nx}., ${g.nz}.);
@@ -76,6 +78,8 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
   uniform sampler2D uWTex;
   const mat2 ROT = mat2(.8, .6, -.6, .8);
   uniform float uT, uRain, uFog, uRock3D;
+  uniform vec2 uGlit;    // 윤슬 세기: x 노을 금빛 · y 밤 달빛 (게임이 준다 — setGlitter)
+  uniform vec3 uGlitP;   // 빛길: x = 화면 폭 / 판 폭 · y = 판 높이 / 판 폭 · z = 가운데 물가선의 세로 자리(0 위 ~ 1 아래)
   uniform vec3 uSun, uSunCol, uSky, uPalS, uPalM, uPalD, uFoamCol;
   varying vec2 vUv;
   float Ws(vec2 s) { vec4 v = bilin(uS, s); return v.r + v.g; }
@@ -130,6 +134,15 @@ const FRAG = (g) => GRID_GLSL(g) + /* glsl */`
       wc *= clamp(1. + 1.6 * (dot(n, uSun) - uSun.y), .86, 1.16);
       wc *= 1. + (texture(uWTex, xz / 15. + uT * vec2(.005, .011)).b + texture(uWTex, ROT * xz / 23. - uT * vec2(.007, .003)).b - 1.) * .09 * deepK;   // 그린 잔물결이 옅은 빛 띠로 천천히 지나간다   // 너울의 빛과 그늘은 살짝만 (그림 톤 지키기)
       wc += uSunCol * pow(max(reflect(-uSun, n).y, 0.), 45.) * .16 * (1. - .7 * rockish);   // 반짝임은 넓고 부드럽게 (잔 점으로 자글거리지 않게)
+      //  윤슬 바탕 (2026-11-29): 빛길 안에서 물마루가 금빛(밤엔 달빛)으로 물든다 — 가로로 긴 붓 자국 결로 끊긴다.
+      //  또렷한 빛 조각은 효과 층(src/glitter.js)이 이 물마루 위에 얹는다. 여기는 그 밑의 물빛만 (시간 빛 층 아래라 밤엔 은은하다)
+      if (uGlit.x + uGlit.y > .01) {
+        float gdy = max(s.y - uGlitP.z, 0.), gdx = vUv.x - .5;
+        float pS = exp(-.5 * pow(gdx / (.11 * uGlitP.x + .2 * uGlitP.y * gdy), 2.)), pM = exp(-.5 * pow(gdx / (.04 * uGlitP.x + .04 * uGlitP.y * gdy), 2.));
+        float gband = smoothstep(.05, .6, sw.z) * (.45 + .55 * smoothstep(.3, .7, texture(uWTex, vec2(xz.x / 26., xz.y / 7.) + uT * vec2(.006, -.02)).b));
+        float gfar = smoothstep(.04, .3, -h0) * (1. - .8 * rockish);
+        wc += (vec3(1., .74, .42) * uGlit.x * pS * (.09 + .4 * gband) + vec3(.62, .74, 1.) * uGlit.y * pM * (.08 + .36 * gband)) * gfar;
+      }
       col = mix(col, wc, smoothstep(.0015, .008, w));
     }
     // 바위를 원본 그림에서 선명하게 얹는다 + 고해상도 높이로 입체 빛 (해 쪽 밝게 · 반대쪽 짙게). 물이 덮으면 아래부터 잠긴다
@@ -210,9 +223,10 @@ export class SimWater {
     const g = this.g = gridOf(plate.pw, plate.ph);
     this.shoreZ = shoreFn(plate.shoreP, plate.pw, plate.ph, g);
     const loadImg = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = this.base + src; });
-    const r25img = await loadImg((plate.name || 'plate') + '-rock25.webp?v=v30.41.0-71e72a9').catch(() => null), rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
+    const r25img = await loadImg((plate.name || 'plate') + '-rock25.webp?v=v30.42.0-01cc667').catch(() => null), rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
     const rockA = plate.rockArt ? pixelsOf(plate.rockArt, g.nx, g.nz) : null;
     this.baseArr = buildBase(g, this.shoreZ, { rock25, rockA });
+    this.rock25 = rock25;   // 물속 돌 자리 (R) — 윤슬이 바위 위를 비우는 데 쓴다
     this.palette(pixelsOf(plate.img, g.nx, g.nz), rockA);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: this.cv, antialias: true });   // 3D 바위의 가장자리가 계단지지 않게 (2026-11-28)
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -220,7 +234,7 @@ export class SimWater {
     const tex = this.texOf = (im, mips = false) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips; t.needsUpdate = true; return t; };
     const wt = this.waveTex = new THREE.DataTexture(makeWaveSlopes(), WAVE_TEX, WAVE_TEX);
     wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.generateMipmaps = true; wt.minFilter = THREE.LinearMipmapLinearFilter; wt.magFilter = THREE.LinearFilter; wt.needsUpdate = true;
-    const wtImg = await loadImg('water-tex.webp?v=v30.41.0-71e72a9').catch(() => null);
+    const wtImg = await loadImg('water-tex.webp?v=v30.42.0-01cc667').catch(() => null);
     let wtex; if (wtImg) { wtex = new THREE.Texture(wtImg); wtex.generateMipmaps = true; wtex.minFilter = THREE.LinearMipmapLinearFilter; wtex.magFilter = THREE.LinearFilter; } else { wtex = new THREE.DataTexture(new Uint8Array([110, 60, 128, 255]), 1, 1); }   // 그림이 없으면 밋밋한 값
     wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.needsUpdate = true;
     let r25t; if (r25img) { r25t = new THREE.Texture(r25img); r25t.generateMipmaps = true; r25t.minFilter = THREE.LinearMipmapLinearFilter; r25t.needsUpdate = true; } else { r25t = new THREE.DataTexture(new Uint8Array(4), 1, 1); r25t.needsUpdate = true; }
@@ -230,7 +244,7 @@ export class SimWater {
     this.uni = {
       uS: C(this.sim.state), uV: C(this.sim.vel), uBase: C(this.sim.baseTex), uDry: C(tex(plate.dry)), uWave: C(wt), uRockM: C(rm), uR25: C(r25t), uWTex: C(wtex),
       uArt: C(tex(plate.img)), uSeaP: C(tex(plate.sea)), uEdgeOff: C(this.edgeOffTex),
-      uDryB: C(null), uArtB: C(null), uSeaPB: C(null), uMixB: C(0), uSeaOk: C(1), uSeaOkB: C(1), uCaus: C(1), uTone: C(new THREE.Color(1, 1, 1)),
+      uDryB: C(null), uArtB: C(null), uSeaPB: C(null), uMixB: C(0), uSeaOk: C(1), uSeaOkB: C(1), uCaus: C(1), uTone: C(new THREE.Color(1, 1, 1)), uGlit: C(new THREE.Vector2(0, 0)), uGlitP: C(new THREE.Vector3(1, 0.56, 0.5)),
       uT: C(0), uRain: C(0), uFog: C(0), uPx: C(600), uRock3D: C(r25img ? 1 : 0),
       uSun: C(SUN.clone()), uSunCol: C(new THREE.Color(1.0, 0.97, 0.9)), uSky: C(new THREE.Color(0.78, 0.9, 0.95)),
       uPalS: C(this.pal[0]), uPalM: C(this.pal[1]), uPalD: C(this.pal[2]), uFoamCol: C(new THREE.Color(1, 1, 1)),
@@ -291,6 +305,8 @@ export class SimWater {
     const wxOf = (px) => (px / this.pw - 0.5) * g.wx, wzOf = (py) => (py / this.ph - 0.5) * g.wz, c = this.camera;
     c.left = wxOf(-ox / s); c.right = wxOf((W - ox) / s); c.top = -wzOf(-oy / s); c.bottom = -wzOf((H - oy) / s); c.updateProjectionMatrix();
     this.uni.uPx.value = H * this.renderer.getPixelRatio() / (c.top - c.bottom);   // 세계 1 = 화면 몇 px
+    this.fitS = s; this.fitX = ox; this.fitY = oy;
+    this.uni.uGlitP.value.set(W / (this.pw * s), this.ph / this.pw, (this.shoreZ(0) + g.wz / 2) / g.wz);   // 윤슬 빛길 (화면 가운데 = 판 가운데)
   }
   // 시간대: 그림 판을 그 시간 것으로 (낮 ↔ 노을·새벽 ↔ 밤, 넘어갈 때는 두 벌을 섞는다) + 빛·거품의 색
   setHour(h) {
@@ -313,7 +329,7 @@ export class SimWater {
     const name = this.plate.name || 'plate', p = this.plate;
     if (kind === 'day') { this.sets.day = { dry: this.texOf(p.dry), art: this.texOf(p.img), sea: this.texOf(p.sea), seaOk: 1 }; return; }
     //  노을·밤·새벽은 두 장만 읽는다 (바위 지운 바다 판은 색이 안 맞아 쓰지 않는다 — 원래 그림을 흐려 읽으므로 밉맵을 만든다)
-    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.41.0-71e72a9`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.41.0-71e72a9`)])
+    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.42.0-01cc667`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.42.0-01cc667`)])
       .then(([dry, art]) => { if (this.ready) { const a = this.texOf(art, true); this.sets[kind] = { dry: this.texOf(dry), art: a, sea: a, seaOk: 0 }; } }, () => { this.missing = { ...(this.missing || {}), [kind]: true }; })
       .then(() => { delete this.loadingSet[kind]; if (this.ready) this.applySets(); });
   }
@@ -329,7 +345,26 @@ export class SimWater {
     for (const kind of Object.keys(this.sets)) if (this.sets[kind] !== A && this.sets[kind] !== b) { for (const t of Object.values(this.sets[kind])) t.dispose?.(); delete this.sets[kind]; }
   }
   setWeatherNow(rain, fog) { this.uni.uRain.value = rain; this.uni.uFog.value = fog; }
-  setGlitter() {}   // 게임이 2D 윤슬을 위에 그린다
+  // 윤슬: 또렷한 빛 조각은 게임이 효과 층에 그린다(src/glitter.js). 여기는 빛길의 물빛(셰이더)과, 그 조각이 탈 물마루를 알려 준다
+  setGlitter(on, g = null) { this.uni.uGlit.value.set(g ? g.sun || 0 : 0, g ? g.moon || 0 : 0); }
+  //  화면 점 (x, y) 둘레에서 너울 한 갈래의 가장 가까운 물마루 자리 + 그 물마루가 가는 빠르기(화면 px/초) + 바위 위인가. pick(0~1) = 어느 갈래
+  glintAt(x, y, pick = Math.random()) {
+    if (!this.ready || !this.fitS) return null;
+    const g = this.g, kx = g.wx / (this.pw * this.fitS), kz = g.wz / (this.ph * this.fitS);   // 화면 px → 세계 (셰이더의 xz 와 같은 자)
+    const i = pick < 0.4 ? 0 : pick < 0.75 ? 1 : 2, [dx, dz, K, S] = SWELLS[i], dl = Math.hypot(dx, dz), Dx = dx / dl, Dz = dz / dl;
+    const X = (x - this.fitX) * kx, Z = (y - this.fitY) * kz, ph = (X * Dx + Z * Dz) * K - this.sim.t * S + i * 2.1;
+    let d = (Math.PI / 2 - ph) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;   // 물마루(sin = 1)까지 남은 위상
+    const px = (X + Dx * d / K) / kx + this.fitX, py = (Z + Dz * d / K) / kz + this.fitY, sp = S / K;
+    return { x: px, y: py, vx: Dx * sp / kx, vy: Dz * sp / kz, rock: this.rockAt(px, py) };
+  }
+  //  화면 점이 물속 돌 위(둘레 포함)인가
+  rockAt(x, y) {
+    if (!this.rock25 || !this.fitS) return false;
+    const g = this.g, cx = Math.floor((x - this.fitX) / (this.pw * this.fitS) * g.nx), cz = Math.floor((y - this.fitY) / (this.ph * this.fitS) * g.nz), R = this.rock25;
+    if (cx < 2 || cz < 2 || cx >= g.nx - 2 || cz >= g.nz - 2) return false;
+    const at = (i, j) => R[((cz + j) * g.nx + cx + i) * 4];
+    return Math.max(at(0, 0), at(-2, 0), at(2, 0), at(0, -1), at(0, 1)) > 40;   // 빛 조각이 가로로 길다 → 좌우를 넓게 본다
+  }
   // 게임 물가선: d = 그려진 물가선에서의 거리(u) 128칸, x0~x1 = 그 값이 덮는 판 px → 칸 줄마다 그 자리 모래 높이(= 물이 닿을 수면)
   setEdge(d, x0, x1, dt) {
     const now = performance.now() / 1000; this.edgeDt = dt ?? (this.lastEdgeT ? Math.min(0.1, now - this.lastEdgeT) : 1 / 60); this.lastEdgeT = now;
