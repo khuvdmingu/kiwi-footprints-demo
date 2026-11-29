@@ -22,12 +22,12 @@
        윤슬(src/glitter.js)도 게임처럼 맨 위 효과 층에 얹는다 — 노을·밤 시각에 보인다. ?glit=0 이면 끈다 · ?glit=free 면 너울을 타지 않는 쪽(기본 물·해변 3D 에서의 모습)
        ?foam=0 이면 거품 띠 떼어 내기를 끄고 예전처럼 그림을 통째로 민다 (전후 비교) -->
   <script type="module">
-    import { loadPlate } from './src/plate.js?v=v30.43.0-2321758';
-    import { MAPS } from './src/maps.js?v=v30.43.0-2321758';
-    import { SimWater } from './src/painted/gamewater.js?v=v30.43.0-2321758';
-    import { edgeD } from './src/beach3d/model.js?v=v30.43.0-2321758';
-    import { Glitter } from './src/glitter.js?v=v30.43.0-2321758';
-    import { artAt } from './src/atmos.js?v=v30.43.0-2321758';
+    import { loadPlate } from './src/plate.js?v=v30.44.0-1acdaa4';
+    import { MAPS } from './src/maps.js?v=v30.44.0-1acdaa4';
+    import { SimWater } from './src/painted/gamewater.js?v=v30.44.0-1acdaa4';
+    import { edgeD } from './src/beach3d/model.js?v=v30.44.0-1acdaa4';
+    import { Glitter } from './src/glitter.js?v=v30.44.0-1acdaa4';
+    import { artAt } from './src/atmos.js?v=v30.44.0-1acdaa4';
     const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), m = MAPS.beach;
     const tall = innerHeight > innerWidth, name = tall ? m.tall : m.wide;
     const plate = await loadPlate('assets/', name, { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[tall ? 'tall' : 'wide'], moss: !!m.moss, art: m.art !== false, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve });
