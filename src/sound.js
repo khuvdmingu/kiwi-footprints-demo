@@ -9,13 +9,13 @@
 //  믹서 값(소리 켜기·음악·환경음·효과음·발자국 음악)은 기기에 기억한다.
 //  브라우저는 사용자 동작 안에서만 소리를 열 수 있어서 unlock() 을 그때 부른다. 탭을 숨기면 멈춘다.
 
-import { Music } from './music.js?v=v30.44.0-1acdaa4';
-import { STOCK_PLACES } from './maps-stock.js?v=v30.44.0-1acdaa4';
-import { WATER_PLACES } from './maps-water.js?v=v30.44.0-1acdaa4';
+import { Music } from './music.js?v=v30.48.0-190d14f';
+import { STOCK_PLACES } from './maps-stock.js?v=v30.48.0-190d14f';
+import { WATER_PLACES } from './maps-water.js?v=v30.48.0-190d14f';
 
 // v16 아이템 소리·곡은 오픈소스 녹음 — 목록·출처는 카탈로그 한 곳 (src/tracks/index.js). assets/audio/ 에서 처음 고를 때 받는다
 //  STEP_SAMPLES: 0.5초 칸마다 한 걸음 · NATURE_LOOPS: 끝과 처음을 겹쳐 이음매 없이 도는 고리 · SONG_TRACKS: 곡 고리
-import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.44.0-1acdaa4';
+import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.48.0-190d14f';
 export { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, NATURAL_STEPS };
 const AUDIO = 'assets/audio/';
 // 곡·자연 배경 고리는 풀어 두면 한 곡에 수십 MB(48kHz 기준 최대 약 96MiB)라, 고리 자리마다 지금 것 + 바로 전 것만 들고 있는다 (2026-10-19)
@@ -667,6 +667,13 @@ export class Sound {
     if (!this.ready() || !this.gap('alert', 0.5)) return;
     this.pluck(this.root + 24, 0.11, 0, 0.25);
     this.pluck(this.root + 31, 0.13, 0.09, 0.4);
+  }
+  //  새 물 (2026-11-30): 물을 톡 건드리는 소리 — 낮고 짧게 통, 뒤이어 지금 화음의 맑은 음 하나가 물방울처럼. 끌 때(k 작음)는 드물게만
+  plop(x, k = 1) {
+    if (!this.ready() || !this.gap('plop', k < 0.8 ? 0.5 : 0.14)) return;
+    const pan = x != null ? this.panOf(x) : 0;
+    this.noise(0.14, 380, 1.1, 0.085 * k, 0, 'bandpass', pan);
+    this.pluck(this.scaleNote(5 + Math.floor(Math.random() * 4)) + 12, 0.04 * k, 0.05, 0.55, pan, 'sfx', 0.45);
   }
   poof(x) {
     if (!this.ready()) return;

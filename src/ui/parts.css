@@ -10,7 +10,7 @@
  */
 
 /* ── 창 (k-win): 머리(고정) + 몸(그 안만 스크롤) ── */
-.k-win { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); border-radius: var(--k-win-r, var(--k-r-win)); box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); }
+.k-win { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); border-radius: var(--k-win-r, var(--k-r-win)); box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); font-size: var(--k-fs-body); }
 /* 창마다 다른 배치(전체 화면 시트 등)는 기능 CSS 에서 --k-win-r(모서리) · --k-win-top(위 여백)만 바꾼다 */
 .k-win:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .k-win-head { flex: none; padding: var(--k-win-top, var(--win-pad)) var(--win-pad) 0; }
@@ -53,11 +53,12 @@
 
 /* ── 버튼 ── */
 .k-btn { justify-self: start; min-height: var(--tap-in); padding: var(--k-s-2) var(--k-s-4); border-radius: var(--k-r-btn); border: 1px solid var(--k-edge); background: transparent; color: var(--k-ink); font: 500 var(--k-fs-m)/1.2 var(--k-font); cursor: pointer; }
-.k-btn:hover:not(:disabled) { background: var(--k-wash); }
+/* 마우스를 올릴 때 바뀌는 색은 마우스에서만 (2026-11-30 「더 발전시킬 것」): 폰은 누른 단추를 hover 로 기억해 다른 곳을 누를 때까지 색이 남는다. 누름은 :active 가 맡는다 */
+@media (hover: hover) and (pointer: fine) { .k-btn:hover:not(:disabled) { background: var(--k-wash); } }
 .k-btn:disabled { opacity: 0.6; cursor: default; }
 .k-btn--primary { border-color: transparent; background: var(--k-accent); color: var(--k-on-accent); }
 .k-win-foot .k-btn--primary { background: var(--k-accent); }
-.k-btn--primary:hover:not(:disabled) { background: var(--k-accent); filter: brightness(1.05); }
+@media (hover: hover) and (pointer: fine) { .k-btn--primary:hover:not(:disabled) { background: var(--k-accent); filter: brightness(1.05); } }
 .k-btn--primary:disabled { opacity: 0.45; }
 .k-tools { display: grid; gap: var(--k-s-2); margin: var(--k-s-0) var(--k-s-0) var(--k-s-1); font-size: var(--k-fs-s); color: var(--k-ink-soft); }
 .k-tools[hidden] { display: none; }
@@ -127,7 +128,8 @@
 .k-grid--cards > button { aspect-ratio: auto; display: grid; grid-template-rows: 58px auto 20px; justify-items: center; align-items: center; gap: var(--k-s-1); min-height: 104px; padding: var(--k-s-2) var(--k-s-1); }
 .k-grid--cards > button.locked { background: var(--k-wash-dim); font-size: var(--k-fs-xl); }
 .k-grid--cards i.gpic { position: static; width: 64px; height: 58px; }
-.k-grid--cards .nm { font-size: var(--k-fs-s); font-weight: 600; line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-grid--cards .nm { font-size: var(--k-fs-s); font-weight: 600; line-height: 1.2; max-width: 100%; text-align: center; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* 이름은 두 줄까지 (2026-11-29: 한 줄 말줄임이라 「깨진 새알 껍…」 — 폰 375 에서 2개, 320 에서 8개 잘렸다) */
 .k-grid--cards .meta { display: flex; justify-content: center; min-height: 20px; }
 .k-grid--cards .chip { display: inline-flex; align-items: center; gap: var(--k-s-1); white-space: nowrap; padding: var(--k-s-0) var(--k-s-2); border-radius: var(--k-r-pill); font-size: var(--k-fs-xs); font-weight: 700; line-height: 16px; background: var(--k-note); color: var(--k-ink); box-shadow: var(--k-shadow-1); }
 .k-grid--cards .chip .bit { display: inline-flex; align-items: center; gap: var(--k-s-0); }
@@ -138,7 +140,7 @@
 /* 작은 카드 (모은 것): 그림 46 · 이름 · 칩 — 손님 카드보다 낮게 */
 .k-grid--compact > button { grid-template-rows: 46px auto 20px; min-height: 92px; padding: var(--k-s-2) var(--k-s-1); }
 .k-grid--compact :is(i.find, canvas.catchIcon) { position: static; inset: auto; width: 46px; height: 46px; }
-.k-grid--compact .nm { font-size: var(--k-fs-xs); }
+.k-grid--compact .nm { font-size: var(--k-fs-s); -webkit-line-clamp: 3; }   /* 10.5 → 12 (2026-11-30 「더 발전시킬 것」): 폰에서 도감 이름 42개가 창 안에서 가장 작은 글자였다. 폭 320 카드(60)에선 「금빛 달팽이 껍데기」가 세 줄이라 세 줄까지 */
 
 /* 이름 붙은 그림 칸 (배·돛): 그림은 위에 맞추고 이름은 칸 아래 */
 .k-grid--named { grid-template-columns: repeat(3, 1fr); }
@@ -154,7 +156,7 @@
 /* ── 줄 목록 (k-list): button = 그림 40 + .tx(b 제목 · span 한 줄) ── */
 .k-list { display: grid; gap: var(--k-s-2); margin: 0; }
 .k-list > button { display: grid; grid-template-columns: 40px 1fr; gap: var(--k-s-2); align-items: center; min-height: 48px; padding: var(--k-s-1) var(--k-s-3) var(--k-s-1) var(--k-s-1); border: 0; border-radius: var(--k-r-btn); background: var(--k-wash); color: var(--k-ink); font: inherit; text-align: left; cursor: pointer; }
-.k-list > button:hover:not(:disabled) { background: var(--k-paper-up); }
+@media (hover: hover) and (pointer: fine) { .k-list > button:hover:not(:disabled) { background: var(--k-paper-up); } }
 .k-list img { width: 40px; height: 40px; object-fit: contain; transform: rotate(-8deg); }
 .k-list .tx { display: grid; gap: 1px; min-width: 0; }
 .k-list .tx b { font-size: var(--k-fs-m); font-weight: 600; }
@@ -188,8 +190,9 @@
 .k-rows button { min-height: var(--tap-in); padding: 0 var(--k-s-4); border: 0; border-radius: var(--k-r-btn); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-s); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .k-rows button.go { background: var(--k-accent); color: var(--k-on-accent); }
 .k-rows button:disabled { opacity: 0.5; cursor: default; }
-.k-rows input { min-width: 0; padding: var(--k-s-1) var(--k-s-2); border: 1px solid transparent; border-radius: var(--k-r-s); background: none; color: inherit; font: inherit; font-size: var(--k-fs-l); font-weight: 600; }
-.k-rows input:is(:hover, :focus) { border-color: var(--k-edge); background: var(--k-wash); outline: none; }
+.k-rows input { min-width: 0; padding: var(--k-s-2); border: 1px solid transparent; border-radius: var(--k-r-s); background: none; color: inherit; font: inherit; font-size: var(--k-fs-l); font-weight: 600; }
+.k-rows input:focus { border-color: var(--k-edge); background: var(--k-wash); outline: none; }
+@media (hover: hover) and (pointer: fine) { .k-rows input:hover { border-color: var(--k-edge); background: var(--k-wash); } }
 .k-rows .days { font-size: var(--k-fs-s); color: var(--k-ink-soft); font-variant-numeric: tabular-nums; }
 .k-win .k-rows select { grid-column: 2 / span 2; min-width: 0; height: var(--tap-in); padding-left: var(--k-s-3); border-radius: var(--k-r-m); }   /* 2026-11-01 입혀 둔 옷 고르기: 입력칸 크기(높이 40)로 */
 
@@ -197,7 +200,8 @@
 .k-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--k-s-4) var(--k-s-3); margin: 0; padding-top: var(--k-s-2); }
 .k-photos .shot { position: relative; display: grid; gap: var(--k-s-1); padding: var(--k-s-2); border: 0; border-radius: var(--k-r-photo); background: var(--k-photo); color: var(--k-photo-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--k-shadow-photo); transform: rotate(-1.2deg); transition: transform 0.25s var(--ease, ease); }
 .k-photos .shot:nth-child(2n) { transform: rotate(1.3deg); }
-.k-photos .shot:is(:hover, :focus-visible) { transform: rotate(0) translateY(-2px); }
+.k-photos .shot:focus-visible { transform: rotate(0) translateY(-2px); }
+@media (hover: hover) and (pointer: fine) { .k-photos .shot:hover { transform: rotate(0) translateY(-2px); } }
 .k-photos .shot::before { content: ''; position: absolute; left: 50%; top: -8px; width: 54px; height: 18px; transform: translateX(-50%) rotate(-4deg); background: url('../../assets/tape.webp') center / 100% 100% no-repeat; opacity: 0.9; }
 .k-photos .shot img { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; border-radius: 1px; }
 .k-photos .shot span { font-size: var(--k-fs-s); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -240,9 +244,13 @@
 .k-chips { display: flex; flex-wrap: wrap; gap: var(--k-s-2); margin: var(--k-s-2) var(--k-s-0) var(--k-s-2); }
 .k-chips > :is(button, label) { display: inline-flex; align-items: center; gap: var(--k-s-1); min-height: 36px; padding: 0 var(--k-s-3); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-m); cursor: pointer; }
 .k-chips > button { font-weight: 600; }
-.k-chips > button:hover { background: var(--k-paper-up); }
+@media (hover: hover) and (pointer: fine) { .k-chips > button:hover { background: var(--k-paper-up); } }
 .k-chips > button[aria-pressed="true"], .k-chips > label:has(input:checked) { background: var(--k-paper-up); border-color: var(--k-accent); font-weight: 600; }
-.k-chips input { margin: 0; accent-color: var(--k-accent); }
+/* 칩 안 체크칸 (2026-11-29 사용자 「토글 r값 검토」): 창 공통 스위치(44×28 알약)가 36 칩 안에 끼어 바깥 스쿼클 16 · 안 알약 14 · 틈 4 로
+   안 모서리가 바깥보다 둥글게 겹쳐 보이던 것 → 칸은 칩 전체를 덮는 투명 판으로(누르기·키보드 그대로) 두고, 켜짐은 칩 자체가 보인다(위 :has(input:checked)) */
+.k-chips > label { position: relative; }
+.k-chips > label > input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; opacity: 0; cursor: pointer; }
+.k-chips > label:has(input:focus-visible) { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 .k-chips > button.warn { border-color: var(--k-danger); color: var(--k-danger-ink); }
 
 /* ── 값 한 줄 (k-trow): 이름 · 값(output) 또는 select/체크 — 아래 막대가 올 수 있다 ── */
@@ -264,9 +272,9 @@
 .k-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--k-s-2); }
 .k-opts--4 { grid-template-columns: repeat(4, 1fr); }
 .k-opts--2 { grid-template-columns: repeat(2, 1fr); }
-.k-opts > label { position: relative; }
+.k-opts > label { position: relative; min-width: 0; }   /* 칸 폭은 늘 같게 — 긴 이름이 열을 밀어 창 밖으로 넘치지 않게(2026-11-29 폰 320 테스트 탭 장소 고르기), 넘치면 아래 span 이 두 줄로 */
 .k-opts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.k-opts span { display: grid; place-items: center; box-sizing: border-box; min-height: var(--tap-in); padding: var(--k-s-1) var(--k-s-0); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font-weight: 500; white-space: nowrap; }
+.k-opts span { display: grid; place-items: center; box-sizing: border-box; min-height: var(--tap-in); padding: var(--k-s-1) var(--k-s-0); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font-weight: 500; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .k-opts input:checked + span { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; transform: rotate(-1.2deg); box-shadow: var(--k-stamp-ring); }
 .k-opts input:focus-visible + span { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 .k-opts + .k-hint { margin-top: var(--k-s-3); }
@@ -322,7 +330,7 @@
 /* ── 고르는 목록 (k-pick-list): button[aria-pressed] > b + small, 두 줄 — 길면 그 안만 스크롤 ── */
 .k-pick-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--k-s-2); max-height: 196px; margin: 0 0 var(--k-s-2); overflow-y: auto; overscroll-behavior: contain; }
 .k-pick-list > button { display: grid; gap: 1px; justify-items: start; min-height: 48px; margin: 0; padding: var(--k-s-2) var(--k-s-3); border-radius: var(--k-r-btn); border: 1px solid var(--k-edge); background: transparent; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer; }
-.k-pick-list b { max-width: 100%; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-pick-list b { max-width: 100%; font-size: var(--k-fs-body); font-weight: 600; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* 섬 이름 두 줄까지 (2026-11-29: 폰 320 에서 「한강 버드나무 둔치」 끝이 잘렸다) */
 .k-pick-list small { font-size: var(--k-fs-s); color: var(--k-ink-soft); }
 .k-pick-list > button[aria-pressed="true"] { border-color: var(--k-accent); background: var(--k-paper-up); box-shadow: inset 0 0 0 1px var(--k-accent); }
 .k-pick-list .note, .k-pick-list .k-hint { grid-column: 1 / -1; margin: var(--k-s-2) var(--k-s-0); }
@@ -369,11 +377,14 @@
 /* 메뉴 (k-menu): button = svg + span(손글씨 이름) + small(설명), 점선으로 나뉨 · 한 줄에 둘이면 .menuRow */
 .k-menu { display: grid; gap: var(--k-s-0); padding: var(--k-s-2); }
 .k-menu button { display: grid; grid-template-columns: 28px 1fr auto; grid-template-rows: auto auto; column-gap: var(--k-s-3); align-items: center; width: 100%; min-height: 52px; padding: var(--k-s-2) var(--k-s-3); border: 0; border-radius: var(--k-r-btn); background: transparent; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer; }
-.k-menu button:is(:hover, :focus-visible) { background: var(--k-paper-up); outline: none; }
+.k-menu button:focus-visible { background: var(--k-paper-up); outline: none; }
+@media (hover: hover) and (pointer: fine) { .k-menu button:hover { background: var(--k-paper-up); } }
 .k-menu > :is(button, .menuRow) + :is(button, .menuRow) { border-top: 1px dashed var(--k-edge); border-radius: 0 0 var(--k-r-btn) var(--k-r-btn); }
 .k-menu svg { grid-row: 1 / 3; width: 28px; height: 28px; }
 .k-menu span { font-family: var(--k-hand); font-size: 19px; font-weight: 700; line-height: 1.25; }
 .k-menu small { grid-column: 2; font-size: var(--k-fs-s); line-height: 1.3; color: var(--k-ink-soft); }
+.k-menu button:focus-visible small { color: var(--k-ink); }   /* 초점 줄은 바탕이 한 칸 밝아져(올라온 색) 보조 글씨가 흐려진다 — 종이 밤 3.7 (2026-11-30) */
+@media (hover: hover) and (pointer: fine) { .k-menu button:hover small { color: var(--k-ink); } }
 .k-menu kbd { display: none; }
 .k-menu .menuRow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--k-s-2); }
 /* 켜고 끄기 알약 (k-toggle): aria-checked="true" 가 켜짐 */
@@ -387,9 +398,12 @@
 .k-picker .opts.three { grid-template-columns: repeat(3, 80px); }
 .k-picker .opts.two { grid-template-columns: repeat(2, 96px); }
 .k-picker .opts button { display: grid; justify-items: center; align-content: center; gap: var(--k-s-1); min-height: 64px; padding: var(--k-s-2) var(--k-s-1) var(--k-s-2); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-s); font-weight: 600; cursor: pointer; }
-.k-picker .opts button:hover { background: var(--k-paper-up); }
+@media (hover: hover) and (pointer: fine) { .k-picker .opts button:hover { background: var(--k-paper-up); } }
 .k-picker .opts button[aria-pressed="true"] { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; }
 .k-picker svg { width: 32px; height: 32px; }
+/* 메뉴·고르기 창 선 아이콘 (2026-11-30 「모던에도」): DS-4b 에서 옛 #menu · #picker svg 규칙을 옮길 때 크기만 와서 모던에서 선 아이콘이 채워진 덩어리로 보였다.
+ *  선 굵기는 테마별 옛 층 그대로(종이 1.9 — 종이는 칠한 그림이 덮는다 · 모던 1.75) */
+.k-menu svg, .k-picker svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── 기록 줄 (k-entries): 줄 = b(이름) + 오른쪽 button/input + 아래 span(설명) · .spot = 바다 위의 곳 ── */
 .k-entries { display: grid; gap: var(--k-s-2); }
@@ -401,8 +415,12 @@
 .k-entries > .spot b::before { content: '〰 '; opacity: 0.6; }
 
 /* ── 시간 메모 (km-*, memo-ui.js): 입력칸·버튼을 부품과 같은 모양으로 — 밤에 흰 칸 위 밝은 글씨가 되던 것 ── */
-.km-add input:is([type="time"], [type="text"]) { min-width: 0; height: var(--tap-in); box-sizing: border-box; padding: 0 var(--k-s-3); border-radius: var(--k-r-m); border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); font: 500 15px/1 var(--k-font); box-shadow: none; }
+.km-add input:is([type="time"], [type="text"]) { min-width: 0; height: var(--tap-in); box-sizing: border-box; padding: 0 var(--k-s-3); border-radius: var(--k-r-m); border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); font: 500 var(--k-fs-l)/1 var(--k-font); box-shadow: none; }
 .km-add input::placeholder { color: var(--k-ink-soft); }
+/* 이름 묻는 카드 입력칸 (2026-11-30 「모던 GUI」): 옛 층의 크림 칸 · 갈색 글씨(#fffaf0 · #3a2c1c)가 모던과 종이 밤에도 그대로 떠 있던 것 → 입력 칸 토큰 */
+.km-name input { border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); }
+.km-name input::placeholder { color: var(--k-ink-soft); }
+.km-name input:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 1px; }
 .km-rep { display: flex; align-items: center; gap: var(--k-s-2); min-height: var(--tap-in); padding: 0 var(--k-s-1); color: var(--k-ink); font-size: var(--k-fs-m); font-weight: 500; }   /* 「매일」 = 스위치 + 글씨 */
 .km-go { height: var(--tap-in); padding: 0 var(--k-s-4); border: 0; border-radius: var(--k-r-btn); background: var(--k-accent); color: var(--k-on-accent); font: 600 var(--k-fs-m)/1 var(--k-font); }   /* 「더하기」 = 고른 것 도장 색 (k-btn--primary 와 같음) */
 .km-err { color: var(--k-danger-ink); }
@@ -412,7 +430,22 @@
 #memoHost .km-next { font-size: var(--k-fs-m); }
 #memoHost.km-memos { gap: var(--k-s-3); }   /* 다음 메모 · 입력 줄 · 목록 · 안내 사이 12 (8이면 글이 칸에 붙어 보였다) */
 #memoHost > .km-hint { margin-top: 0; font-size: var(--k-fs-s); color: var(--k-ink-soft); opacity: 1; }
-#memoHost .km-list:empty { display: none; }   /* 메모가 없을 때 빈 목록이 칸 사이를 두 번 벌리던 것 */
+/* 메모 쪽지 한 장 (2026-11-29 폰 320 점검): 긴 메모가 꼬리표·단추 사이 좁은 기둥으로 다섯 줄 꺾이고 「끄기」가 「끄/기」로 세로로 쪼개졌다
+   → 꼬리표(매일·오늘·다 했어요)는 글 아래로, 단추 글자는 한 줄, 단추 36. 쪽지 모서리 4px(테이프 붙인 종이)는 그대로 */
+#memoHost .km-item { grid-template-columns: auto 1fr auto auto; grid-template-areas: "time text tog del" "time tag tog del"; row-gap: var(--k-s-1); }
+#memoHost .km-time { grid-area: time; }
+#memoHost .km-text { grid-area: text; }
+#memoHost .km-tag { grid-area: tag; justify-self: start; }
+#memoHost .km-tog { grid-area: tog; }
+#memoHost .km-del { grid-area: del; }
+#memoHost :is(.km-tog, .km-del) { height: 36px; min-width: 36px; white-space: nowrap; border-radius: var(--k-r-s); }   /* 쪽지(모서리 4 · 테이프 종이) 위 작은 단추 = 작은 칸 둥글기 (옛 층 8px 날값 — 2026-11-30 30분 점검 2회) */
+#memoHost .km-list:empty { display: none; }
+@media (max-width: 359px) {   /* 폭 320: 시간 칸이 98 이라 「오전 12:00」 이 「오전 1:」 에서 잘렸다(필요 약 116) → 「시간 · 매일 / 할 말 · 더하기」 두 줄 */
+  #memoHost .km-add { grid-template-columns: 1fr auto; }
+  #memoHost .km-add input[type="text"] { grid-column: 1; grid-row: 2; }
+  #memoHost .km-rep { grid-column: 2; grid-row: 1; }
+  #memoHost .km-go { grid-column: 2; grid-row: 2; }
+}   /* 메모가 없을 때 빈 목록이 칸 사이를 두 번 벌리던 것 */
 
 /* ── 숨김: 부품이 display 를 정해도 hidden 은 늘 숨긴다 ── */
 .k-win [hidden] { display: none !important; }
@@ -449,7 +482,7 @@
 .k-round { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid var(--k-edge); background: var(--k-surface); color: var(--k-ink);
   cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
-.k-round:hover { background: var(--k-overlay-scrim); border-color: var(--k-ink-soft); }
+@media (hover: hover) and (pointer: fine) { .k-round:hover { background: var(--k-overlay-scrim); border-color: var(--k-ink-soft); } }
 .k-round:focus-visible, .k-composer .k-send:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 2px; }
 .k-round svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .k-toast { position: fixed; z-index: 20; left: 50%; top: max(20px, env(safe-area-inset-top)); transform: translate(-50%, -6px); padding: var(--k-s-2) var(--k-s-4); border-radius: var(--k-r-pill);
@@ -464,7 +497,7 @@
 .k-modal--center .art img { width: 170px; height: 170px; object-fit: contain; }
 .k-modal--center .art img.place { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--k-r-m); box-shadow: 0 2px 10px var(--k-line); }
 .k-modal--center .art img.story { display: block; width: 100%; height: auto; max-height: 42vh; object-fit: contain; margin: 0 auto var(--k-s-2); border-radius: var(--k-r-m); box-shadow: 0 2px 10px var(--k-line); }
-.k-modal--center .art .paper { margin: var(--k-s-0) auto var(--k-s-2); padding: var(--k-s-4) var(--k-s-4) var(--k-s-3); border-radius: 6px; text-align: left; font-size: var(--k-fs-l); line-height: 28px; letter-spacing: 0.01em; word-break: keep-all;
+.k-modal--center .art .paper { margin: var(--k-s-0) auto var(--k-s-2); padding: var(--k-s-4) var(--k-s-4) var(--k-s-3); border-radius: var(--k-r-paper); text-align: left; font-size: var(--k-fs-l); line-height: 28px; letter-spacing: 0.01em; word-break: keep-all;
   font-family: var(--k-serif);
   background: repeating-linear-gradient(transparent 0 27px, var(--k-letter-line) 27px 28px) content-box, var(--k-letter-paper);
   box-shadow: inset 0 0 0 1px var(--k-edge), 0 2px 6px var(--k-line); }
@@ -485,7 +518,7 @@
 .k-modal--reading a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .k-modal--reading button { margin-top: var(--k-s-2); padding: var(--k-s-2) var(--k-s-5); border-radius: var(--k-r-btn); border: 1px solid var(--k-edge); background: transparent; color: var(--k-ink); font: 500 var(--k-fs-m) var(--k-font); cursor: pointer;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
-.k-modal--reading button:hover { background: var(--k-ink); color: var(--k-on-accent); }
+@media (hover: hover) and (pointer: fine) { .k-modal--reading button:hover { background: var(--k-ink); color: var(--k-on-accent); } }
 @media (prefers-reduced-motion: reduce) {
 .k-toast { transition: none; }
 }
@@ -521,7 +554,7 @@
 .k-modal--center .art .paper.cheer { white-space: pre-line; background: repeating-linear-gradient(transparent 0 27px, var(--k-letter-line-cheer) 27px 28px) content-box, var(--k-letter-paper-cheer); box-shadow: inset 0 0 0 1px var(--k-letter-line-cheer), 0 2px 6px var(--k-line); }
 .k-modal--center .art:has(img.photo) { position: relative; padding-top: var(--k-s-2); }
 .k-modal--center .art:has(img.photo)::before { content: ''; position: absolute; left: 50%; top: -12px; width: 92px; height: 30px; transform: translateX(-50%) rotate(-3deg); background: url('../../assets/tape.webp') center / 100% 100% no-repeat; opacity: 0.92; z-index: 1; }
-.k-modal--center .art img.photo { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; padding: var(--k-s-2) var(--k-s-2) var(--k-s-2); background: var(--k-photo); border-radius: 3px; transform: rotate(-1deg); box-shadow: 0 3px 12px var(--k-line); box-sizing: border-box; }
+.k-modal--center .art img.photo { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; padding: var(--k-s-2) var(--k-s-2) var(--k-s-2); background: var(--k-photo); border-radius: var(--k-r-photo); transform: rotate(-1deg); box-shadow: 0 3px 12px var(--k-line); box-sizing: border-box; }
 .k-round { width: var(--tap); height: var(--tap); }
 .k-round svg, .k-composer .k-send svg { width: var(--icon); height: var(--icon); }
 .k-composer .k-send { width: var(--tap); height: var(--tap); }
@@ -529,7 +562,8 @@
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow: hidden; }
 .k-dock .k-round { border: 0; border-radius: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; height: 100%; width: calc(var(--tap) + 4px); position: relative; }
 .k-dock .k-round + .k-round::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--k-edge); opacity: 0.6; }
-.k-dock .k-round:hover, .k-dock .k-round[aria-expanded="true"] { background: var(--k-wash); }
+.k-dock .k-round[aria-expanded="true"] { background: var(--k-wash); }
+@media (hover: hover) and (pointer: fine) { .k-dock .k-round:hover { background: var(--k-wash); } }
 .k-dock .k-round:focus-visible { outline-offset: -3px; }
 .k-round[aria-expanded="true"] { background: var(--k-overlay-scrim); border-color: var(--k-ink-soft); }
 .k-modal--reading .keys i svg { width: 16px; height: 16px; }
@@ -588,7 +622,7 @@
 .k-modal--center .art button.bookPhoto { display: block; position: relative; width: 100%; height: clamp(120px, 27dvh, 260px); min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: calc(var(--book-radius) / 2); background: var(--book-photo-paper); cursor: zoom-in; }
 .k-modal--center .art .bookPhoto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--book-photo-anchor); }
 .k-modal--center .art .bookPhoto.drawn img { object-fit: contain; }
-.k-modal--center .bookPhotoHint { position: absolute; right: var(--book-space); bottom: var(--book-space); padding: var(--k-s-1) var(--k-s-2); border-radius: 99px; color: var(--k-photo); background: var(--k-viewer-scrim); font: 500 var(--k-fs-xs)/1.4 var(--k-font); }
+.k-modal--center .bookPhotoHint { position: absolute; right: var(--book-space); bottom: var(--book-space); padding: var(--k-s-1) var(--k-s-2); border-radius: var(--k-r-pill); color: var(--k-photo); background: var(--k-viewer-scrim); font: 500 var(--k-fs-xs)/1.4 var(--k-font); }
 .k-modal--center .bookCopy { display: grid; align-content: center; gap: var(--book-space); min-width: 0; }
 .k-modal--center .bookWriting { margin: 0; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--k-fs-m)/1.75 var(--k-serif); }
 .k-modal--center .bookCaption, .k-modal--center .bookStats { margin: 0; text-align: left; font: 400 var(--k-fs-s)/1.5 var(--k-font); }
@@ -634,7 +668,7 @@
   box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); }
 .k-dock .k-round { background: transparent; border: 0; box-shadow: none; }
 .k-dock .k-round + .k-round::before { background: var(--k-edge); opacity: 1; }
-.k-round:hover, .k-dock .k-round:hover { background-color: var(--k-paper-up); border-color: var(--k-edge); }
+@media (hover: hover) and (pointer: fine) { .k-round:hover, .k-dock .k-round:hover { background-color: var(--k-paper-up); border-color: var(--k-edge); } }
 .k-round[aria-expanded="true"], .k-dock .k-round[aria-expanded="true"] { background: var(--k-paper-up); }
 .k-round:focus-visible { outline-color: var(--k-accent); }
 .k-toast { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); box-shadow: var(--k-shadow-3);
@@ -675,7 +709,7 @@
 .k-modal--reading h2 { color: var(--k-accent-ink); }
 .k-modal--reading .keys li { background: var(--k-wash); }
 .k-modal--reading .keys i svg { width: 24px; height: 24px; }
-.k-modal--reading button:hover { background: var(--k-accent); color: var(--k-on-accent); }
+@media (hover: hover) and (pointer: fine) { .k-modal--reading button:hover { background: var(--k-accent); color: var(--k-on-accent); } }
 .k-composer input { color: var(--k-scene-ink); caret-color: var(--k-scene-ink); }
 .k-composer input { font-size: var(--k-composer-size); }
 .k-composer input::placeholder { color: var(--k-scene-ink-soft); }
@@ -709,7 +743,7 @@ body:not(.clean) .k-round--restore { display: none; }
 #chartView .cvTitle { grid-column: 2; display: grid; justify-items: center; text-align: center; }
 #chartView .cvName { margin: 0; font-family: var(--k-hand); font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--k-ink); }
 #chartView .cvCount { font-size: var(--k-fs-s); line-height: 1.4; color: var(--k-ink-soft); font-variant-numeric: tabular-nums; }
-#chartView .cvClose { grid-column: 3; justify-self: end; min-height: 40px; padding: 0 var(--k-s-4); }
+#chartView .cvClose { grid-column: 3; justify-self: end; min-height: 40px; padding: 0 var(--k-s-4); border-radius: calc(var(--k-r-l) - var(--k-s-2)); }   /* 머리띠(r-l) 안 틈 8 — 탭 줄처럼 바깥 − 틈 (2026-11-29 「토글 r값 검토」: 20 안 16 이라 안쪽이 더 둥글던 것) */
 /* 해도 보기 버튼 (2026-11-22 사용자: 「보는 방법 바꾸는 버튼을 우하단 같은 곳에」) — 아래 판 위 오른쪽 끝에 뜬 미리보기 한 칸.
  *  지금이 아닌 쪽의 작은 그림 + 이름. 섬 카드가 열려 있으면 같은 자리라 숨는다. 가로 폰은 판이 왼쪽 아래라 오른쪽 아래 모서리 */
 #chartView .cvStyleBtn { position: absolute; z-index: 2; right: max(var(--edge, var(--k-s-3)), env(safe-area-inset-right)); bottom: calc(var(--cv-foot, 160px) + var(--k-s-2));
@@ -780,6 +814,6 @@ body:not(.clean) .k-round--restore { display: none; }
  *  둥글기 값은 tokens.css 가 스쿼클을 아는 브라우저에서 한 단계씩 키운다(작은 칸 12 · 칸/카드 16 · 창 20 · 손으로 자른 창 모서리도 같은 비율).
  *  알약(스위치 · 이름표 · 개수 · 알림 · 떠 있는 단추 묶음)과 동그라미, 인화지 사진(3px)·편지지(6px)는 그대로 */
 :where(.k-win, .k-pop, .k-card, .k-tabs, .k-cal, .k-stats > div, .k-box, .k-entries > *, .k-field, .k-win select,
-  .k-win input:is([type="text"], [type="time"], [type="number"], [type="search"], :not([type])), .k-rows input, .k-stepper input, .km-add input, .km-name input,
+  .k-win input:is([type="text"], [type="time"], [type="number"], [type="search"], :not([type])), .k-rows input, .k-stepper input, .km-add input:is([type="time"], [type="text"]), .km-name input,
   .k-stage canvas, .k-modal--center .k-dialog, .k-modal--center.journal .card, .k-modal--center .art :is(img.place, img.story, .bookPhoto),
   .k-modal--reading .k-prose, .k-modal--reading .keys li) { corner-shape: squircle; }

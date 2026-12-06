@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>키위 디자인 시스템</title>
   <!-- 카탈로그: 부품 전부를 한 장에서. 새 부품·변형을 parts.css 에 더하면 여기에도 한 칸 (docs/DESIGN_SYSTEM.md) -->
-  <link rel="stylesheet" href="style.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="theme-paper.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="src/ui/parts.css?v=v30.44.0-1acdaa4" />
+  <link rel="stylesheet" href="style.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="theme-paper.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="src/ui/parts.css?v=v30.48.0-190d14f" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" />
   <style>
     /* 카탈로그 페이지 자체의 배치만 (부품 모양은 parts.css) */
@@ -34,6 +34,7 @@
       <p class="k-hint">토큰 <code>src/ui/tokens.css</code> · 부품 <code>src/ui/parts.css</code> · 규칙 <code>docs/DESIGN_SYSTEM.md</code>. 새 화면은 여기 있는 부품만 쓰고, 없으면 부품을 먼저 더한다.</p>
       <div class="ctl">
         <label><input type="checkbox" id="night" /> 밤</label>
+        <label><input type="checkbox" id="modern" /> 모던</label>
         <label>창 투명도 <input type="range" id="see" min="0" max="70" step="5" value="0" /> <output id="seeOut">0%</output></label>
       </div>
     </header>
@@ -44,7 +45,7 @@
       <p class="lbl" style="margin-top:12px">글자 (--k-fs-xs … xl · --k-hand)</p>
       <div class="scale">
         <p style="font-size:var(--k-fs-xs)">xs 10.5 — 칸 안 숫자</p><p style="font-size:var(--k-fs-s)">s 12 — 안내·칸 이름</p>
-        <p style="font-size:var(--k-fs-m)">m 13 — 본문·버튼</p><p style="font-size:var(--k-fs-l);font-weight:700">l 15 — 강조 숫자</p>
+        <p style="font-size:var(--k-fs-m)">m 13 — 본문·버튼</p><p style="font-size:var(--k-fs-body)">body 14 — 창 안 기본 글자(따로 안 정한 글)</p><p style="font-size:var(--k-fs-l);font-weight:700">l 15 — 강조 숫자</p>
         <p class="k-h" style="margin:0">xl 18 — 제목(손글씨)</p>
       </div>
     </section>
@@ -149,8 +150,11 @@
   </div>
   <dialog class="k-viewer" id="demoPhoto" aria-labelledby="demoPhotoTitle"><div class="photoToolbar"><h2 id="demoPhotoTitle">사진 원본 보기</h2><div class="photoControls"><button data-demo-close>닫기</button></div></div><div class="photoViewport" tabindex="0" role="region" aria-label="사진 예시"><img src="assets/hydrangea-water.webp" alt="수국 꽃해변" style="width:100%;height:100%;object-fit:contain" /></div></dialog>
   <script>
-    // 카탈로그 조작: 밤 · 창 투명도(앱과 같은 --win-a / data-win-see)
-    const de = document.documentElement, night = document.getElementById('night'), see = document.getElementById('see'), out = document.getElementById('seeOut');
+    // 카탈로그 조작: 밤 · 모던 · 창 투명도(앱과 같은 --win-a / data-win-see)
+    const de = document.documentElement, night = document.getElementById('night'), see = document.getElementById('see'), out = document.getElementById('seeOut'), modern = document.getElementById('modern');
+    // 모던(2026-11-30): 같은 부품을 html[data-ui="modern"] 토큰 한 벌로 — 앱 기본 투명도 22% 도 함께 (주소 ?theme=modern 이면 처음부터)
+    modern.onchange = () => { de.dataset.ui = modern.checked ? 'modern' : 'paper'; see.value = modern.checked ? '22' : '0'; see.oninput(); paintSwatches(); };
+    if (new URLSearchParams(location.search).get('theme') === 'modern') { modern.checked = true; queueMicrotask(() => modern.onchange()); }
     night.onchange = () => { if (night.checked) de.dataset.time = 'night'; else delete de.dataset.time; de.style.setProperty('--k-night', night.checked ? '1' : '0'); paintSwatches(); };   // 앱은 하루 빛에 따라 0~1 사이로 천천히
     see.oninput = () => { const v = +see.value; de.style.setProperty('--win-a', String(1 - v / 100)); de.toggleAttribute('data-win-see', v > 0); out.textContent = v + '%'; };
     const SW = ['--k-paper', '--k-paper-2', '--k-paper-up', '--k-note', '--k-solid', '--k-edge', '--k-ink', '--k-ink-soft', '--k-accent', '--k-accent-wash', '--k-wash', '--k-mark'];

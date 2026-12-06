@@ -57,11 +57,27 @@ const PLACEMENT = {
 //  읽히는 순간 손님이 툭 옮겨 보였다(고슴도치·토끼·사슴·다람쥐·사막여우 등) → 동작 그림이 준비될 때까지 정지 그림을 감췄다가
 //  동작을 살며시 띄운다. 못 읽거나 오래 걸리면(GUEST_ACT_WAIT) 정지 그림을 그대로 보여 준다.
 export const GUEST_ACT_WAIT = 1200;   // ms
+
+// 묶음 그림 칸 배치 (2026-11-29): 가로 한 줄(칸 수 × 256px)이면 20종 중 15종이 8192px 를 넘어, 그림 크기 한계가 작은 폰에서
+//  동작 그림이 그려지지 않고(정지 그림은 지운 뒤라) 편지 카드에 손님이 안 보였다 → 한 줄에 16칸씩 여러 줄(가로 4096px 이하).
+//  그림은 tools/regrid-guest-acts.py 로 다시 배치했다. 새로 만들 때도 tools/make-guest-act.py 가 이 배치로 저장한다
+export const ACT_COLS = 16;
+export const actGrid = n => { const cols = Math.min(ACT_COLS, n); return { cols, rows: Math.ceil(n / cols) }; };
+export const actPos = (i, cols, rows) => (cols > 1 ? (i % cols) * 100 / (cols - 1) : 0) + '% ' + (rows > 1 ? Math.floor(i / cols) * 100 / (rows - 1) : 0) + '%';
+// 한 바퀴: first → last (왕복이면 다시 first 로) 를 한 칸씩 끊어 넘긴 뒤 GUEST_ACT_REST 동안 가만히
+const actSeq = a => { const first = a.first ?? 0, last = a.last ?? a.n - 1, s = []; for (let i = first; i <= last; i++) s.push(i); if (a.first != null) for (let i = last - 1; i >= first; i--) s.push(i); return s; };
+export const actDuration = a => (actSeq(a).length - 1) / a.fps * 1000 + GUEST_ACT_REST;
+export function actFrames(a, cols, rows) {
+  const seq = actSeq(a), total = actDuration(a), step = 1000 / a.fps;
+  const frames = seq.map((i, k) => ({ backgroundPosition: actPos(i, cols, rows), offset: Math.min(1, k * step / total), easing: 'step-end' }));
+  frames.push({ backgroundPosition: actPos(seq[seq.length - 1], cols, rows), offset: 1 });
+  return frames;
+}
 export function animateGuest(el, id, base = 'assets/') {
   const a = GUEST_ACTS[id];
   if (!a || a.off || typeof Image === 'undefined' || !el.animate) return;
   if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const src = base + 'guest-act-' + id + '.webp?v=v30.44.0-1acdaa4';
+  const src = base + 'guest-act-' + id + '.webp?v=v30.48.0-190d14f';
   const im = new Image();
   let shown = false;
   const showStill = () => { if (!shown) { shown = true; el.style.opacity = ''; } };
@@ -73,28 +89,19 @@ export function animateGuest(el, id, base = 'assets/') {
     if (!el.isConnected || el.classList.contains('gact') || shown) { showStill(); return; }   // 늦게 왔으면 정지 그림에서 다시 튀지 않게 그대로 둔다
     shown = true; el.style.opacity = '';
     const [scale, x, y] = PLACEMENT[id];
+    const { cols, rows } = actGrid(a.n);
     const layer = document.createElement('span');
     Object.assign(layer.style, {
       position: 'absolute', inset: 0, pointerEvents: 'none',
-      backgroundImage: "url('" + src + "')", backgroundSize: a.n * 100 + '% 100%', backgroundRepeat: 'no-repeat',
+      backgroundImage: "url('" + src + "')", backgroundSize: cols * 100 + '% ' + rows * 100 + '%', backgroundRepeat: 'no-repeat',
+      backgroundPosition: actPos(a.first ?? 0, cols, rows),
       transformOrigin: '0 0', transform: 'translate(' + x / 256 * 100 + '%, ' + y / 240 * 100 + '%) scale(' + scale + ')',
     });
     el.classList.add('gact');
     Object.assign(el.style, { position: 'relative', overflow: 'hidden', backgroundImage: 'none' });
     el.append(layer);
     layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-    const first = a.first ?? 0, last = a.last ?? a.n - 1, steps = last - first;
-    const start = first * 100 / (a.n - 1) + '%', end = last * 100 / (a.n - 1) + '%';
-    const move = steps / a.fps * 1000, bounce = a.first != null;
-    const total = (bounce ? 2 : 1) * move + GUEST_ACT_REST;
-    const easing = 'steps(' + steps + ', end)';
-    const frames = [
-      { backgroundPositionX: start, easing },
-      { backgroundPositionX: end, offset: move / total, ...(bounce ? { easing } : {}) },
-    ];
-    if (bounce) frames.push({ backgroundPositionX: start, offset: 2 * move / total });
-    frames.push({ backgroundPositionX: bounce ? start : end });
-    layer.animate(frames, { duration: total, iterations: Infinity });
+    layer.animate(actFrames(a, cols, rows), { duration: actDuration(a), iterations: Infinity });
   };
   im.src = src;
 }

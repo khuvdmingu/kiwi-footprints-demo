@@ -8,12 +8,12 @@
   <meta name="description" content="밝은 열대 해변, 날지 못하는 키위들이 천천히 걸어 나와 발자국으로 글씨를 쓰고 파도가 지웁니다. 켜 두고 감상하는 작은 인터랙티브 공간." />
   <!-- v30.37 3D 그래픽(설정 › 화면)이 three.js 를 읽을 때 쓰는 주소 지도. 켜기 전에는 아무것도 받지 않는다 -->
   <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
-  <link rel="stylesheet" href="style.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="memos.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="theme-paper.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="src/ui/parts.css?v=v30.44.0-1acdaa4" />
-  <link rel="stylesheet" href="src/ui/shell.css?v=v30.44.0-1acdaa4" />
+  <link rel="stylesheet" href="style.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="memos.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="theme-paper.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="src/ui/parts.css?v=v30.48.0-190d14f" />
+  <link rel="stylesheet" href="src/ui/shell.css?v=v30.48.0-190d14f" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" />
   <!-- 홈 화면 설치(PWA) -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -265,10 +265,10 @@
     <section class="pane k-win-body" data-pane="screen" role="tabpanel" aria-label="화면" hidden>
     <h2 class="k-h">창 모양</h2>
     <div class="seg two k-opts k-opts--2" role="radiogroup" aria-label="창 모양">
-      <label class="off"><input type="radio" name="uitheme" value="modern" disabled /><span>모던 · 준비 중</span></label>
       <label><input type="radio" name="uitheme" value="paper" /><span>종이</span></label>
+      <label><input type="radio" name="uitheme" value="modern" /><span>모던</span></label>
     </div>
-    <p class="k-hint">종이는 바닷가 편지지 같은 창이에요. 낮엔 크림색 종이, 밤엔 남색 종이로 바뀌고 고른 것은 도장처럼 찍혀요. 모던은 종이를 다 다듬은 뒤 다시 열어요.</p>
+    <p class="k-hint">종이는 바닷가 편지지 같은 창이에요. 낮엔 크림색 종이, 밤엔 남색 종이로 바뀌고 고른 것은 도장처럼 찍혀요. 모던은 깊은 바다색 유리 창이에요. 뒤 풍경이 살짝 비치고, 고른 것은 모래색으로 칠해져요.</p>
     <h2 class="k-h sep">창 투명도</h2>
     <p class="k-now" id="winSeeNow"></p>
     <input type="range" min="0" max="70" step="5" id="winSee" aria-label="창 투명도" />
@@ -286,7 +286,11 @@
     <h2 class="k-h sep">그래픽</h2>
     <label class="row switch k-row"><span>3D 그래픽 (해변 물)</span><input type="checkbox" id="optGfx3d" /></label>
     <label class="row switch k-row"><span>새 물 (시험)</span><input type="checkbox" id="optGfxSim" /></label>
-    <p class="k-hint">3D 그래픽 자리에 새로 만드는 물을 써요 — 물이 모래 모양을 따라 흘러 올라오고, 바위에 부딪혀 물보라가 튀어요. 키위와 글씨는 그대로예요. 지금은 바닷가에서만 나오고(낮·노을·밤 모두) 다른 곳은 기본 그림이에요.</p>
+    <p class="k-hint">물가를 누르면 장소마다 다른 물결이 퍼져요.</p>
+    <details class="k-more">
+      <summary>지원 장소 <small>12곳</small></summary>
+      <p class="k-hint">바닷가, 가을 호숫가, 빙하 호숫가, 고산 호숫가, 자작나무 호숫가, 연꽃 연못, 수국 연못, 사막 오아시스, 벚꽃 강변, 한강 버드나무 둔치, 뉴질랜드 숲, 화산 온천</p>
+    </details>
     <p class="k-hint">끄면 기본 그림, 켜면 해변의 모래와 물을 3D 로 그려요. 얕은 물 아래 모래가 비치고, 물이 빠진 자리가 젖었다 마르고, 노을과 밤에는 물 위에 빛길이 반짝여요. 키위와 글씨는 그대로예요. 처음 켤 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸리고, 폰에서는 배터리를 더 쓸 수 있어요. 물이 없는 곳과 눈밭은 기본 그림으로 나와요.</p>
     <h2 class="k-h sep">그래픽 시험판 (3D)</h2>
     <div class="gfxLinks" style="display:flex; flex-wrap:wrap; gap:var(--k-s-2)"><a id="gfxVoyage" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=voyage">3D 항해</a><a id="gfxLight" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=lighthouse&amp;hour=23">3D 등대</a></div>
@@ -559,10 +563,10 @@
 
   <div id="boot" aria-hidden="true"></div>
   <noscript><p class="noscript">이 작품은 JavaScript가 필요합니다.</p></noscript>
-  <script type="module" src="src/main.js?v=v30.44.0-1acdaa4"></script>
-  <script type="module" src="src/credits.js?v=v30.44.0-1acdaa4"></script>
+  <script type="module" src="src/main.js?v=v30.48.0-190d14f"></script>
+  <script type="module" src="src/credits.js?v=v30.48.0-190d14f"></script>
   <!-- 테스트 탭 누름 세기(src/taps.js) -->
-  <script type="module" src="src/taps.js?v=v30.44.0-1acdaa4"></script>
+  <script type="module" src="src/taps.js?v=v30.48.0-190d14f"></script>
   <script>
   // 홈 화면 설치(PWA) — 서비스 워커(sw.js)를 켠다.
   //  개발 중(localhost)에는 저장본이 고친 코드를 가리므로 꺼 두고, ?sw=1 일 때만 켠다. ?sw=0 이면 이 앱의 워커와 저장본을 지운다.
@@ -585,7 +589,11 @@
     // 시간대 그림처럼 늦게 읽는 것도 있어 5초·30초 뒤, 그리고 앱을 벗어날 때 한 번 더 (이미 저장된 건 워커가 건너뛴다)
     const warm = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({
       type: 'warm', urls: [location.href, ...performance.getEntriesByType('resource').map(e => e.name)] }));
-    addEventListener('load', () => { warm(); setTimeout(warm, 5000); setTimeout(warm, 30000); });
+    // 외부 글꼴·그림이 느려도 먼저 받은 앱 파일은 캐시에 넣는다.
+    warm();
+    setTimeout(warm, 5000);
+    setTimeout(warm, 30000);
+    addEventListener('load', warm);
     document.addEventListener('visibilitychange', () => { if (document.hidden) warm(); });
   })();
   </script>

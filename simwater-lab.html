@@ -9,31 +9,50 @@
     html, body { margin: 0; height: 100%; background: #16324a; overflow: hidden; font: 13px/1.4 system-ui, sans-serif; color: #fff; }
     canvas { display: block; width: 100vw; height: 100vh; }
     #fx { position: fixed; left: 0; top: 0; pointer-events: none; }
-    #bar { position: fixed; left: 8px; top: 8px; display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(20, 24, 30, .72); }
-    #bar input { width: 120px; }
+    #bar { position: fixed; left: 8px; top: 8px; right: 8px; width: fit-content; max-width: calc(100% - 16px); box-sizing: border-box; display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(20, 24, 30, .72); }
+    #bar label { display: flex; align-items: center; gap: 5px; }
+    #bar input { width: 100px; }
+    #bar select { max-width: 155px; font: inherit; }
   </style>
 </head>
 <body>
   <canvas id="cv"></canvas>
   <canvas id="fx"></canvas>
-  <div id="bar">새 물 시험 · 시각 <input id="hour" type="range" min="0" max="24" step="0.1"> <span id="hv"></span> <span id="stat"></span></div>
+  <div id="bar">
+    <label for="place">장소 <select id="place"></select></label>
+    <label for="hour">시각 <input id="hour" type="range" min="0" max="24" step="0.1"> <span id="hv"></span></label>
+    <span id="stat"></span>
+  </div>
   <!-- 게임을 거치지 않고 「새 물」(src/painted/gamewater.js)만 띄운다. 물가선은 게임 대신 해변 모형의 철썩임 식을 넣는다.
        주소: ?hour=12 (시각) · ?manual (스스로 돌지 않음 — 콘솔에서 __step(초) 로 돌린다) · 세로로 긴 창이면 세로 그림
        윤슬(src/glitter.js)도 게임처럼 맨 위 효과 층에 얹는다 — 노을·밤 시각에 보인다. ?glit=0 이면 끈다 · ?glit=free 면 너울을 타지 않는 쪽(기본 물·해변 3D 에서의 모습)
-       ?foam=0 이면 거품 띠 떼어 내기를 끄고 예전처럼 그림을 통째로 민다 (전후 비교) -->
+       ?foam=0 이면 거품 띠 떼어 내기를 끄고 예전처럼 그림을 통째로 민다 (전후 비교)
+       물을 누르면 그 자리에서 물결이 퍼진다 (콘솔에서는 __sim.poke(x, y))
+       ?map=fall 처럼 다른 장소의 그림으로도 띄워 본다 (기본 beach) · ?rain=1 이면 비 (빗방울이 물결을 일으킨다) -->
   <script type="module">
-    import { loadPlate } from './src/plate.js?v=v30.44.0-1acdaa4';
-    import { MAPS } from './src/maps.js?v=v30.44.0-1acdaa4';
-    import { SimWater } from './src/painted/gamewater.js?v=v30.44.0-1acdaa4';
-    import { edgeD } from './src/beach3d/model.js?v=v30.44.0-1acdaa4';
-    import { Glitter } from './src/glitter.js?v=v30.44.0-1acdaa4';
-    import { artAt } from './src/atmos.js?v=v30.44.0-1acdaa4';
-    const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), m = MAPS.beach;
-    const tall = innerHeight > innerWidth, name = tall ? m.tall : m.wide;
+    import { loadPlate } from './src/plate.js?v=v30.48.0-190d14f';
+    import { MAPS } from './src/maps.js?v=v30.48.0-190d14f';
+    import { FOAM, SimWater, SIM_MAPS } from './src/painted/gamewater.js?v=v30.48.0-190d14f';
+    import { edgeD } from './src/beach3d/model.js?v=v30.48.0-190d14f';
+    import { Glitter } from './src/glitter.js?v=v30.48.0-190d14f';
+    import { artAt } from './src/atmos.js?v=v30.48.0-190d14f';
+    const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), mapId = MAPS[q.get('map')] ? q.get('map') : 'beach', m = MAPS[mapId];
+    const place = $('place');
+    for (const id of new Set([...Object.keys(SIM_MAPS), mapId])) place.add(new Option(MAPS[id].name, id));
+    place.value = mapId;
+    place.addEventListener('change', () => {
+      q.set('map', place.value);
+      q.set('hour', $('hour').value);
+      location.search = q.toString();
+    });
+    const tall = innerWidth / innerHeight < 0.8, name = tall ? m.tall : m.wide;
     const plate = await loadPlate('assets/', name, { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[tall ? 'tall' : 'wide'], moss: !!m.moss, art: m.art !== false, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve });
     if (!plate.name) plate.name = name;
-    const s = window.__sim = await new SimWater($('cv'), { map: 'beach', plate }).load();
-    if (q.get('foam') === '0') s.uni.uFoamOk.value = 0;
+    if (q.get('foam') === '0') FOAM.on = 0;
+    const s = window.__sim = await new SimWater($('cv'), { map: mapId, plate }).load();
+    if (q.has('rain')) s.setWeatherNow(+q.get('rain') || 1, 0);
+    addEventListener('pointerdown', (e) => { if (!e.target.closest('#bar')) s.poke(e.clientX, e.clientY); });
+    addEventListener('pointermove', (e) => { if (e.buttons && !e.target.closest('#bar')) s.poke(e.clientX, e.clientY, 0.5, true); });
     //  윤슬: 게임의 beach 가 주는 것(W·H·u·shoreAt·edge)만 흉내 낸다
     const glit = window.__glit = new Glitter(), fx = $('fx'), beach = { W: 0, H: 0, u: 1, d: () => 0, shoreAt: (x) => plate.shore(x), edge(x) { return plate.shore(x) + this.d(x); } };
     let hourNow = 12;
@@ -43,14 +62,15 @@
     const setHour = (h) => { hourNow = h; s.setHour(h); $('hour').value = h; $('hv').textContent = h.toFixed(1) + '시'; };
     setHour(+(q.get('hour') ?? 12)); $('hour').oninput = (e) => setHour(+e.target.value);
     let t = 0;
+    const swash = (x) => edgeD(x, t * s.kindOf.tempo, s.kindOf.swell);
     // 한 걸음(1/30초)씩: 물가선(그려진 물가선에서의 거리 u, 129칸)을 넣고 그린다
     window.__step = (secs = 1 / 30) => {
       for (let k = 0, n = Math.max(1, Math.round(secs * 30)); k < n; k++) {
-        const d = new Float32Array(129); for (let i = 0; i < 129; i++) d[i] = edgeD(i / 128 * s.pw / s.u, t);
+        const d = new Float32Array(129); for (let i = 0; i < 129; i++) d[i] = swash(i / 128 * s.pw / s.u);
         s.setEdge(d, 0, s.pw, 1 / 30); s.frame(1 / 30); t += 1 / 30;
         if (q.get('glit') !== '0') {
           const m = plate.map, a = artAt(hourNow), g = { sun: a.kind === 'sunset' ? a.w : 0, moon: a.n * 0.8 };
-          beach.d = (x) => edgeD((x - m.ox) / m.s / s.u, t) * s.u * m.s;
+          beach.d = (x) => swash((x - m.ox) / m.s / s.u) * s.u * m.s;
           s.setGlitter(g.sun + g.moon > 0.1, g); glit.update(1 / 30, beach, g, q.get('glit') === 'free' ? null : s);
           const c = fx.getContext('2d'), r = fx.width / Math.max(1, beach.W); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, beach.W, beach.H); glit.draw(c, beach);
         }

@@ -5,7 +5,7 @@
 //  · 조금: 2종만, 쪽지 1장
 //  ⚠ 동물 id 는 src/guests.js 의 GUESTS 와 맞춰야 한다 (test/seed.test.mjs 가 확인).
 
-import { at, dayKey } from './util.js?v=v30.44.0-1acdaa4';
+import { at, dayKey } from './util.js?v=v30.48.0-190d14f';
 
 export const IDS = ['gull', 'crab', 'weka', 'hedgehog', 'duck', 'fox', 'rabbit', 'deer', 'sparrow', 'cat'];
 const LETTERS = 3;   // 동물마다 편지 수

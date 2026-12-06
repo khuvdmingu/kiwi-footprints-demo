@@ -115,12 +115,13 @@ function mount() {
   paint();
 
   if (!document.querySelector('link[data-taps]')) {
+    // 줄 위아래 4 → 8 (2026-11-29 「토글 r값 검토」): 줄 높이 23 에 스쿼클 12 라 반 높이를 넘어 알약처럼 보이던 것 — 31 줄이면 같은 둥글기가 둥근 네모로
     const s = document.createElement('style'); s.dataset.taps = '1';
     s.textContent = `#tapsBox .taps{list-style:none;margin:8px 2px 4px;padding:0;display:grid;gap:4px;counter-reset:t}
-#tapsBox .taps li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:baseline;padding:4px 8px;border-radius:var(--k-r-s,8px);corner-shape:squircle;background:var(--k-wash,rgba(255,255,255,.06));font-size:13px}
+#tapsBox .taps li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:baseline;padding:8px 12px;border-radius:var(--k-r-s,8px);corner-shape:squircle;background:var(--k-wash,rgba(255,255,255,.06));font-size:13px}
 #tapsBox .taps li b{font-variant-numeric:tabular-nums;text-align:right}
 #tapsBox .taps li small{color:var(--k-ink-soft);font-size:11.5px;white-space:nowrap}
-#tapsBox .taps li.empty{display:block;opacity:.65}
+#tapsBox .taps li.empty{display:block;color:var(--k-ink-soft)}
 html[data-ui="paper"] #tapsBox .taps li{background:var(--k-wash)}`;
     document.head.append(s);
   }

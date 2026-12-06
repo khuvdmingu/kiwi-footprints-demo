@@ -9,7 +9,7 @@ const ROCK_VERT = /* glsl */`
   varying vec3 vN; varying vec3 vW;
   void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const ROCK_FRAG = /* glsl */`
-  uniform vec3 uCol, uSun, uSunCol, uSky, uTone; uniform sampler2D uS, uDry, uDryB, uR25; uniform vec2 uWorld; uniform float uMixB;
+  uniform vec3 uCol, uSun, uSunCol, uSky, uTone; uniform sampler2D uS, uDry, uDryB, uR25, uRockT; uniform vec2 uWorld; uniform float uMixB;
   varying vec3 vN; varying vec3 vW;
   void main() {
     vec3 n = normalize(vN); float d = dot(n, uSun);
@@ -22,10 +22,17 @@ const ROCK_FRAG = /* glsl */`
     vec3 flat3 = uCol * uTone * mix(vec3(.46, .48, .64), vec3(1.25, 1.18, 1.06), t);
     vec3 artC = texture(uDry, auv).rgb; if (uMixB > .002) artC = mix(artC, texture(uDryB, auv).rgb, uMixB);   // 시간대 그림 두 벌
     vec3 art = artC * mix(vec3(.8, .82, .92), vec3(1.12, 1.08, 1.02), t);
+    //  바위 결 (assets/rock-tex.webp — 그린 결, tools/rock-tex.py, 2026-11-30): r 마른 결 · g 젖은 결 · b 이끼·따개비 얼룩. 면이 보는 쪽에 따라 세 방향에서 읽어 늘어지지 않는다.
+    //  그림 밖으로 나온 가장자리·옆면은 평균색 한 가지라 납작했다 → 결을 곱한다. 그림이 입혀진 윗면에는 옅게만 (그림의 붓결이 먼저다)
+    vec3 aw = pow(abs(n), vec3(3.)); aw /= aw.x + aw.y + aw.z;
+    vec3 rt = texture(uRockT, vW.zy / 2.6).rgb * aw.x + texture(uRockT, vW.xz / 2.6).rgb * aw.y + texture(uRockT, vW.xy / 2.6).rgb * aw.z;
+    flat3 *= .62 + .76 * rt.r; art *= .9 + .2 * rt.r;
     vec3 c = mix(flat3, art, inArt);
     c += uSky * .08 * smoothstep(.2, .9, n.y) * (1. - .6 * inArt);
     float surf = st.r + st.g, above = vW.y - surf;
-    c *= mix(1., .7, 1. - smoothstep(.0, .28, above));                          // 물이 막 닿는 아랫부분은 젖어 짙다
+    float wetK = 1. - smoothstep(.0, .28, above);
+    c *= mix(1., .7 * (.78 + .44 * rt.g), wetK);                               // 물이 막 닿는 아랫부분은 젖어 짙다 — 젖은 결로 번들거리는 줄이 보인다
+    c = mix(c, c * vec3(.7, .98, .66) + vec3(.0, .03, .0) * uTone, rt.b * (1. - inArt * .6) * smoothstep(.02, .1, above) * (1. - smoothstep(.22, .5, above)) * .6);   // 물가 바로 위의 이끼·따개비
     c = mix(c, vec3(.97, .98, 1.) * (uSky * .45 + uSunCol * .7), (1. - smoothstep(.0, .07, abs(above))) * smoothstep(.002, .02, st.g) * .7);   // 물에 닿는 선의 거품
     gl_FragColor = vec4(c, 1.);
     #include <colorspace_fragment>
@@ -53,7 +60,14 @@ export function findRocks(px, w, h, minArea = 6) {
 }
 
 // 각진 바위 한 개 (반지름 1, 아래는 평평하게 묻힌다)
-function rockGeometry(seed) {
+//  shapes = 블렌더로 깎은 모양들(assets/rocks.json — tools/rocks-blender.py, 2026-11-30): 평면으로 잘라 낸 넓은 면과 작은 면이 섞여 깎인 돌처럼 보인다.
+//  없으면(못 읽음) 예전처럼 20면체의 꼭짓점을 밀어 만든다 (면이 다 비슷한 크기라 납작한 판·조약돌처럼 보였다)
+function rockGeometry(seed, shapes = null) {
+  if (shapes && shapes.length) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(shapes[Math.floor(hash(seed * 3.3) * shapes.length) % shapes.length]), 3));
+    g.rotateY(Math.floor(hash(seed * 5.7) * 8) * Math.PI / 4); g.computeVertexNormals();   // 꼭짓점을 나눠 쓰지 않는다 → 면마다 따로 빛을 받는다
+    return g;
+  }
   const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
@@ -66,7 +80,7 @@ function rockGeometry(seed) {
 }
 
 // 바위 무리 만들기: r25 = 2.5D 판 그림, dry = 물 뺀 판 그림, g = 격자(세계 크기), uni = 해·하늘·물 상태(공유)
-export function buildRocks(r25, dry, g, uni, { RW = 400 } = {}) {
+export function buildRocks(r25, dry, g, uni, { RW = 400, shapes = null } = {}) {
   const RH = Math.round(RW * r25.height / r25.width);
   const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; const c = cv.getContext('2d', { willReadFrequently: true });
   c.drawImage(r25, 0, 0, RW, RH); const px = c.getImageData(0, 0, RW, RH).data;
@@ -76,13 +90,14 @@ export function buildRocks(r25, dry, g, uni, { RW = 400 } = {}) {
     let R = 0, G = 0, B = 0; for (const k of r.cells) { R += col[k * 4]; G += col[k * 4 + 1]; B += col[k * 4 + 2]; }
     const n = r.cells.length, color = new THREE.Color().setRGB(R / n / 255, G / n / 255, B / n / 255, THREE.SRGBColorSpace);
     const top = 0.6 * Math.sqrt(r.top) + 0.14, base = -1.2;
-    const m = new THREE.Mesh(rockGeometry(i + 1), new THREE.ShaderMaterial({ vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
-      uniforms: { uCol: { value: color }, uSun: uni.uSun, uSunCol: uni.uSunCol, uSky: uni.uSky, uS: uni.uS, uDry: uni.uDry, uDryB: uni.uDryB, uMixB: uni.uMixB, uTone: uni.uTone, uR25: uni.uR25, uWorld: { value: new THREE.Vector2(g.wx, g.wz) } } }));
+    const m = new THREE.Mesh(rockGeometry(i + 1, shapes), new THREE.ShaderMaterial({ vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
+      uniforms: { uCol: { value: color }, uSun: uni.uSun, uSunCol: uni.uSunCol, uSky: uni.uSky, uS: uni.uS, uDry: uni.uDry, uDryB: uni.uDryB, uMixB: uni.uMixB, uTone: uni.uTone, uR25: uni.uR25, uRockT: uni.uRockT, uWorld: { value: new THREE.Vector2(g.wx, g.wz) } } }));
     m.position.set((r.x / RW - 0.5) * g.wx, (top + base) / 2, (r.y / RH - 0.5) * g.wz);
-    m.scale.set(r.r1 * kx * 1.1, (top - base) / 2, r.r2 * kz * 1.1);   // 그림 속 돌을 다 덮을 만큼
+    const fit = shapes ? 1.14 : 1.1;   // 깎은 모양은 허리의 평균 굵기가 반지름 1 — 땅 높이의 돌 자리(칸 단위라 각졌다)를 다 덮어야 윤곽이 깔끔하다
+    m.scale.set(r.r1 * kx * fit, (top - base) / 2, r.r2 * kz * fit);   // 그림 속 돌을 다 덮을 만큼
     m.rotation.y = -r.ang;
     m.renderOrder = 1; group.add(m);
   });
-  group.userData.count = rocks.length;
+  group.userData.count = rocks.length; group.userData.carved = !!(shapes && shapes.length);
   return group;
 }

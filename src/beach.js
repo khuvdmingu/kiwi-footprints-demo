@@ -7,9 +7,9 @@
 //  · 지우개(v18): 물가선 edge(x) 는 "발자국을 지우는 경계선"이다. 물이 아닌 장소(eraser 'rake' — 젠 가든)에서는
 //    같은 줄이 잔물결·밀물 없이 가만히 있고, 지우기는 zen.js 가 발자국에 직접 표시한다(p.erase — 다시 긋는 갈퀴 줄)
 
-import { clamp, easeOut, easeInOut } from './util.js?v=v30.44.0-1acdaa4';
-import { PAL, PHOTO_PRINT, NIGHT_PRINT } from './tokens.js?v=v30.44.0-1acdaa4';
-import { addGuestFoot } from './guests.js?v=v30.44.0-1acdaa4';
+import { clamp, easeOut, easeInOut } from './util.js?v=v30.48.0-190d14f';
+import { PAL, PHOTO_PRINT, NIGHT_PRINT } from './tokens.js?v=v30.48.0-190d14f';
+import { addGuestFoot } from './guests.js?v=v30.48.0-190d14f';
 
 // v29.24 파도 빠르기 두 벌 (사용자: 확 사라지면 감성이 덜하다 — 지금 것은 남기고 잔잔한 것도)
 //  quick = 지금처럼(오르기·머물기·빠지기 초, 젖은 글씨가 옅어지는 빠르기) · gentle = 천천히 밀려와 글씨가 젖으며 서서히 옅어진다
@@ -22,6 +22,7 @@ export class Beach {
   constructor(seed = 7) {
     this.seed = seed;
     this.t = 0;
+    this.ambient = { t: 0, swell: 1, tempo: 1 };
     this.prints = [];
     this.bw = null;
     this.lvl = 0;
@@ -61,11 +62,11 @@ export class Beach {
   get surging() { return !!this.bw; }
 
   level() {
-    const t = this.t;
-    let lift = this.still ? 0 : Math.pow(0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 7.3), 3) * this.H * 0.03 - this.H * 0.006;
+    const { t, swell } = this.ambient;
+    let lift = this.still ? 0 : (Math.pow(0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 7.3), 3) * 0.03 - 0.006) * this.H * swell;
     this.surgeK = 0;
     if (this.bw) {
-      const e = t - this.bw.t0, L = this.bw.L, { rise: RISE, hold: HOLD, fall: FALL } = this.bw.w;
+      const e = this.t - this.bw.t0, L = this.bw.L, { rise: RISE, hold: HOLD, fall: FALL } = this.bw.w;
       let f;
       if (e < RISE) f = easeOut(e / RISE);
       else if (e < RISE + HOLD) f = 1;
@@ -79,7 +80,7 @@ export class Beach {
 
   // 해안선: 그려진 해안선을 파도 높이만큼 올리고, 밀려왔다 빠지는 잔물결을 얹는다
   edge(x) {
-    const u = this.u, t = this.t, big = this.still ? 0 : (this.bw ? 1.6 : 1) * this.amp;
+    const u = this.u, { t, swell } = this.ambient, big = this.still ? 0 : (this.bw ? 1.6 : swell) * this.amp;
     const y = this.shoreAt(x) - (this.shoreY - this.lvl) + u * big * (4.5 * Math.sin((x * 0.009) / u + t * 0.8) + 2.5 * Math.sin((x * 0.023) / u - t * 1.1) + 1.2 * Math.sin((x * 0.06) / u + t * 0.5));
     // 물은 숲 안까지 들어가지 않는다 — 부드러운 최댓값이라 닿는 자리에서도 꺾이지 않는다
     const f = this.lerpC(this.floorC, x), k = 18 * u;
@@ -104,8 +105,13 @@ export class Beach {
   erase(tags) { for (const p of this.prints) if (p.tag != null && tags.has(p.tag) && !p.erase) p.erase = this.t; }
   get printCount() { return this.prints.filter(p => p.kind === 'deep' && !p.wash).length; }
 
-  update(dt) {
+  update(dt, water = null) {
     this.t += dt;
+    // 배경 파도만 장소의 박자로 보간한다. 글을 씻는 파도는 기존 시계(this.t)를 쓴다.
+    const a = this.ambient, blend = Math.min(1, dt * 3);
+    a.swell += ((water?.swell ?? 1) - a.swell) * blend;
+    a.tempo += ((water?.tempo ?? 1) - a.tempo) * blend;
+    a.t += dt * a.tempo;
     this.lvl = this.level();
     const step = this.W / 127, dry = this.H * 0.012 * dt;   // 젖은 모래는 화면 높이 기준으로 마른다 (작은 화면에서도 30초 남짓)
     for (let i = 0; i < 128; i++) {

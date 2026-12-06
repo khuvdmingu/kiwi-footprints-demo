@@ -6,13 +6,13 @@
 //  글          지금은 한국어만 (letters/ko/). 엔진·정보는 언어와 무관하게, 글은 번호로 찾는다 — 나중에 다른 언어는 번호 → 글 파일만 더한다
 //  자세한 규칙·새 동물 붙이는 법: docs/LETTERS.md · 자동 검사: test/letters-lint.test.mjs
 
-import todak from './ko/kiwi/todak.js?v=v30.44.0-1acdaa4';
-import jan from './ko/kiwi/jan.js?v=v30.44.0-1acdaa4';
-import hd from './ko/kiwi/hd.js?v=v30.44.0-1acdaa4';
-import bs from './ko/kiwi/bs.js?v=v30.44.0-1acdaa4';
-import ANIMALS from './ko/animals/index.js?v=v30.44.0-1acdaa4';
-import common from './ko/common.js?v=v30.44.0-1acdaa4';
-import { eul, iga } from './josa.js?v=v30.44.0-1acdaa4';
+import todak from './ko/kiwi/todak.js?v=v30.48.0-190d14f';
+import jan from './ko/kiwi/jan.js?v=v30.48.0-190d14f';
+import hd from './ko/kiwi/hd.js?v=v30.48.0-190d14f';
+import bs from './ko/kiwi/bs.js?v=v30.48.0-190d14f';
+import ANIMALS from './ko/animals/index.js?v=v30.48.0-190d14f';
+import common from './ko/common.js?v=v30.48.0-190d14f';
+import { eul, iga } from './josa.js?v=v30.48.0-190d14f';
 
 export { ANIMALS };
 export const THEMES = {

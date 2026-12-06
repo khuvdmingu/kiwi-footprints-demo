@@ -16,74 +16,75 @@
 //     시간대·날씨에 따라 바뀌는 배경 음악(music.js), 좌우 위치·잔향, 다 쓰면 키위 합창, 믹서(소리 버튼).
 // v6 에서 픽셀 모드는 뺐다 (어떤 해상도에서도 선명한 벡터 원칙과 충돌). v2~v5 브랜치에 남아 있다.
 
-import { SeaLife, LIFE } from './sea-life.js?v=v30.44.0-1acdaa4';
-import { layoutText, strokesOf, glyph } from './hangul.js?v=v30.44.0-1acdaa4';
-import { Beach, WAVES } from './beach.js?v=v30.44.0-1acdaa4';
-import { Kiwi } from './kiwi.js?v=v30.44.0-1acdaa4';
-import { Sound, SONG_TRACKS } from './sound.js?v=v30.44.0-1acdaa4';
-import { KiwiWeather } from './sky/kiwi-react.js?v=v30.44.0-1acdaa4';
-import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.44.0-1acdaa4';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
-import { loadPlate } from './plate.js?v=v30.44.0-1acdaa4';
-import { MAPS, MAP_IDS } from './maps.js?v=v30.44.0-1acdaa4';
-import { WaterGL, FlatWater, warmWaterGL } from './water.js?v=v30.44.0-1acdaa4';
-import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.44.0-1acdaa4';
-import { HEADWEAR } from './headwear.js?v=v30.44.0-1acdaa4';
-import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.44.0-1acdaa4';
-import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.44.0-1acdaa4';
-import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.44.0-1acdaa4';
-import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.44.0-1acdaa4';
-import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.44.0-1acdaa4';
-import { Doze } from './doze.js?v=v30.44.0-1acdaa4';
-import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.44.0-1acdaa4';
-import { Voyage, PLACES, SIGHTS, distanceText, hourOf } from './voyage.js?v=v30.44.0-1acdaa4';   // 항해 모드 (docs/VOYAGE.md)
-import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.44.0-1acdaa4';
-import { mountExtras } from './voyage-extras.js?v=v30.44.0-1acdaa4';
-import { BIG } from './chart.js?v=v30.44.0-1acdaa4';
-import { mountShell } from './ui/shell.js?v=v30.44.0-1acdaa4';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
-import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.44.0-1acdaa4';
-import { mountPhotoViewer } from './photo-viewer.js?v=v30.44.0-1acdaa4';
-import { mountJourneyBook } from './journey-book.js?v=v30.44.0-1acdaa4';
-import { Memos } from './memos.js?v=v30.44.0-1acdaa4';
-import { Greeter } from './greet.js?v=v30.44.0-1acdaa4';
-import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.44.0-1acdaa4';
-import { ITEMS, ITEM, Collection, Drifters } from './items.js?v=v30.44.0-1acdaa4';
-import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.44.0-1acdaa4';
-import { Rake } from './zen.js?v=v30.44.0-1acdaa4';
-import { Clouds } from './clouds.js?v=v30.44.0-1acdaa4';
-import { Gulls } from './gulls.js?v=v30.44.0-1acdaa4';
-import { Darters } from './darters.js?v=v30.44.0-1acdaa4';
-import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.44.0-1acdaa4';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
-import { Glitter } from './glitter.js?v=v30.44.0-1acdaa4';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
-import { Critters } from './critters.js?v=v30.44.0-1acdaa4';
-import { Halloween, isHalloween } from './halloween.js?v=v30.44.0-1acdaa4';
-import { Season, pickSeason } from './seasons.js?v=v30.44.0-1acdaa4';
-import { GUEST_STORY } from './illus.js?v=v30.44.0-1acdaa4';   // v28.18 손님 마지막 편지의 이야기 그림
-import { Cutscene } from './cutscene.js?v=v30.44.0-1acdaa4';   // v28.18 덮개 영상 (지금은 드문 순간만)
-import { Dock } from './dock.js?v=v30.44.0-1acdaa4';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
-import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.44.0-1acdaa4';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
-import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.44.0-1acdaa4';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
-import { Stamps } from './prints.js?v=v30.44.0-1acdaa4';
-import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.44.0-1acdaa4';
-import { MODES, MODE_NAME, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.44.0-1acdaa4';
-import { clamp, dist } from './util.js?v=v30.44.0-1acdaa4';
-import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.44.0-1acdaa4';
-import { Flock } from './flock.js?v=v30.44.0-1acdaa4';
-import { TEMPERS, temperName } from './temper.js?v=v30.44.0-1acdaa4';
-import { ANIMALS, letterById, thanksId, BOND_AT, cheerById } from './letters/index.js?v=v30.44.0-1acdaa4';
-import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.44.0-1acdaa4';
-import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.44.0-1acdaa4';
-import { dropShadow } from './shadow.js?v=v30.44.0-1acdaa4';
-import { bottleIcon } from './glass-bottle.js?v=v30.44.0-1acdaa4';   // v30.24 목록의 유리병도 코드로 그린 새 병
-import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.44.0-1acdaa4';
-import { animateGuest } from './guest-acts.js?v=v30.44.0-1acdaa4';
-import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.44.0-1acdaa4';
-import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.44.0-1acdaa4';
-import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.44.0-1acdaa4';
-import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.44.0-1acdaa4';
-import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.44.0-1acdaa4';
-import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.44.0-1acdaa4';
-import { renderTint } from './tint.js?v=v30.44.0-1acdaa4';
-import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.44.0-1acdaa4';
+import { SeaLife, LIFE } from './sea-life.js?v=v30.48.0-190d14f';
+import { layoutText, strokesOf, glyph } from './hangul.js?v=v30.48.0-190d14f';
+import { Beach, WAVES } from './beach.js?v=v30.48.0-190d14f';
+import { Kiwi } from './kiwi.js?v=v30.48.0-190d14f';
+import { Sound, SONG_TRACKS } from './sound.js?v=v30.48.0-190d14f';
+import { KiwiWeather } from './sky/kiwi-react.js?v=v30.48.0-190d14f';
+import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.48.0-190d14f';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
+import { loadPlate } from './plate.js?v=v30.48.0-190d14f';
+import { MAPS, MAP_IDS } from './maps.js?v=v30.48.0-190d14f';
+import { WaterGL, FlatWater, warmWaterGL } from './water.js?v=v30.48.0-190d14f';
+import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.48.0-190d14f';
+import { HEADWEAR } from './headwear.js?v=v30.48.0-190d14f';
+import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.48.0-190d14f';
+import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.48.0-190d14f';
+import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.48.0-190d14f';
+import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.48.0-190d14f';
+import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.48.0-190d14f';
+import { Doze } from './doze.js?v=v30.48.0-190d14f';
+import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.48.0-190d14f';
+import { Voyage, PLACES, SIGHTS, distanceText, hourOf } from './voyage.js?v=v30.48.0-190d14f';   // 항해 모드 (docs/VOYAGE.md)
+import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.48.0-190d14f';
+import { mountExtras } from './voyage-extras.js?v=v30.48.0-190d14f';
+import { BIG } from './chart.js?v=v30.48.0-190d14f';
+import { mountShell } from './ui/shell.js?v=v30.48.0-190d14f';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
+import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.48.0-190d14f';
+import { mountPhotoViewer } from './photo-viewer.js?v=v30.48.0-190d14f';
+import { mountJourneyBook } from './journey-book.js?v=v30.48.0-190d14f';
+import { Memos } from './memos.js?v=v30.48.0-190d14f';
+import { Greeter } from './greet.js?v=v30.48.0-190d14f';
+import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.48.0-190d14f';
+import { ITEMS, ITEM, Collection, Drifters } from './items.js?v=v30.48.0-190d14f';
+import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.48.0-190d14f';
+import { Rake } from './zen.js?v=v30.48.0-190d14f';
+import { Clouds } from './clouds.js?v=v30.48.0-190d14f';
+import { Gulls } from './gulls.js?v=v30.48.0-190d14f';
+import { Darters } from './darters.js?v=v30.48.0-190d14f';
+import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.48.0-190d14f';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
+import { Glitter } from './glitter.js?v=v30.48.0-190d14f';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
+import { Critters } from './critters.js?v=v30.48.0-190d14f';
+import { cueTick, gullCalled, guestsCame, onCueAct, textSent, tapReact } from './act-cues.js?v=v30.48.0-190d14f';   // v30.43 세상에 반응하는 키위 동작
+import { Halloween, isHalloween } from './halloween.js?v=v30.48.0-190d14f';
+import { Season, pickSeason } from './seasons.js?v=v30.48.0-190d14f';
+import { GUEST_STORY } from './illus.js?v=v30.48.0-190d14f';   // v28.18 손님 마지막 편지의 이야기 그림
+import { Cutscene } from './cutscene.js?v=v30.48.0-190d14f';   // v28.18 덮개 영상 (지금은 드문 순간만)
+import { Dock } from './dock.js?v=v30.48.0-190d14f';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
+import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.48.0-190d14f';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
+import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.48.0-190d14f';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
+import { Stamps } from './prints.js?v=v30.48.0-190d14f';
+import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.48.0-190d14f';
+import { MODES, MODE_NAME, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.48.0-190d14f';
+import { clamp, dist } from './util.js?v=v30.48.0-190d14f';
+import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.48.0-190d14f';
+import { Flock } from './flock.js?v=v30.48.0-190d14f';
+import { TEMPERS, temperName } from './temper.js?v=v30.48.0-190d14f';
+import { ANIMALS, letterById, thanksId, BOND_AT, cheerById } from './letters/index.js?v=v30.48.0-190d14f';
+import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.48.0-190d14f';
+import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.48.0-190d14f';
+import { dropShadow } from './shadow.js?v=v30.48.0-190d14f';
+import { bottleIcon } from './glass-bottle.js?v=v30.48.0-190d14f';   // v30.24 목록의 유리병도 코드로 그린 새 병
+import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.48.0-190d14f';
+import { animateGuest } from './guest-acts.js?v=v30.48.0-190d14f';
+import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.48.0-190d14f';
+import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.48.0-190d14f';
+import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.48.0-190d14f';
+import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.48.0-190d14f';
+import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.48.0-190d14f';
+import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.48.0-190d14f';
+import { renderTint } from './tint.js?v=v30.48.0-190d14f';
+import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.48.0-190d14f';
 
 // Sound·Collection·Flock 이 저장값을 읽기 전에 저장하지 않은 꾸미기만 복원한다.
 let wardrobeJournal = null;
@@ -94,7 +95,7 @@ const halloween = new Halloween(isHalloween(new Date(), q));   // v28.12 할로�
 if (q.has('halloween')) globalThis.kiwiHalloween = halloween;   // 미리 보기 주소에서만 콘솔 확인용
 const bubbles = new Bubbles();
 // 놀람·통통·뿌듯은 늘, 나머지 몸짓은 둘에 하나꼴로만 표시 (너무 자주 뜨지 않게)
-setKiwiOnAct((kw, id) => { const c = ACT_EMOTE[id]; if (c != null && (['startle', 'joy', 'proud'].includes(id) || Math.random() < 0.45)) bubbles.emote(kw, c, beach.t); });
+setKiwiOnAct((kw, id) => { onCueAct(kw, id, sound); const c = ACT_EMOTE[id]; if (c != null && (['startle', 'joy', 'proud'].includes(id) || Math.random() < 0.45)) bubbles.emote(kw, c, beach.t); });
 const cutscene = new Cutscene(document.getElementById('cutscene'), { enabled: q.get('cut') !== '0' });
 const season = new Season(halloween.on ? null : pickSeason(new Date(), q));   // ?season=xmas|seollal|spring|summer 미리 보기
 const num = (k, d) => { const v = q.get(k); return v != null && v !== '' && !isNaN(+v) ? +v : d; };
@@ -126,9 +127,12 @@ const TUNE = (() => { if (!TEST) return { ...TUNE_DEF }; try { return { ...TUNE_
 if (TEST && !q.has('speed')) SPEED = clamp(TUNE.speed, 0.25, 6);
 // v24 UI 테마: 'modern'(지금) · 'paper'(종이, theme-paper.css) — v24.2 부터 설정 「풍경 › 창 모양」에서 고른다. ?theme=paper 로 미리 보기
 //  v29.11 (사용자): 종이 UI 를 다 다듬을 때까지 모던은 막아 둔다 — 종이로 고정, 고르기 칸은 비활성. 다 되면 MODERN_OFF 를 끄고 모던도 맞춘다
-const UI_THEMES = ['modern', 'paper'], MODERN_OFF = true;
+//  2026-11-30 (사용자 「모던에도 적용 가능하도록」): 모던도 토큰 한 벌(tokens.css html[data-ui="modern"])로 그린다. 주소 ?theme=modern 으로 미리 본다(저장 안 함)
+//  2026-11-30 (사용자 「모던 GUI 도 이제 만들어줘」): 잠금을 풀어 설정 › 화면 › 창 모양에서 고른다. 처음 켜는 사람은 그대로 종이(고른 적 없으면 종이).
+//  다시 잠그려면 MODERN_OFF = true (고르기 칸은 index.html 의 disabled 도 함께)
+const UI_THEMES = ['modern', 'paper'], MODERN_OFF = false, MODERN_PREVIEW = q.get('theme') === 'modern';
 const setUiTheme = t => {
-  t = MODERN_OFF ? 'paper' : UI_THEMES.includes(t) ? t : 'modern'; document.documentElement.dataset.ui = t;
+  t = MODERN_OFF && !MODERN_PREVIEW ? 'paper' : UI_THEMES.includes(t) ? t : 'paper'; document.documentElement.dataset.ui = t;
   for (const r of document.querySelectorAll('input[name="uitheme"]')) r.checked = r.value === t;
   return t;
 };
@@ -162,10 +166,10 @@ const cloudCanvas = document.getElementById('clouds'), cctx = cloudCanvas.getCon
 const glowEl = document.getElementById('glow');
 const clouds = new Clouds();
 const gulls = new Gulls();   // v7: 바다 위 갈매기
-const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.44.0-1acdaa4'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
+const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.48.0-190d14f'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
 const glitter = new Glitter();
 const gfx3d = new BeachGfx();   // v30.37 3D 그래픽 (설정에서 켜기 전에는 아무것도 읽지 않는다)
-const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.44.0-1acdaa4'; }));   // v30.26 물가 작은 생물
+const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.48.0-190d14f'; }));   // v30.26 물가 작은 생물
 const beach = new Beach(SEED);
 beach.stamps = new Stamps();   // v28.13 그린 발자국 도장 — ?prints=line 이면 예전 선 발자국
 if (q.get('prints') !== 'line') beach.stamps.load();
@@ -298,6 +302,7 @@ let leaves = [];  // 키위가 덤불을 드나들 때 튀는 잎
 let sparks = [];  // 유리병·상자를 열 때 튀는 반짝이
 const col = new Collection(() => saved('items'), v => save('items', v), UNLOCK_ALL);
 const drifters = new Drifters();
+let driftRipple = 0;   // 새 물: 떠 있는 병·상자가 다음 물결을 일으키기까지 남은 초
 drifters.gap = TUNE.drift;
 const floaters = new Leaves();   // 단풍형 섬: 물 위에 따로 떠다니는 잎 (v17 가을 호숫가 → v30.0 다섯 곳)
 // v30.0 장소마다 잎 그림을 골라 물 위(floaters)와 하늘(atmos.airLeaves)에 함께 — 하늘에서 물로 떨어진 잎은 물 위 잎이 된다
@@ -1249,10 +1254,11 @@ function tick(dt) {
   halloween.update(dt, beach, atmos.night);
   season.update(dt);
   momentTick(dt);   // v28.21 드문 순간
-  if (MAPS[mapId].gulls && (atmos.night < 0.6 || gulls.list.length)) gulls.update(dt, beach, x => sound.gull(x), atmos.night < 0.6); else gulls.list.length = 0;   // 밤엔 갈매기가 새로 오지 않는다 (날던 새는 지나가게)
+  if (MAPS[mapId].gulls && (atmos.night < 0.6 || gulls.list.length)) gulls.update(dt, beach, x => { sound.gull(x); gullCalled(kiwis, x); }, atmos.night < 0.6); else gulls.list.length = 0;   // 밤엔 갈매기가 새로 오지 않는다 (날던 새는 지나가게)
   darters.update(dt, beach, { kind: MAPS[mapId].darters, few: !!leafPlace(mapId), night: atmos.night, rain: atmos.v.rain, wind: atmos.v.wind });   // v30.26 잠자리 떼 (밤·비엔 오지 않는다)
   glitter.update(dt, beach, MAPS[mapId].glitter ? glitterNow() : null, gfx3d.active ? gfx3d.scene : null);   // v30.32.4 윤슬 (v30.42: 새 물이면 그 너울의 물마루를 탄다) — 3D 그래픽 위에도 그린다 (이 앱의 톤, 2026-11-23: 3D 의 반짝임만으로는 2D 보다 밋밋했다)
   critters.update(dt, beach, { kinds: MAPS[mapId].critters, night: atmos.night, rain: atmos.v.rain, wet: isWet(atmos.weather), kiwis });   // v30.26 물가 작은 생물 (게·물고기 떼·아기 오리…)
+  cueTick(dt, { kiwis, critters, darters, beach, mood: world.mood, water: MAPS[mapId].eraser !== 'rake' });   // v30.43 게에 움찔·잠자리 따라보기·물 마시기·비 그친 숨
   sound.update({ high: clamp((beach.shoreY - beach.lvl) / (beach.H * 0.3), 0, 1), rain: atmos.v.rain, wind: Math.max(atmos.v.wind, atmos.v.rain * 0.3), night: atmos.night, hour: lightShown, weather: atmos.weather });
   if (beach.t - tintAt > 0.25) {
     tintAt = beach.t;
@@ -1267,7 +1273,8 @@ function tick(dt) {
     if (wallOn && hh !== wallHour) { if (wallHour >= 0) { wallJit = { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1 }; wallMove = true; lastClock = null; } wallHour = hh; }
     if (!document.hidden && Date.now() - seenAt > 15000) { seenAt = Date.now(); save('seen', String(seenAt)); }
   }
-  beach.update(dt);
+  const waterMotion = gfx3d.active && gfx3d.kind === 'sim' && gfx3d.scene?.mapId === mapId ? gfx3d.scene.kindOf : null;
+  beach.update(dt, waterMotion);
   dock.update(dt);
   // 크기 없는 창(폭 0: 숨긴 창·백그라운드에서 막 돌아온 순간)에선 대기열을 붙잡아 둔다 — 그때 태어난 키위는 x=-24·y=NaN 이 되어 그림자 경고가 났다 (2026-11-22)
   while (W >= 48 && spawnQ.length && spawnQ[0] <= beach.t && !(dock.run?.kind === 'arrive' && dock.run.phase !== 'wait' && dock.run.phase !== 'turn' && dock.run.phase !== 'out')) { spawnQ.shift(); spawn(); }   // 배에서 다 내릴 때까지 숲 키위는 기다린다
@@ -1320,7 +1327,8 @@ function tick(dt) {
   // 키위 수를 줄였을 때: 상한보다 많으면 일감 없는 키위부터 조용히 숲으로 돌아간다 (쓰는 중인 키위는 마저 쓴다)
   let extra = kiwis.filter(k => !k.gone && k.state !== 'flee' && !k.focus).length - crowd().max;
   world.mood = { night: atmos.night, cold: mapId === 'snow' || atmos.weather === 'snow', wet: atmos.v.rain,
-    wind: atmos.v.wind, petals: atmos.v.blossom || 0, fog: atmos.v.fog };   // v27 키위가 고르는 동작 · v27.2 바람·꽃잎(낙엽) 바람·안개
+    wind: atmos.v.wind, petals: atmos.v.blossom || 0, fog: atmos.v.fog, snow: atmos.weather === 'snow' ? 1 : 0,
+    sun: atmos.weather === 'clear' ? Math.max(0, 1 - 2 * atmos.night) : 0 };   // v30.43 눈이 내리면 눈송이 받아먹기 · 맑은 낮엔 햇볕 쬐기   // v27 키위가 고르는 동작 · v27.2 바람·꽃잎(낙엽) 바람·안개
   const side = sideEnter();
   for (const kw of kiwis) {
     if (kw.flying) continue;   // 배에 뛰어오르고 내리는 중 — dock.js 가 옮긴다
@@ -1348,6 +1356,8 @@ function tick(dt) {
   breathTick(dt);
   restTick();
   drifters.update(dt, beach, col, d => { sound.arrive(d.x); saveShore(); });
+  //  새 물 (2026-11-30): 떠내려오는 병·상자가 지나는 자리에 작은 물결이 띄엄띄엄 생긴다
+  if (gfx3d.active && gfx3d.scene?.poke) { driftRipple -= dt; if (driftRipple <= 0) { driftRipple = 1.3 + Math.random() * 0.8; for (const d of drifters.list) if (!d.ashore) gfx3d.scene.poke(d.x, d.y, 0.45); } }
   floaters.update(dt, beach, atmos.v);
   if (beach.eraser === 'rake') rake.update(beach);
   focusTick(); voyageTick();
@@ -1499,7 +1509,7 @@ function giftIcon(key) {
   if (giftIcons.has(key)) return giftIcons.get(key);
   const [t, id] = key.split(':'), px = 96;
   if (t === 'c') { const cv = extras.catchIcon(id, px); giftIcons.set(key, cv); return cv; }
-  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.44.0-1acdaa4'; }
+  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.48.0-190d14f'; }
   if (!findSheetIm.complete || !findSheetIm.naturalWidth) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
   const c = FIND[id].cell, cw = findSheetIm.naturalWidth / 4, ch = findSheetIm.naturalHeight / FIND_ROWS;
@@ -1542,7 +1552,7 @@ const noteCells = {};
 // v30.24 땅 쪽지 새 그림(assets/note-leaf·note-pebble.webp): 흰 크림 종이가 밝은 모래·눈에 묻히고 봉투 종이가 비쳐 보였다
 //  → 붓 질감은 그대로, 종이를 크라프트지 색으로 · 비침 메움 · 옅은 갈색 테두리. 읽기 전엔 예전 격자 칸
 const noteArt = {};
-for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.44.0-1acdaa4`; }
+for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.48.0-190d14f`; }
 function noteCell(cell, cw, ch) {
   if (noteArt[cell]) return noteArt[cell];
   if (noteCells[cell]) return noteCells[cell];
@@ -1613,8 +1623,8 @@ function guestPic(id) {
   i.className = 'gpic';
   i.style.backgroundPosition = ((c % 4) * 100 / 3) + '% ' + Math.floor(c / 4) * 50 + '%';
   if (id === 'gecko') {
-    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.44.0-1acdaa4')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
-  } else if (guest.pic === 2) i.style.backgroundImage = "url('assets/guests2.webp?v=v30.44.0-1acdaa4')";
+    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.48.0-190d14f')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
+  } else if (guest.pic === 2) i.style.backgroundImage = "url('assets/guests2.webp?v=v30.48.0-190d14f')";
   return i;
 }
 
@@ -1713,6 +1723,7 @@ form.addEventListener('submit', e => {
   e.preventDefault();
   unlock();
   bottles.keep(input.value, 'write');
+  if (input.value.trim()) textSent(kiwis);   // v30.43 구경하던 키위 하나가 끄덕 (act-cues.js)
   submit(input.value);
   input.value = '';
   if (TOUCH) input.blur();
@@ -1839,7 +1850,7 @@ window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') fin
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => fingers.delete(e.pointerId), true);
 document.getElementById('touch').addEventListener('pointerdown', e => {
   if (!plate) return;   // 그림을 다 읽기 전에는 누를 곳이 없다
-  if (fingers.size > 1) { fogWipe = null; return; }
+  if (fingers.size > 1) { fogWipe = null; waterDrag = false; return; }
   if (breath) { endBreath(false); return; }   // v21 숨 고르는 중: 누르면 그만
   const [x, y] = toWorld(e.clientX, e.clientY);
   const sh = shore.hit(x, y, beach.u);
@@ -1858,10 +1869,13 @@ document.getElementById('touch').addEventListener('pointerdown', e => {
   if (hit) {
     // v27.6 방금 놀란 키위를 또 누르면 놀라지 않고 궁금해한다 (갸웃·두리번·통통 · v28.6 쑥스러워 숨기)
     const again = hit.tappedAt != null && beach.t - hit.tappedAt < 2.5 && hit.state !== 'act';
-    if (!hit.busy && hit.state !== 'flee') { if (again) hit.later(['tilt', 'lookaround', 'joy', 'hide'][Math.floor(Math.random() * 4)], 0.15); else hit.startle(); }
+    const tr = tapReact(hit, beach.t);   // v30.43 빠르게 세 번 누르면 간지럼, 다섯 번부터 고개 젓기 (act-cues.js)
+    if (!hit.busy && hit.state !== 'flee') { if (tr) hit.act(tr); else if (again) hit.later(['tilt', 'lookaround', 'joy', 'hide', 'giggle'][Math.floor(Math.random() * 5)], 0.15); else hit.startle(); }
     hit.tappedAt = beach.t;
     if (hit.member) hit.tagUntil = beach.t + 2.5; sound.call(0, hit.x); return;
   }
+  //  새 물 (2026-11-30): 물을 누르면 그 자리에서 물결이 퍼진다 (기본 물·3D 그래픽은 아직 — 누르면 아무 일도 없다)
+  if (y > beach.edge(x) && gfx3d.active && gfx3d.scene?.poke?.(x, y)) { waterDrag = true; sound.plop(x); return; }
   if (y < beach.grass(x) || y > beach.edge(x) - 10) return;
   const idle = kiwis.filter(k => !k.busy && k.state !== 'flee' && !k.focus);
   const kw = idle.length ? idle.reduce((a, b) => (dist(a.x, a.y, x, y) < dist(b.x, b.y, x, y) ? a : b)) : spawn();
@@ -1872,9 +1886,10 @@ document.getElementById('touch').addEventListener('pointerdown', e => {
 });
 
 // 안개 문지르기: 누른 채로 움직이면 지나간 자리를 작은 구멍으로 잇는다
-let fogWipe = null;
+let fogWipe = null, waterDrag = false;   // waterDrag: 물을 누른 채 끄는 중 — 지나간 자리에 작은 물결이 띄엄띄엄 생긴다 (새 물)
 const touchEl = document.getElementById('touch');
 touchEl.addEventListener('pointermove', e => {
+  if (waterDrag && (e.buttons || e.pointerType !== 'mouse') && fingers.size <= 1) { const [wx, wy] = toWorld(e.clientX, e.clientY); if (gfx3d.scene?.poke?.(wx, wy, 0.5, true)) sound.plop(wx, 0.5); return; }
   if (!fogWipe || !e.buttons && e.pointerType === 'mouse') return;
   const [x, y] = toWorld(e.clientX, e.clientY), step = 22 * beach.u;
   const d = dist(x, y, fogWipe.x, fogWipe.y);
@@ -1882,7 +1897,7 @@ touchEl.addEventListener('pointermove', e => {
   for (let i = 1; i <= Math.floor(d / step); i++) { const f = i * step / d; atmos.punchFog(fogWipe.x + (x - fogWipe.x) * f, fogWipe.y + (y - fogWipe.y) * f, beach.u, false); }
   fogWipe = { x, y };
 });
-for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) touchEl.addEventListener(ev, () => { fogWipe = null; });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) touchEl.addEventListener(ev, () => { fogWipe = null; waterDrag = false; });
 // v18.5.1 핀치 확대·축소 복구: 확대된 동안은 한 손가락으로 화면을 옮길 수 있게(CSS body.zoomed), 1배로 돌아오면 다시 안개 문지르기
 const pinched = () => !!window.visualViewport && window.visualViewport.scale > 1.02;
 // v18.5.2~3 핀치 깜빡임: 폰은 핀치하는 동안 resize 를 계속 보내고(확대 중엔 innerWidth 도 바뀐다), resize() 는 캔버스를 비우고
@@ -1936,8 +1951,8 @@ async function boot() {
     }
     throw err;
   })();
-  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.44.0-1acdaa4'), img('assets/gull.webp?v=v30.44.0-1acdaa4'), img('assets/bottle.webp?v=v30.44.0-1acdaa4'), img('assets/crate.webp?v=v30.44.0-1acdaa4')]);
-  img('assets/finds.webp?v=v30.44.0-1acdaa4').then(im => {
+  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.48.0-190d14f'), img('assets/gull.webp?v=v30.48.0-190d14f'), img('assets/bottle.webp?v=v30.48.0-190d14f'), img('assets/crate.webp?v=v30.48.0-190d14f')]);
+  img('assets/finds.webp?v=v30.48.0-190d14f').then(im => {
     shore.setSheet(im);
     const c = document.createElement('canvas'), cw = im.naturalWidth / 4; c.width = c.height = cw;
     c.getContext('2d').drawImage(im, cw * 1.15, cw * 0.15, cw * 0.7, cw * 0.7, 0, 0, cw, cw);   // 1번 칸 = 소라 껍데기 (가운데 70% — 칸 안 여백을 덜어 병·상자만큼 보이게)
@@ -1945,11 +1960,11 @@ async function boot() {
   }).catch(() => {});
   drifters.setSprites({ ...drifters.imgs, bottle, crate });
   try { drifters.restore(JSON.parse(saved('shore') || '[]'), beach, id => ITEM[id] || null); } catch (e) { /* 물가 기록이 깨졌으면 비운 채로 */ }   // v29.30 안 연 병은 새로고침해도 물가에
-  img('assets/bottle-mine.webp?v=v30.44.0-1acdaa4').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
-  img('assets/bottle-cheer.webp?v=v30.44.0-1acdaa4').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
+  img('assets/bottle-mine.webp?v=v30.48.0-190d14f').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
+  img('assets/bottle-cheer.webp?v=v30.48.0-190d14f').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
   // v28.20 물가에 닿은 병·상자는 모래에 반쯤 묻힌 그림으로 (재고 stock/drift-items)
-  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.44.0-1acdaa4').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
-  img('assets/kiwi-sleep.webp?v=v30.44.0-1acdaa4').then(setKiwiSleep).catch(() => {});
+  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.48.0-190d14f').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
+  img('assets/kiwi-sleep.webp?v=v30.48.0-190d14f').then(setKiwiSleep).catch(() => {});
   // v27 동작 그림 (없으면 그냥 안 한다) · ?act=1 이면 멈출 때마다 거의 늘 동작, ?act=nod 처럼 이름이면 그 동작만 (시험용)
   //  묶음이 모두 합쳐 약 4MB 라 첫 화면과 다투지 않게 조금 뒤에 하나씩 읽는다
   setTimeout(async () => {
@@ -1959,10 +1974,10 @@ async function boot() {
   }, q.has('act') ? 0 : 4000);
   if (q.has('act')) { setActRate(q.get('act') === '0' ? 0 : 0.9); setActOnly(q.get('act')); }
   else applyActs();   // 설정 「키위 몸짓」 + 테스트 탭 「고른 것만 되풀이」 (주소의 ?act= 가 있으면 그쪽)
-  img('assets/leaves.webp?v=v30.44.0-1acdaa4').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/leaves-2.webp?v=v30.44.0-1acdaa4').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
-  img('assets/drift-seeds.webp?v=v30.44.0-1acdaa4').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/guests.webp?v=v30.44.0-1acdaa4').then(im => { guestSheet = im; }).catch(() => {});
+  img('assets/leaves.webp?v=v30.48.0-190d14f').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/leaves-2.webp?v=v30.48.0-190d14f').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
+  img('assets/drift-seeds.webp?v=v30.48.0-190d14f').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/guests.webp?v=v30.48.0-190d14f').then(im => { guestSheet = im; }).catch(() => {});
   // 옷 입은 키위 그림은 뒤에서 천천히 읽는다 (없어도 맨몸으로 그린다)
   for (const it of ITEMS) if (it.kind === 'wear') img('assets/' + it.img).then(im => setKiwiSkins({ [it.id]: im })).catch(() => {});
   halloween.load();
@@ -2388,7 +2403,7 @@ function paintMoments() {
     const n = moments.seen[m.id] || 0, open = n || UNLOCK_ALL;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
     if (open) {
-      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.44.0-1acdaa4`; im.alt = '';
+      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.48.0-190d14f`; im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = m.ko + (n > 1 ? ` · ${n}번` : '');
       b.append(im, nm); b.setAttribute('aria-label', `${m.ko} 다시 보기`);
       b.addEventListener('click', () => { openSettings(false); showMoment(m, false); });
@@ -2442,7 +2457,7 @@ function paintFlock() {
   for (const m of flock.members.slice().reverse()) {   // 새로 들어온 키위가 위에
     const row = document.createElement('div'); row.className = 'mate';
     const im = document.createElement('img'); im.alt = '';
-    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.44.0-1acdaa4';
+    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.48.0-190d14f';
     const nm = document.createElement('input'); nm.type = 'text'; nm.value = m.name; nm.maxLength = 8; nm.setAttribute('aria-label', `${m.name} 이름 바꾸기`);
     nm.addEventListener('input', e => { if (!e.isComposing) flock.rename(m.id, nm.value); });
     nm.addEventListener('change', () => { flock.rename(m.id, nm.value); nm.value = m.name; });
@@ -2542,7 +2557,7 @@ function arrive(ids) {
   }
   if (came.length && collShown()) paintCollection();
   // v27.2 손님이 다녀가면 남은 키위들이 하나둘 두리번거린다
-  if (came.length) for (const k of kiwis) if (!k.gone && !k.job) k.later('lookaround', 0.6 + Math.random() * 2);
+  if (came.length) guestsCame(kiwis);   // 두리번 + 한 마리는 인사 (v30.43 act-cues.js)
   if (thanked.length) setTimeout(() => toast(`${[...new Set(thanked)].join('·')}${iGa(thanked.at(-1))} 답장 선물을 가져가고 고맙다는 쪽지를 남겼어요`, 3400), 5200);
   if (opened.length) { paintModeMenu(); opened.forEach(([who, isle], i) => setTimeout(() => toast(`${who}${iGa(who)} 답례로 「${isle}」 가는 길을 알려 줬어요. 해도에 새로 열렸어요${UNLOCK_ALL ? ' (테스트 기간엔 원래 다 열려 있어요)' : ''}`, 3800), 9000 + i * 4000)); }
   return { came, notes };
@@ -2944,7 +2959,7 @@ function paintCollection() {
     for (const bt of BOATS) {
       const open = UNLOCK_ALL || hrs >= bt.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.44.0-1acdaa4' : 'boat-' + bt.id + '.webp?v=v30.44.0-1acdaa4'); im.alt = '';
+      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.48.0-190d14f' : 'boat-' + bt.id + '.webp?v=v30.48.0-190d14f'); im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? `${bt.name} · ${bt.seats?.length || 3}` : `항해 ${bt.hours}시간`;
       b.append(im, nm);
       const on = voyScene.boatId === bt.id;
@@ -2962,7 +2977,7 @@ function paintCollection() {
     for (const sl of SAILS) {
       const open = UNLOCK_ALL || hrs >= sl.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.44.0-1acdaa4' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.44.0-1acdaa4' : 'sail-' + sl.id + '.webp?v=v30.44.0-1acdaa4'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
+      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.48.0-190d14f' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.48.0-190d14f' : 'sail-' + sl.id + '.webp?v=v30.48.0-190d14f'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? sl.name : `항해 ${sl.hours}시간`;
       b.append(im, nm);
       const on = voyScene.sailId === sl.id;
@@ -3136,7 +3151,7 @@ const AUTO_CLEAN = q.has('autoclean') ? num('autoclean', 10) : 10;
 { const cb = document.getElementById('optGfx3d'), ok = canUse3D();
   gfx3d.setEnabled(ok && (q.has('gfx') ? q.get('gfx') === '3d' : saved('gfx3d') === '1'));
   if (cb) { cb.checked = gfx3d.on; cb.disabled = !ok; cb.addEventListener('change', () => { gfx3d.setEnabled(cb.checked); save('gfx3d', cb.checked ? '1' : '0'); }); }
-  // 2026-11-25 새 물 (시험): 3D 그래픽 자리에 모래 높이 위를 흐르는 물 · 바위 2.5D (지금은 바닷가 낮만). 주소 ?gfx=sim
+  // 새 물 (시험): 3D 그래픽 자리에 놓는 장소별 물 시뮬레이션. 주소 ?gfx=sim
   const sim = document.getElementById('optGfxSim'), simOn = q.get('gfx') === 'sim' || (!q.has('gfx') && saved('gfxSim') === '1');
   gfx3d.setKind(simOn ? 'sim' : '3d'); if (q.get('gfx') === 'sim' && ok) gfx3d.setEnabled(true);
   if (sim) { sim.checked = simOn; sim.disabled = !ok; sim.addEventListener('change', () => { gfx3d.setKind(sim.checked ? 'sim' : '3d'); save('gfxSim', sim.checked ? '1' : '0'); if (sim.checked && !gfx3d.on) { gfx3d.setEnabled(true); save('gfx3d', '1'); if (cb) cb.checked = true; } }); } }
@@ -3535,7 +3550,7 @@ function showFirstVoyage(shot) {
   const preview = document.createElement('div'), photo = document.createElement('img'), seal = document.createElement('img');
   dropViewUrl(); viewUrl = URL.createObjectURL(shot.blob);
   photo.className = 'photo'; photo.src = viewUrl; photo.alt = '첫 항해 도착 사진';
-  seal.src = 'assets/diary-stamp-island.webp?v=v30.44.0-1acdaa4'; seal.alt = ''; seal.width = 52;
+  seal.src = 'assets/diary-stamp-island.webp?v=v30.48.0-190d14f'; seal.alt = ''; seal.width = 52;
   preview.append(photo, seal);
   showCard(preview, '첫 항해를 마쳤어요', '도착한 순간을 키위가 일지에 남겼어요.');
   foundGift.hidden = true; foundUp.hidden = true; foundDown.hidden = true;
@@ -3615,7 +3630,7 @@ async function drawAlbum(seq, sig, grid, title) {
   document.getElementById('shotWarn').textContent = list.length >= ALBUM_WARN ? `${list.length}쪽 · 일지는 이 기기에만 저장돼요. 아끼는 건 내려받아 두고, 지난 쪽은 지워도 돼요.` : '';
   if (!list.length) {
     const e = document.createElement('div'); e.className = 'shotEmpty';
-    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.44.0-1acdaa4'; im.alt = '';
+    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.48.0-190d14f'; im.alt = '';
     const t = document.createElement('span'); t.textContent = '아직 일지가 없어요.';   // v29.35 아래 안내와 같은 말이 두 번 나오던 것 — 설명은 아래 한 곳만
     e.append(im, t); grid.append(e); return;
   }

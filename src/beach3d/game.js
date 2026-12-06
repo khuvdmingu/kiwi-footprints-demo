@@ -9,6 +9,7 @@
 
 // 3D 로 그릴 수 있는 장소인가 (순수 판정 — 시험에서 그대로 부른다)
 //  물 없는 곳(젠 가든 등)·눈밭·물 위 얇은 막을 쓰는 곳은 아직 2D 로 둔다
+import { SIM_MAPS } from '../painted/kinds.js?v=v30.48.0-190d14f';
 export function supports3D(m) { return !!m && !m.rest && m.eraser !== 'rake' && m.ground !== 'snow' && !m.film; }
 
 // 게임 물가선 → 3D 로 넘길 값 (그려진 물가선에서의 거리, u 단위, n 칸). edge·shore = 화면 x → 화면 y
@@ -27,7 +28,10 @@ export class BeachGfx {
   // 2026-11-25 「새 물 (시험)」: '3d' = 해변 3D · 'sim' = 새 물 (모래 높이 위를 흐르는 물 · 바위 2.5D — src/painted/gamewater.js). 바뀌면 다시 만든다
   setKind(k) { k = k === 'sim' ? 'sim' : '3d'; if (k === this.kind) return; this.kind = k; this.release(); this.failed = null; }
   release() {
-    this.scene?.dispose(); this.scene = null; this.plate = null; this.pending = null; this.active = false; this.size = ''; this.hour = null;
+    const scene = this.scene;
+    scene?.dispose();
+    if (scene && globalThis.__gfxScene === scene) globalThis.__gfxScene = null;
+    this.scene = null; this.plate = null; this.pending = null; this.active = false; this.size = ''; this.hour = null;
     this.cv?.remove(); this.cv = null;
     if (this.plateEl) this.plateEl.style.visibility = '';   // 기본 그림 층을 다시 보인다
   }
@@ -40,12 +44,12 @@ export class BeachGfx {
   }
   // 그 판(plate)으로 장면을 만든다 (비동기). 만드는 동안은 2D 가 그린다
   mount(plateEl, plate, mapId) {
-    const old = this.scene; this.scene = null; old?.dispose(); this.cv?.remove();
+    this.release();
     const cv = this.cv = document.createElement('canvas'); cv.id = 'plate3d'; cv.setAttribute('aria-hidden', 'true'); cv.style.visibility = 'hidden';
     plateEl.after(cv);
     this.plate = plate; this.size = ''; this.hour = null;
     const sim = this.kind === 'sim';
-    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.44.0-1acdaa4') : import('./beach3d.js?v=v30.44.0-1acdaa4')).then(async (mod) => {
+    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.48.0-190d14f') : import('./beach3d.js?v=v30.48.0-190d14f')).then(async (mod) => {
       const s = sim ? new mod.SimWater(cv, { map: mapId, plate, game: true }) : new mod.Beach3D(cv, { map: mapId, plate, game: true, bloom: false });
       await s.load();
       if (this.pending !== job) { s.dispose(); return; }   // 그 사이 장소가 바뀌었거나 꺼졌다
@@ -55,7 +59,12 @@ export class BeachGfx {
   }
   // 프레임마다 부른다. 3D 가 그렸으면 true (부른 쪽은 2D 물 그리기를 건너뛴다)
   draw({ plateEl, plate, mapId, map, W, H, dpr, beach, hour, rain = 0, fog = 0, glitter = false, glit = null }) {
-    if (!this.on || !plate || !supports3D(map) || beach.snow > 0.02 || this.failed === plate || (this.kind === 'sim' && mapId !== 'beach')) { this.show(false, plateEl); return false; }   // 새 물은 아직 바닷가 낮만
+    const supported = supports3D(map) && !(this.kind === 'sim' && !SIM_MAPS[mapId]);
+    if (!this.on || !plate || !supported || beach.snow > 0.02 || this.failed === plate) {
+      if (!supported && this.cv) this.release();   // 다른 장소에 남겨 둔 텍스처와 캔버스를 해제한다.
+      this.show(false, plateEl);
+      return false;
+    }
     if (this.plate !== plate) this.mount(plateEl, plate, mapId);
     const s = this.scene;
     if (!s || !s.ready) { this.show(false, plateEl); return false; }

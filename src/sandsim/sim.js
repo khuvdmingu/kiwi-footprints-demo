@@ -64,10 +64,10 @@ const ZERO = /* glsl */`void main() { gl_FragColor = vec4(0.); }`;
 const TOOL = (H) => H + /* glsl */`
   uniform sampler2D uS;
   uniform vec4 uA[24];   // 선분 (x0, z0, x1, z1) 또는 점 (x, z, -, -)
-  uniform vec4 uP[24];   // (종류, 반지름, 깊이/높이, 덧값)  종류 1 홈 · 2 갈퀴 · 3 탑 · 4 붓기
+  uniform vec4 uP[24];   // (종류, 반지름, 깊이/높이, 덧값)  종류 1 홈 · 2 갈퀴 · 3 탑 · 4 붓기 · 5 물 건드리기(물 위 한 점에 물을 돋운다 → 물결이 퍼진다)
   uniform int uCount;
   void main() {
-    ivec2 ip = ivec2(gl_FragCoord.xy); vec4 c = at(uS, ip); vec2 p = cellXZ(ip); float b = c.r, m = c.a;
+    ivec2 ip = ivec2(gl_FragCoord.xy); vec4 c = at(uS, ip); vec2 p = cellXZ(ip); float b = c.r, m = c.a, wv = c.g;
     for (int i = 0; i < 24; i++) {
       if (i >= uCount) break;
       vec4 A = uA[i], P = uP[i]; float k = P.x, r = P.y, dep = P.z;
@@ -89,11 +89,15 @@ const TOOL = (H) => H + /* glsl */`
         float notch = step(.25, sin(atan(q.y, q.x) * 6.));
         b += body * dep - ring * notch * dep * .2 - (1. - smoothstep(0., r * .5, d)) * dep * .06;
         m = max(m, body * 2.5);   // 모래성은 단단히 다진 젖은 모래 — 오래 버틴다 (마르는 데 몇 분)
-      } else {
+      } else if (k < 4.5) {
         float d = length(p - A.xy); b += dep * exp(-d * d / (r * r)); m = max(m, .5 * exp(-d * d / (r * r)));
+      } else {
+        //  물 건드리기: 물이 있는 칸에만 (모래 위에 웅덩이가 생기지 않게). 가운데는 돋우고 둘레는 그만큼 낮춘다 — 물의 양은 거의 그대로, 물결만 퍼진다
+        float d = length(p - A.xy), q = d * d / (r * r);
+        wv = max(0., wv + dep * (exp(-q) - .5 * exp(-q * .25)) * smoothstep(.02, .12, c.g));
       }
     }
-    gl_FragColor = vec4(b, c.g, c.b, m);
+    gl_FragColor = vec4(b, wv, c.b, m);
   }`;
 
 // ② 물 흐름: 물 면이 높은 칸에서 낮은 이웃으로
@@ -220,6 +224,8 @@ export class Sim {
   rake(x0, z0, x1, z1, gap = 0.26) { this.ops.push([x0, z0, x1, z1, 2, 0.075, 0.045, gap]); }
   tower(x, z, r = 1.15, h = 1.25) { this.ops.push([x, z, 0, 0, 3, r, h, 0]); }
   pour(x, z, r = 0.9, h = 0.35) { this.ops.push([x, z, 0, 0, 4, r, h, 0]); }
+  //  물 건드리기 (시험, 2026-11-30): 물 위 한 점을 톡 건드린다 → 그 자리에서 물결이 퍼진다
+  splash(x, z, r = 0.45, h = 0.22) { this.ops.push([x, z, 0, 0, 5, r, h, 0]); }
   applyOps() {
     while (this.ops.length) {
       const batch = this.ops.splice(0, 24), t = this.m.tool.uniforms;
@@ -234,6 +240,10 @@ export class Sim {
     if (!this.edgeTex) { this.edgeTex = new THREE.DataTexture(new Float32Array(this.g.nx), this.g.nx, 1, THREE.RedFormat, THREE.FloatType); this.edgeTex.magFilter = this.edgeTex.minFilter = THREE.LinearFilter; }
     this.edgeTex.image.data.set(arr); this.edgeTex.needsUpdate = true;
     const u = this.m.water.uniforms; u.uEdgeL.value = this.edgeTex; u.uEdgeOn.value = 1;
+  }
+  setOpenWater(swell, tempo) {
+    this.u.uWave.value = SIM.wave * swell;
+    this.u.uPeriod.value = SIM.period / tempo;
   }
   setFoam(k = 1, dry = 2.5) { this.m.vel.uniforms.uFoamK.value = k; this.m.vel.uniforms.uFoamDry.value = dry; }
   setErosion(k) { if (this.frozen) return; this.erosion = k; this.m.water.uniforms.uKc.value = SIM.kc * k; this.m.water.uniforms.uHeal.value = SIM.heal * k; this.m.move.uniforms.uKt.value = SIM.kt * Math.min(1, 0.4 + 0.6 * k); this.m.move.uniforms.uTalWet.value = SIM.talWet / Math.max(0.3, k); }
