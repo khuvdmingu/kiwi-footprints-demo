@@ -10,7 +10,7 @@
 //  변형으로 붙은 것(acts.js variantOf): 부끄러움 = 숨기 · 빙글 = 통통 · 노래 = 울음 — 같은 사건에서 모습만 무작위로 바뀐다
 //  눈송이 받아먹기(snowcatch)·밤 울음(call)·딸꾹(hiccup)은 acts.js 의 쉬는 동작 가중치로 고른다 (사건 없음).
 //  main.js 는 매 프레임 cueTick 과 사건 함수(gullCalled·guestsCame)·onCueAct 만 부른다. 그림 자리 값은 acts.js.
-import { ACTS } from './acts.js?v=v30.49.0-f3940ed';
+import { ACTS } from './acts.js?v=v30.50.0-3f4472c';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const IDLE = ['idle', 'free', 'wander'];

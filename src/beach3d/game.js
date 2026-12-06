@@ -9,7 +9,7 @@
 
 // 3D 로 그릴 수 있는 장소인가 (순수 판정 — 시험에서 그대로 부른다)
 //  물 없는 곳(젠 가든 등)·눈밭·물 위 얇은 막을 쓰는 곳은 아직 2D 로 둔다
-import { SIM_MAPS } from '../painted/kinds.js?v=v30.49.0-f3940ed';
+import { SIM_MAPS } from '../painted/kinds.js?v=v30.50.0-3f4472c';
 export function supports3D(m) { return !!m && !m.rest && m.eraser !== 'rake' && m.ground !== 'snow' && !m.film; }
 
 // 게임 물가선 → 3D 로 넘길 값 (그려진 물가선에서의 거리, u 단위, n 칸). edge·shore = 화면 x → 화면 y
@@ -49,7 +49,7 @@ export class BeachGfx {
     plateEl.after(cv);
     this.plate = plate; this.size = ''; this.hour = null;
     const sim = this.kind === 'sim';
-    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.49.0-f3940ed') : import('./beach3d.js?v=v30.49.0-f3940ed')).then(async (mod) => {
+    const job = this.pending = (sim ? import('../painted/gamewater.js?v=v30.50.0-3f4472c') : import('./beach3d.js?v=v30.50.0-3f4472c')).then(async (mod) => {
       const s = sim ? new mod.SimWater(cv, { map: mapId, plate, game: true }) : new mod.Beach3D(cv, { map: mapId, plate, game: true, bloom: false });
       await s.load();
       if (this.pending !== job) { s.dispose(); return; }   // 그 사이 장소가 바뀌었거나 꺼졌다

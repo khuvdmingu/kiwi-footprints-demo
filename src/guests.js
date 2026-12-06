@@ -10,7 +10,7 @@
 //    그림: assets/guests.webp (4×3 격자 — 동물 10 + 쪽지 2, Higgsfield Nano Banana Pro 2k + 배경 제거, docs/GRAPHICS-PROMPTS.md)
 //    v28.13: 새 손님 10은 assets/guests2.webp (같은 4×3 규격, pic: 2). 발자국은 그린 도장(prints.js)
 
-import { visitTexts } from './letters/index.js?v=v30.49.0-f3940ed';
+import { visitTexts } from './letters/index.js?v=v30.50.0-3f4472c';
 
 export const GUESTS = {
   gull: { name: '갈매기', shape: 'web', maps: ['beach'], size: 1.15, gait: 'bird', from: 'land', cell: 0, note: 'pebble' },
@@ -34,6 +34,68 @@ export const GUESTS = {
   gerbil: { name: '날쥐', shape: 'pair', maps: ['oasis', 'zen'], size: 0.5, gait: 'hop', from: 'forest', pic: 2, cell: 7, note: 'pebble' },
   camel: { name: '아기 낙타', shape: 'hoof', maps: ['oasis', 'beach'], size: 1.6, gait: 'trot', from: 'forest', pic: 2, cell: 8, note: 'pebble' },
   raccoon: { name: '너구리', shape: 'paw', maps: ['cherry', 'fall', 'nz'], size: 0.9, gait: 'trot', from: 'forest', pic: 2, cell: 9, note: 'leaf' },
+  // 2026-12-06 새 손님 48(코덱스 12/2 격자 guests3~6 · 첫 동작 힉스필드 12/2) · 환경 손님 12(점 눈 달린 날씨·자연 요소, guests7 —
+  //  발자국 없이 날씨·시간(when)이 맞을 때만 와서 편지만 두고 간다). 편지 초안은 코덱스(kiwi-assets/letters-draft-2026-12-06), Claude 검토
+  penguin: { name: '쇠푸른펭귄', shape: 'web', maps: ["beach"], size: 0.8, gait: 'bird', from: 'water', cell: 0, pic: 3, note: 'pebble' },
+  seaotter: { name: '해달', shape: 'paw', maps: ["beach"], size: 0.9, gait: 'trot', from: 'water', cell: 1, pic: 3, note: 'pebble' },
+  seal: { name: '물범', shape: 'web', maps: ["beach"], size: 1.1, gait: 'line', from: 'water', cell: 2, pic: 3, note: 'pebble' },
+  seaturtle: { name: '아기 바다거북', shape: 'paw', maps: ["beach"], size: 0.5, gait: 'trot', from: 'water', cell: 3, pic: 3, note: 'pebble' },
+  hermit: { name: '소라게', shape: 'crab', maps: ["beach"], size: 0.45, gait: 'crab', from: 'land', cell: 4, pic: 3, note: 'pebble' },
+  sandpiper: { name: '도요새', shape: 'bird', maps: ["beach"], size: 0.6, gait: 'bird', from: 'land', cell: 5, pic: 3, note: 'pebble' },
+  pelican: { name: '펠리컨', shape: 'web', maps: ["beach"], size: 1.3, gait: 'bird', from: 'water', cell: 6, pic: 3, note: 'pebble' },
+  puffin: { name: '퍼핀', shape: 'web', maps: ["beach"], size: 0.75, gait: 'bird', from: 'water', cell: 7, pic: 3, note: 'pebble' },
+  oystercatcher: { name: '검은머리물떼새', shape: 'bird', maps: ["beach"], size: 0.85, gait: 'bird', from: 'land', cell: 8, pic: 3, note: 'pebble' },
+  tui: { name: '투이', shape: 'pair', maps: ["nz"], size: 0.6, gait: 'hopbird', from: 'forest', cell: 0, pic: 4, note: 'leaf' },
+  kea: { name: '케아', shape: 'bird', maps: ["nz", "snow"], size: 0.9, gait: 'bird', from: 'forest', cell: 1, pic: 4, note: 'leaf' },
+  fantail: { name: '피와카와카', shape: 'pair', maps: ["nz"], size: 0.5, gait: 'hopbird', from: 'forest', cell: 2, pic: 4, note: 'leaf' },
+  pukeko: { name: '푸케코', shape: 'bird', maps: ["nz"], size: 1.0, gait: 'bird', from: 'water', cell: 3, pic: 4, note: 'pebble' },
+  ruru: { name: '루루', shape: 'pair', maps: ["nz", "fall"], size: 0.6, gait: 'hopbird', from: 'forest', cell: 4, pic: 4, note: 'leaf' },
+  tuatara: { name: '투아타라', shape: 'paw', maps: ["nz"], size: 0.6, gait: 'trot', from: 'forest', cell: 5, pic: 4, note: 'leaf' },
+  snowyowl: { name: '흰올빼미', shape: 'pair', maps: ["snow"], size: 0.9, gait: 'hopbird', from: 'forest', cell: 0, pic: 5, note: 'leaf' },
+  ptarmigan: { name: '뇌조', shape: 'bird', maps: ["snow"], size: 0.7, gait: 'bird', from: 'land', cell: 1, pic: 5, note: 'leaf' },
+  ermine: { name: '흰족제비', shape: 'paw', maps: ["snow"], size: 0.6, gait: 'line', from: 'forest', cell: 2, pic: 5, note: 'leaf' },
+  reindeer: { name: '아기 순록', shape: 'hoof', maps: ["snow"], size: 1.15, gait: 'trot', from: 'forest', cell: 3, pic: 5, note: 'leaf' },
+  snowmonkey: { name: '눈원숭이', shape: 'paw', maps: ["snow", "zen"], size: 0.95, gait: 'trot', from: 'forest', cell: 4, pic: 5, note: 'leaf' },
+  crane: { name: '두루미', shape: 'bird', maps: ["snow", "zen"], size: 1.25, gait: 'bird', from: 'land', cell: 5, pic: 5, note: 'leaf' },
+  swan: { name: '고니', shape: 'web', maps: ["snow", "zen"], size: 1.2, gait: 'bird', from: 'water', cell: 6, pic: 5, note: 'pebble' },
+  marten: { name: '담비', shape: 'paw', maps: ["snow", "fall"], size: 0.8, gait: 'line', from: 'forest', cell: 7, pic: 5, note: 'leaf' },
+  pondturtle: { name: '남생이', shape: 'paw', maps: ["zen"], size: 0.5, gait: 'trot', from: 'water', cell: 8, pic: 5, note: 'pebble' },
+  riverotter: { name: '수달', shape: 'paw', maps: ["nz", "fall"], size: 0.9, gait: 'trot', from: 'water', cell: 0, pic: 6, note: 'pebble' },
+  kingfisher: { name: '물총새', shape: 'pair', maps: ["nz", "zen"], size: 0.55, gait: 'hopbird', from: 'water', cell: 1, pic: 6, note: 'pebble' },
+  swallow: { name: '제비', shape: 'pair', maps: ["cherry"], size: 0.5, gait: 'hopbird', from: 'land', cell: 2, pic: 6, note: 'leaf' },
+  wagtail: { name: '할미새', shape: 'bird', maps: ["cherry", "nz"], size: 0.55, gait: 'bird', from: 'land', cell: 3, pic: 6, note: 'leaf' },
+  waterdeer: { name: '아기 고라니', shape: 'hoof', maps: ["nz", "cherry"], size: 1.0, gait: 'trot', from: 'forest', cell: 4, pic: 6, note: 'leaf' },
+  chipmunk: { name: '줄무늬다람쥐', shape: 'hop', maps: ["fall", "cherry"], size: 0.55, gait: 'hop', from: 'forest', cell: 5, pic: 6, note: 'leaf' },
+  meerkat: { name: '미어캣', shape: 'paw', maps: ["oasis"], size: 0.7, gait: 'trot', from: 'land', cell: 6, pic: 6, note: 'pebble' },
+  tortoise: { name: '사막거북', shape: 'paw', maps: ["oasis"], size: 0.75, gait: 'trot', from: 'land', cell: 7, pic: 6, note: 'pebble' },
+  sandcat: { name: '모래고양이', shape: 'paw', maps: ["oasis"], size: 0.75, gait: 'line', from: 'land', cell: 8, pic: 6, note: 'pebble' },
+  wind: { name: '바람', shape: 'none', maps: ["beach", "nz", "snow", "fall", "zen", "cherry", "oasis"], size: 0.9, gait: 'drift', from: 'land', cell: 0, pic: 7, note: 'pebble', when: c => c.weather === 'wind' || c.weather === 'blossom' },
+  maple: { name: '단풍잎', shape: 'none', maps: ["fall"], size: 0.8, gait: 'drift', from: 'forest', cell: 1, pic: 7, note: 'leaf' },
+  ginkgo: { name: '은행잎', shape: 'none', maps: ["fall"], size: 0.8, gait: 'drift', from: 'forest', cell: 2, pic: 7, note: 'leaf' },
+  petals: { name: '꽃잎', shape: 'none', maps: ["cherry"], size: 0.8, gait: 'drift', from: 'forest', cell: 3, pic: 7, note: 'leaf' },
+  wave: { name: '파도', shape: 'none', maps: ["beach"], size: 1.0, gait: 'drift', from: 'water', cell: 4, pic: 7, note: 'pebble' },
+  raincloud: { name: '비구름', shape: 'none', maps: ["beach", "nz", "snow", "fall", "zen", "cherry", "oasis"], size: 1.0, gait: 'drift', from: 'land', cell: 5, pic: 7, note: 'pebble', when: c => ['rain', 'drizzle', 'storm'].includes(c.weather) },
+  moon: { name: '초승달', shape: 'none', maps: ["beach", "nz", "snow", "fall", "zen", "cherry", "oasis"], size: 0.9, gait: 'drift', from: 'land', cell: 6, pic: 7, note: 'pebble', when: c => (c.night || 0) > 0.5 },
+  snow: { name: '눈구름', shape: 'none', maps: ["beach", "nz", "snow", "fall", "zen", "cherry", "oasis"], size: 0.9, gait: 'drift', from: 'land', cell: 7, pic: 7, note: 'pebble', when: c => c.map === 'snow' || c.weather === 'snow' },
+  dandelion: { name: '민들레 씨', shape: 'none', maps: ["cherry", "zen"], size: 0.7, gait: 'drift', from: 'forest', cell: 8, pic: 7, note: 'leaf', when: c => (c.night || 0) < 0.5 && !['rain', 'drizzle', 'storm', 'snow'].includes(c.weather) },
+  octopus: { name: '꼬마 문어', shape: 'crab', maps: ["beach"], size: 0.6, gait: 'crab', from: 'water', cell: 9, pic: 3, note: 'pebble' },
+  albatross: { name: '아기 알바트로스', shape: 'web', maps: ["beach"], size: 1.25, gait: 'bird', from: 'land', cell: 10, pic: 3, note: 'pebble' },
+  cormorant: { name: '가마우지', shape: 'web', maps: ["beach"], size: 1.05, gait: 'bird', from: 'water', cell: 11, pic: 3, note: 'pebble' },
+  kereru: { name: '케레루', shape: 'pair', maps: ["nz"], size: 0.85, gait: 'hopbird', from: 'forest', cell: 6, pic: 4, note: 'leaf' },
+  takahe: { name: '타카헤', shape: 'bird', maps: ["nz"], size: 1.05, gait: 'bird', from: 'forest', cell: 7, pic: 4, note: 'leaf' },
+  badger: { name: '오소리', shape: 'paw', maps: ["fall", "nz"], size: 0.95, gait: 'trot', from: 'forest', cell: 8, pic: 4, note: 'leaf' },
+  mole: { name: '두더지', shape: 'paw', maps: ["fall", "zen"], size: 0.45, gait: 'trot', from: 'land', cell: 9, pic: 4, note: 'leaf' },
+  mandarin: { name: '원앙', shape: 'web', maps: ["fall", "cherry"], size: 0.9, gait: 'bird', from: 'water', cell: 10, pic: 4, note: 'pebble' },
+  woodpecker: { name: '오색딱따구리', shape: 'pair', maps: ["fall", "nz"], size: 0.65, gait: 'hopbird', from: 'forest', cell: 11, pic: 4, note: 'leaf' },
+  magpie: { name: '까치', shape: 'pair', maps: ["zen", "cherry"], size: 0.8, gait: 'hopbird', from: 'land', cell: 9, pic: 5, note: 'leaf' },
+  pheasant: { name: '장끼', shape: 'bird', maps: ["fall", "zen"], size: 1.0, gait: 'bird', from: 'forest', cell: 10, pic: 5, note: 'leaf' },
+  boarlet: { name: '아기 멧돼지', shape: 'hoof', maps: ["fall"], size: 0.8, gait: 'trot', from: 'forest', cell: 11, pic: 5, note: 'leaf' },
+  ibis: { name: '흰따오기', shape: 'bird', maps: ["oasis", "zen"], size: 1.05, gait: 'bird', from: 'water', cell: 9, pic: 6, note: 'pebble' },
+  ostrich: { name: '아기 타조', shape: 'bird', maps: ["oasis"], size: 1.2, gait: 'bird', from: 'land', cell: 10, pic: 6, note: 'pebble' },
+  gazelle: { name: '아기 가젤', shape: 'hoof', maps: ["oasis"], size: 1.0, gait: 'trot', from: 'land', cell: 11, pic: 6, note: 'pebble' },
+  conch: { name: '소라', shape: 'none', maps: ["beach"], size: 0.7, gait: 'drift', from: 'water', cell: 9, pic: 7, note: 'pebble' },
+  mushroom: { name: '빛버섯', shape: 'none', maps: ["nz", "fall"], size: 0.7, gait: 'drift', from: 'forest', cell: 10, pic: 7, note: 'leaf', when: c => (c.night || 0) > 0.5 || ['rain', 'drizzle'].includes(c.weather) },
+  star: { name: '별똥별', shape: 'none', maps: ["beach", "nz", "snow", "fall", "zen", "cherry", "oasis"], size: 0.9, gait: 'drift', from: 'land', cell: 11, pic: 7, note: 'pebble', when: c => (c.night || 0) > 0.5 && ['clear', 'cloudy'].includes(c.weather) },
 };
 // v29.28 편지 글은 편지 시스템(letters/ko/animals/<id>.js) — 여기 letters 는 그 글을 순서대로 담은 배열 (읽은 수 · 다음 편지 번호는 예전 그대로)
 for (const [id, g] of Object.entries(GUESTS)) g.letters = visitTexts(id);
@@ -114,6 +176,7 @@ const clampX = (x, W) => Math.max(W * 0.06, Math.min(W * 0.94, x));
 export function leaveTracks(beach, id, foot) {
   const g = GUESTS[id], f = foot * g.size * 1.15;
   const born = beach.t, add = (x, y, a) => {
+    if (g.shape === 'none') return;   // 2026-12-06 환경 손님은 발자국을 안 남긴다
     if (y > beach.edge(x) - 4 || y < beach.grass(x) + 6 * beach.u) return;
     beach.prints.push({ x, y, a, f, kind: 'guest', shape: g.shape, g: id, born, alpha: 0.9, wash: false });
   };
@@ -159,8 +222,9 @@ export class Guestbook {
 }
 
 // 이 장소에 올 손님 n 마리 (같은 동물이 또 올 수도 있다)
-export function pickGuests(map, n) {
-  const here = GUEST_IDS.filter(id => GUESTS[id].maps.includes(map));
+export function pickGuests(map, n, ctx = {}) {
+  const c = { ...ctx, map };   // 2026-12-06 환경 손님은 날씨·시간(when)이 맞을 때만
+  const here = GUEST_IDS.filter(id => GUESTS[id].maps.includes(map) && (!GUESTS[id].when || GUESTS[id].when(c)));
   // 되도록 서로 다른 동물로 (모자라면 같은 동물이 또 온다)
   const bag = here.slice().sort(() => Math.random() - 0.5);
   return here.length ? Array.from({ length: n }, (_, i) => bag[i] || pick(here)) : [];
