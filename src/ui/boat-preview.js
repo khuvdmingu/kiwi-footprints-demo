@@ -1,13 +1,13 @@
 // 항해의 합성 함수만 재사용한다. 바다 판·WebGL·동작 묶음은 읽지 않는 정지 미리보기.
-import { BOATS, SAILS, VoyageScene, boxesOf } from '../voyage-scene.js?v=v30.50.0-3f4472c';
-import { drawLine } from '../fishing.js?v=v30.50.0-3f4472c';
+import { BOATS, SAILS, VoyageScene, boxesOf } from '../voyage-scene.js?v=v30.51.0-7b7f531';
+import { drawLine } from '../fishing.js?v=v30.51.0-7b7f531';
 const loadImage = src => new Promise((resolve, reject) => {
   const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('preview art')); im.src = src;
 });
-const SEA = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: new URL('../../assets/stage-sea.webp?v=v30.50.0-3f4472c', import.meta.url).href });
+const SEA = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: new URL('../../assets/stage-sea.webp?v=v30.51.0-7b7f531', import.meta.url).href });
 export const previewFiles = (boat, sail) => [
-  'voyage-boat.webp?v=v30.50.0-3f4472c', boat === 'dinghy' ? 'voyage-boat.webp?v=v30.50.0-3f4472c' : 'boat-' + boat + '.webp?v=v30.50.0-3f4472c',
-  sail === 'leaf' || sail === 'none' ? 'voyage-sail.webp?v=v30.50.0-3f4472c' : 'sail-' + sail + '.webp?v=v30.50.0-3f4472c', 'voyage-crew.webp?v=v30.50.0-3f4472c',
+  'voyage-boat.webp?v=v30.51.0-7b7f531', boat === 'dinghy' ? 'voyage-boat.webp?v=v30.51.0-7b7f531' : 'boat-' + boat + '.webp?v=v30.51.0-7b7f531',
+  sail === 'leaf' || sail === 'none' ? 'voyage-sail.webp?v=v30.51.0-7b7f531' : 'sail-' + sail + '.webp?v=v30.51.0-7b7f531', 'voyage-crew.webp?v=v30.51.0-7b7f531',
 ];
 
 export class BoatPreview {

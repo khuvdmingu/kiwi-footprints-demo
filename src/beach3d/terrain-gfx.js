@@ -37,7 +37,8 @@ export const TERRAIN_KINDS = {
 
 // 맵 → 바닥의 종류 (+ 그 맵만의 덮어쓰기). 여기 없는 맵은 모래(sand)
 export const TERRAIN_BY_MAP = {
-  beach: { kind: 'sand' }, pinksand: { kind: 'sand' }, lagoon: { kind: 'sand', rockFoam: 0.7 }, 'shell-cove': { kind: 'sand' }, 'sand-point': { kind: 'sand' },
+  beach: { kind: 'sand' }, pinksand: { kind: 'sand' }, lagoon: { kind: 'sand', rockFoam: 0.7 }, 'shell-cove': { kind: 'sand' }, 'sand-point': { kind: 'sand' }, 'glow-bay': { kind: 'sand' }, 'winter-shore': { kind: 'sand' },
+  'lighthouse-point': { kind: 'sand', rockFoam: 1, rockSplash: 0.8 },
   'hydrangea-cove': { kind: 'sand', rockFoam: 0.8 }, 'lavender-sandbar': { kind: 'sand', rockFoam: 0.6 },
   pinecove: { kind: 'rocky' }, basalt: { kind: 'rocky', rockWet: 1.4 }, 'bamboo-bay': { kind: 'rocky', rockFoam: 1, rockSplash: 0.8 },
   fall: { kind: 'lakeshore' }, birch: { kind: 'lakeshore' }, hangang: { kind: 'lakeshore' },

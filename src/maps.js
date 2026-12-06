@@ -1,6 +1,6 @@
 // maps.js — 골라 쓰는 장소(맵)
-import { STOCK_PLACES, STOCK_STEPS0, STOCK_STEP, TIME_ART } from './maps-stock.js?v=v30.50.0-3f4472c';
-import { WATER_PLACES, WATER_STEPS0, WATER_STEP } from './maps-water.js?v=v30.50.0-3f4472c';
+import { STOCK_PLACES, STOCK_STEPS0, STOCK_STEP, TIME_ART } from './maps-stock.js?v=v30.51.0-7b7f531';
+import { WATER_PLACES, WATER_STEPS0, WATER_STEP } from './maps-water.js?v=v30.51.0-7b7f531';
 //  장소마다 그림 판 한 벌(가로 wide · 세로 tall, 각각 본판·-dry·-sea 세 장)과 그 장소의 성격을 정한다.
 //  구조는 모두 같다: 위는 숲(키위가 숨었다 나온다), 가운데는 글씨를 쓰는 바닥, 아래는 물(불어나서 글씨를 지운다).
 
@@ -91,6 +91,7 @@ WATER_PLACES.forEach((p, i) => {
   MAPS[p.id] = {
     name: p.ko, wide: p.plate, tall: p.plate + '-tall',
     gulls: false, stones: true, moss: !!p.moss, shoreFrom: p.shoreFrom ?? 0.48, curve: !!p.curve,   // v30.28 굽은 물가
+    ...(p.seaGlow ? { seaGlow: true } : {}),         // 2026-11-29 야광 해변: 밤에 물가선·발자국이 푸르게 (sea-glow.js)
     like: p.like, stock: true,                       // v30.15 밤·노을·새벽 판 있음 (<판>-night/-sunset/-dawn)
     unlock: 'map-' + p.id, steps: WATER_STEPS0 + i * WATER_STEP,
   };
@@ -98,7 +99,7 @@ WATER_PLACES.forEach((p, i) => {
 // v30.26 물 위 생물 (2026-11-22 사용자: "다른 맵들도 이런 생물체가 돌아다니면 · 해변 말고 바다 쪽에 · 작은 고추잠자리 떼")
 //  모두 글씨 쓰는 바닥이 아니라 물 위 띠에서만 움직인다 (gulls.js · darters.js).
 //  1단계 — 바다·만 맵에도 갈매기 (그림은 바닷가 것 그대로)
-['pinecove', 'pinksand', 'basalt', 'hydrangea-cove', 'bamboo-bay'].forEach(id => { MAPS[id].gulls = true; });
+['pinecove', 'pinksand', 'basalt', 'hydrangea-cove', 'bamboo-bay', 'lighthouse-point', 'winter-shore'].forEach(id => { MAPS[id].gulls = true; });
 //  2단계 — 잠자리 떼: 가을·논·강가는 고추잠자리, 봄·여름 꽃·오아시스는 파란 실잠자리
 const DARTERS = {
   red: ['fall', 'maple', 'ginkgo', 'birch', 'paddy', 'hangang'],
@@ -108,7 +109,7 @@ for (const [kind, ids] of Object.entries(DARTERS)) ids.forEach(id => { MAPS[id].
 //  3·4단계 — 물가 작은 생물 (critters.js): 키위보다 작고 손님 동물과 같은 그림체. 한 장소에 여러 종이 함께 나올 수 있다.
 //   (처음 넣은 고니·백로·물범 등은 사용자 "그림체가 실사스럽고 시점이 안 맞는다 · 키위보다 작은 생물로" → 바꿈)
 const CRITTER_PLACES = {
-  crab: ['beach', 'pinecove', 'pinksand', 'basalt', 'hydrangea-cove', 'bamboo-bay', 'lagoon'],   // 바닷가 물가선을 옆걸음 (사용자 요청)
+  crab: ['beach', 'pinecove', 'pinksand', 'basalt', 'hydrangea-cove', 'bamboo-bay', 'lagoon', 'lighthouse-point', 'glow-bay'],   // 바닷가 물가선을 옆걸음 (사용자 요청)
   minnow: ['lotus', 'bamboo', 'heather', 'canyon', 'cherry', 'hangang', 'oasis'],                 // 아주 작은 물고기 떼 (사용자 요청)
   tropical: ['lagoon'],                                   // 산호 석호는 노란 열대어
   grebe: ['snow', 'glacier'],                             // 논병아리: 떠 있다가 쏙 잠수
@@ -119,7 +120,7 @@ const CRITTER_PLACES = {
   whirligig: ['lavender-sandbar', 'savanna'],             // 물맴이 떼: 빙글빙글
   frog: ['rainforest'],                                   // 청개구리 머리 (손님 청개구리와 같은 동물)
   strider: ['lotus'],                                     // 소금쟁이: 잔잔한 연못
-  hermit: ['beach', 'pinksand', 'lagoon', 'hydrangea-cove', 'bamboo-bay'],   // 소라게: 물가를 느릿느릿, 키위·파도가 오면 쏙 (게와 함께)
+  hermit: ['beach', 'pinksand', 'lagoon', 'hydrangea-cove', 'bamboo-bay', 'glow-bay'],   // 소라게: 물가를 느릿느릿, 키위·파도가 오면 쏙 (게와 함께)
   snail: ['nz', 'bamboo', 'rainforest', 'cherry', 'hydrangea', 'hydrangea-cove'],   // 달팽이: 비 오는 동안·그친 뒤 숲 가장자리
 };
 for (const [kind, ids] of Object.entries(CRITTER_PLACES)) ids.forEach(id => { (MAPS[id].critters = MAPS[id].critters || []).push(kind); });
@@ -130,6 +131,6 @@ export const SIDE_ENTER = ['zen', 'alpine', 'canyon', 'fjord', 'savanna', 'paddy
 for (const id of SIDE_ENTER) if (MAPS[id]) MAPS[id].enter = 'side';
 // v30.32 윤슬: 노을 금빛 빛길 · 밤 달빛 길 — 서쪽으로 트인 넓은 물(바다·큰 호수·강)만. 연못·개울·늪·흙탕물은 뺀다 (water.js)
 export const GLITTER_PLACES = ['beach', 'pinecove', 'pinksand', 'basalt', 'lagoon', 'fjord', 'hydrangea-cove', 'bamboo-bay', 'shell-cove', 'sand-point',
-  'fall', 'alpine', 'glacier', 'birch', 'hangang'];
+  'fall', 'alpine', 'glacier', 'birch', 'hangang', 'lighthouse-point', 'glow-bay', 'winter-shore'];
 GLITTER_PLACES.forEach(id => { MAPS[id].glitter = true; });
 export const MAP_IDS = Object.keys(MAPS);

@@ -30,12 +30,12 @@
        물을 누르면 그 자리에서 물결이 퍼진다 (콘솔에서는 __sim.poke(x, y))
        ?map=fall 처럼 다른 장소의 그림으로도 띄워 본다 (기본 beach) · ?rain=1 이면 비 (빗방울이 물결을 일으킨다) -->
   <script type="module">
-    import { loadPlate } from './src/plate.js?v=v30.50.0-3f4472c';
-    import { MAPS } from './src/maps.js?v=v30.50.0-3f4472c';
-    import { FOAM, SimWater, SIM_MAPS } from './src/painted/gamewater.js?v=v30.50.0-3f4472c';
-    import { edgeD } from './src/beach3d/model.js?v=v30.50.0-3f4472c';
-    import { Glitter } from './src/glitter.js?v=v30.50.0-3f4472c';
-    import { artAt } from './src/atmos.js?v=v30.50.0-3f4472c';
+    import { loadPlate } from './src/plate.js?v=v30.51.0-7b7f531';
+    import { MAPS } from './src/maps.js?v=v30.51.0-7b7f531';
+    import { FOAM, SimWater, SIM_MAPS } from './src/painted/gamewater.js?v=v30.51.0-7b7f531';
+    import { edgeD } from './src/beach3d/model.js?v=v30.51.0-7b7f531';
+    import { Glitter } from './src/glitter.js?v=v30.51.0-7b7f531';
+    import { artAt } from './src/atmos.js?v=v30.51.0-7b7f531';
     const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), mapId = MAPS[q.get('map')] ? q.get('map') : 'beach', m = MAPS[mapId];
     const place = $('place');
     for (const id of new Set([...Object.keys(SIM_MAPS), mapId])) place.add(new Option(MAPS[id].name, id));

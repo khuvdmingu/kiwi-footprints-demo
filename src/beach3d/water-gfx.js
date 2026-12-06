@@ -49,7 +49,7 @@ export const WATER_KINDS = {
 // 맵 → 물의 종류 (+ 그 맵만의 덮어쓰기). 여기 없는 맵은 바다(sea)
 export const WATER_BY_MAP = {
   beach: { kind: 'sea' }, pinecove: { kind: 'sea', foam: 1.15 }, pinksand: { kind: 'sea', clarity: 1.2 }, basalt: { kind: 'sea', foam: 1.3, clarity: 0.85 },
-  'shell-cove': { kind: 'sea', swell: 0.7 }, 'sand-point': { kind: 'sea' }, 'hydrangea-cove': { kind: 'sea', swell: 0.7, foam: 0.8 }, 'bamboo-bay': { kind: 'sea', swell: 0.6, foam: 0.7 },
+  'shell-cove': { kind: 'sea', swell: 0.7 }, 'sand-point': { kind: 'sea' }, 'lighthouse-point': { kind: 'sea', foam: 1.2 }, 'glow-bay': { kind: 'sea', swell: 0.5, foam: 0.7 }, 'winter-shore': { kind: 'sea', swell: 0.6, clarity: 0.9 }, 'hydrangea-cove': { kind: 'sea', swell: 0.7, foam: 0.8 }, 'bamboo-bay': { kind: 'sea', swell: 0.6, foam: 0.7 },
   lagoon: { kind: 'lagoon' }, fjord: { kind: 'glacier', clarity: 0.9, swell: 0.5, foam: 0.5 },
   fall: { kind: 'lake' }, birch: { kind: 'lake' }, alpine: { kind: 'lake', clarity: 1.6 }, snow: { kind: 'lake', clarity: 1.4 }, glacier: { kind: 'glacier' },
   cherry: { kind: 'river' }, sunflower: { kind: 'river' }, tulip: { kind: 'river', swell: 0.2 }, ginkgo: { kind: 'river' }, wisteria: { kind: 'river' },

@@ -25,6 +25,17 @@ export const WATER_PLACES = [
   { id: 'sand-point', ko: '둥근 모래곶', en: 'the round sand point', plate: 'sandpoint-water',
     step: 'sand', like: 'beach', isleLike: 'lagoon', at: [0.94, 0.94], ink: ['#ecd39a', '#7fa35a'], curve: true, shoreFrom: 0.3,
     note: '모래가 바다 쪽으로 둥글게 튀어나온 곶. 끝에는 작은 물웅덩이 바위가 있어요.' },
+  // 2026-11-29 새 물가 3곳 (사용자: "코덱스랑 힉스필드로 새로운 맵을 추가" → 고른 네 곳 중 산호초 석호는 기존 「산호 석호」와 겹쳐 뺌)
+  //  그림·문장·도구: stock/new-places-2026-11-29/ (Codex 내장 image_gen, 크레딧 0)
+  { id: 'lighthouse-point', ko: '등대 바위 곶', en: 'the lighthouse point', plate: 'lighthouse-water',
+    step: 'sand', like: 'beach', isleLike: 'pinecove', at: [0.81, 0.49], ink: ['#efd39a', '#8a9a6a'],
+    note: '빨간 지붕 등대 아래 작은 모래 만. 오른쪽 갯바위 줄에 파도가 부서져요.' },
+  { id: 'glow-bay', ko: '야광 해변', en: 'the glowing tide beach', plate: 'glowbay-water', seaGlow: true,
+    step: 'sand', like: 'beach', isleLike: 'lagoon', at: [0.48, 0.17], ink: ['#f2e6cc', '#5f9a64'],
+    note: '낮엔 조용한 열대 해변. 밤이 되면 밀려오는 파도와 발자국이 푸르게 빛나요.' },
+  { id: 'winter-shore', ko: '눈 내린 바닷가', en: 'the snowy seashore', plate: 'winter-water',
+    step: 'snowwalk', like: 'snow', isleLike: 'glacier', at: [0.26, 0.05], ink: ['#eee6d8', '#6f8f86'],
+    note: '눈 덮인 솔숲 아래 차가운 바다. 물가에 얇은 얼음 조각이 떠다녀요.' },
 ];
 export const WATER_IDS = new Set(WATER_PLACES.map(p => p.id));
 // Continue after the 24 stock goals (55,000–239,000, v30.2 낮춤); keep water goals after them.
