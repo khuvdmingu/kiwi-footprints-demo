@@ -5,65 +5,78 @@
 //  처음·끝 프레임이 몸 그림과 같아서 걷기·멈춤과 이음새 없이 이어진다. 다리는 그대로 코드가 그린다.
 //  ox·oy·w·h = 그 프레임이 kiwi.webp 픽셀 좌표에서 차지하는 상자 (kiwi.js 가 몸 그림과 같은 자리 맞춤에 얹는다).
 //  옷 입은 키위: 머리 장식(모자·화관·안경 등, headwear.js)은 v28.7 부터 얹는 그림이라 함께 움직인다. 몸을 감싸는 옷은 아직 몸째 그린 그림이라 동작하지 않는다.
-import { TEMPER_ACTS } from './temper.js?v=v30.48.0-190d14f';
+import { TEMPER_ACTS } from './temper.js?v=v30.49.0-f3940ed';
 
 export const ACTS = {
-  stretch: { file: 'kiwi-act-stretch.webp?v=v30.48.0-190d14f', n: 53, cols: 8, fps: 15, fw: 334, fh: 293, ox: 25.6, oy: -87.1, w: 667.7, h: 585.2 },
-  nibble: { file: 'kiwi-act-nibble.webp?v=v30.48.0-190d14f', n: 69, cols: 8, fps: 15, fw: 271, fh: 191, ox: 81.1, oy: 141.9, w: 541.2, h: 381.9 },
-  lookup: { file: 'kiwi-act-lookup.webp?v=v30.48.0-190d14f', n: 71, cols: 8, fps: 15, fw: 266, fh: 204, ox: 81.1, oy: 83.6, w: 532.6, h: 408.9 },
-  tilt: { file: 'kiwi-act-tilt.webp?v=v30.48.0-190d14f', n: 41, cols: 8, fps: 15, fw: 258, fh: 167, ox: 81.1, oy: 157.5, w: 517.0, h: 334.9 },
-  nod: { file: 'kiwi-act-nod.webp?v=v30.48.0-190d14f', n: 58, cols: 8, fps: 15, fw: 258, fh: 201, ox: 81.1, oy: 157.5, w: 517.0, h: 401.8 },
-  startle: { file: 'kiwi-act-startle.webp?v=v30.48.0-190d14f', n: 49, cols: 8, fps: 15, fw: 278, fh: 224, ox: 55.5, oy: 55.1, w: 555.4, h: 447.3 },
-  back: { file: 'kiwi-act-back.webp?v=v30.48.0-190d14f', n: 75, cols: 8, fps: 15, fw: 284, fh: 199, ox: 78.2, oy: 100.6, w: 568.2, h: 397.5 },
-  shiver: { file: 'kiwi-act-shiver.webp?v=v30.48.0-190d14f', n: 60, cols: 8, fps: 15, fw: 287, fh: 173, ox: 79.6, oy: 156.1, w: 573.9, h: 346.3 },
-  yawn: { file: 'kiwi-act-yawn.webp?v=v30.48.0-190d14f', n: 55, cols: 8, fps: 15, fw: 270, fh: 185, ox: 81.1, oy: 123.4, w: 539.7, h: 369.1 },
-  rest: { file: 'kiwi-act-rest.webp?v=v30.48.0-190d14f', n: 85, cols: 8, fps: 15, fw: 286, fh: 170, ox: 81.1, oy: 157.5, w: 571.0, h: 339.2, legs: false },
-  joy: { file: 'kiwi-act-joy.webp?v=v30.48.0-190d14f', n: 69, cols: 8, fps: 15, fw: 312, fh: 337, ox: 56.9, oy: -81.4, w: 623.6, h: 674.8, legs: false },
-  blink: { file: 'kiwi-act-blink.webp?v=v30.48.0-190d14f', n: 74, cols: 8, fps: 15, fw: 266, fh: 175, ox: 68.3, oy: 149.0, w: 531.2, h: 350.6 },   // 숨 고르기 — 눈을 지그시 감았다 뜸 (rest 1차 영상)
-  sniff: { file: 'kiwi-act-sniff.webp?v=v30.48.0-190d14f', n: 67, cols: 8, fps: 15, fw: 316, fh: 184, ox: 79.6, oy: 156.1, w: 632.2, h: 367.6 },   // 킁킁 — 부리 끝을 땅에 대고 냄새
-  probe: { file: 'kiwi-act-probe.webp?v=v30.48.0-190d14f', n: 72, cols: 8, fps: 15, fw: 268, fh: 206, ox: 79.6, oy: 157.5, w: 536.9, h: 411.7 },   // 땅 파기 — 부리를 깊이 꽂았다 빼기
-  lookaround: { file: 'kiwi-act-lookaround.webp?v=v30.48.0-190d14f', n: 69, cols: 8, fps: 15, fw: 266, fh: 202, ox: 81.1, oy: 89.2, w: 531.2, h: 403.2 },   // 두리번 — 뒤돌아보고 정면도 한 번
-  brace: { file: 'kiwi-act-brace.webp?v=v30.48.0-190d14f', n: 72, cols: 8, fps: 15, fw: 282, fh: 186, ox: 81.1, oy: 126.2, w: 563.9, h: 371.9 },   // 바람 버티기 — 몸을 낮춰 바람 쪽으로 (SOLO=1 로 바람 줄기 걷어 냄)
-  sneeze: { file: 'kiwi-act-sneeze.webp?v=v30.48.0-190d14f', n: 45, cols: 8, fps: 15, fw: 286, fh: 241, ox: 79.6, oy: 58.0, w: 572.4, h: 482.8 },   // 재채기
+  stretch: { file: 'kiwi-act-stretch.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 334, fh: 293, ox: 25.6, oy: -87.1, w: 667.7, h: 585.2 },
+  nibble: { file: 'kiwi-act-nibble.webp?v=v30.49.0-f3940ed', n: 69, cols: 8, fps: 15, fw: 271, fh: 191, ox: 81.1, oy: 141.9, w: 541.2, h: 381.9 },
+  lookup: { file: 'kiwi-act-lookup.webp?v=v30.49.0-f3940ed', n: 71, cols: 8, fps: 15, fw: 266, fh: 204, ox: 81.1, oy: 83.6, w: 532.6, h: 408.9 },
+  tilt: { file: 'kiwi-act-tilt.webp?v=v30.49.0-f3940ed', n: 41, cols: 8, fps: 15, fw: 258, fh: 167, ox: 81.1, oy: 157.5, w: 517.0, h: 334.9 },
+  nod: { file: 'kiwi-act-nod.webp?v=v30.49.0-f3940ed', n: 58, cols: 8, fps: 15, fw: 258, fh: 201, ox: 81.1, oy: 157.5, w: 517.0, h: 401.8 },
+  startle: { file: 'kiwi-act-startle.webp?v=v30.49.0-f3940ed', n: 49, cols: 8, fps: 15, fw: 278, fh: 224, ox: 55.5, oy: 55.1, w: 555.4, h: 447.3 },
+  back: { file: 'kiwi-act-back.webp?v=v30.49.0-f3940ed', n: 75, cols: 8, fps: 15, fw: 284, fh: 199, ox: 78.2, oy: 100.6, w: 568.2, h: 397.5 },
+  shiver: { file: 'kiwi-act-shiver.webp?v=v30.49.0-f3940ed', n: 60, cols: 8, fps: 15, fw: 287, fh: 173, ox: 79.6, oy: 156.1, w: 573.9, h: 346.3 },
+  yawn: { file: 'kiwi-act-yawn.webp?v=v30.49.0-f3940ed', n: 55, cols: 8, fps: 15, fw: 270, fh: 185, ox: 81.1, oy: 123.4, w: 539.7, h: 369.1 },
+  rest: { file: 'kiwi-act-rest.webp?v=v30.49.0-f3940ed', n: 85, cols: 8, fps: 15, fw: 286, fh: 170, ox: 81.1, oy: 157.5, w: 571.0, h: 339.2, legs: false },
+  joy: { file: 'kiwi-act-joy.webp?v=v30.49.0-f3940ed', n: 69, cols: 8, fps: 15, fw: 312, fh: 337, ox: 56.9, oy: -81.4, w: 623.6, h: 674.8, legs: false },
+  blink: { file: 'kiwi-act-blink.webp?v=v30.49.0-f3940ed', n: 74, cols: 8, fps: 15, fw: 266, fh: 175, ox: 68.3, oy: 149.0, w: 531.2, h: 350.6 },   // 숨 고르기 — 눈을 지그시 감았다 뜸 (rest 1차 영상)
+  sniff: { file: 'kiwi-act-sniff.webp?v=v30.49.0-f3940ed', n: 67, cols: 8, fps: 15, fw: 316, fh: 184, ox: 79.6, oy: 156.1, w: 632.2, h: 367.6 },   // 킁킁 — 부리 끝을 땅에 대고 냄새
+  probe: { file: 'kiwi-act-probe.webp?v=v30.49.0-f3940ed', n: 72, cols: 8, fps: 15, fw: 268, fh: 206, ox: 79.6, oy: 157.5, w: 536.9, h: 411.7 },   // 땅 파기 — 부리를 깊이 꽂았다 빼기
+  lookaround: { file: 'kiwi-act-lookaround.webp?v=v30.49.0-f3940ed', n: 69, cols: 8, fps: 15, fw: 266, fh: 202, ox: 81.1, oy: 89.2, w: 531.2, h: 403.2 },   // 두리번 — 뒤돌아보고 정면도 한 번
+  brace: { file: 'kiwi-act-brace.webp?v=v30.49.0-f3940ed', n: 72, cols: 8, fps: 15, fw: 282, fh: 186, ox: 81.1, oy: 126.2, w: 563.9, h: 371.9 },   // 바람 버티기 — 몸을 낮춰 바람 쪽으로 (SOLO=1 로 바람 줄기 걷어 냄)
+  sneeze: { file: 'kiwi-act-sneeze.webp?v=v30.49.0-f3940ed', n: 45, cols: 8, fps: 15, fw: 286, fh: 241, ox: 79.6, oy: 58.0, w: 572.4, h: 482.8 },   // 재채기
   // 변형: variantOf 가 있으면 그 동작이 나올 때 무작위로 함께 고른다 (같은 상황·같은 사건, 모습만 다르게)
-  sneezeB: { file: 'kiwi-act-sneeze-b.webp?v=v30.48.0-190d14f', n: 58, cols: 8, fps: 15, fw: 295, fh: 259, ox: 81.1, oy: -11.7, w: 590.9, h: 518.4, variantOf: 'sneeze' },   // 재채기 뒤 눈이 동그래지고 입이 벌어지는 놀란 얼굴
-  braceB: { file: 'kiwi-act-brace-b.webp?v=v30.48.0-190d14f', n: 59, cols: 8, fps: 15, fw: 344, fh: 190, ox: -54.0, oy: 131.9, w: 687.6, h: 379.0, variantOf: 'brace' },   // 센 돌풍 — 깃털이 크게 날림
+  sneezeB: { file: 'kiwi-act-sneeze-b.webp?v=v30.49.0-f3940ed', n: 58, cols: 8, fps: 15, fw: 295, fh: 259, ox: 81.1, oy: -11.7, w: 590.9, h: 518.4, variantOf: 'sneeze' },   // 재채기 뒤 눈이 동그래지고 입이 벌어지는 놀란 얼굴
+  braceB: { file: 'kiwi-act-brace-b.webp?v=v30.49.0-f3940ed', n: 59, cols: 8, fps: 15, fw: 344, fh: 190, ox: -54.0, oy: 131.9, w: 687.6, h: 379.0, variantOf: 'brace' },   // 센 돌풍 — 깃털이 크게 날림
   // preen(깃털 고르기)은 뺌 — 목이 너무 길어짐(사용자 지적), 다시 뽑은 4편도 확대·배경 바뀜으로 실패 (후보는 _apps/kiwi-motion-lab)
   // v28.6 — 기존 동작과 겹치지 않는 것만 (인사≈꾸벅·안도의 숨≈앉아 쉬기·딸꾹≈깜짝·킥킥≈통통은 뺌, 후보는 stock/acts/hold)
-  wiggle: { file: 'kiwi-act-wiggle.webp?v=v30.48.0-190d14f', n: 68, cols: 8, fps: 15, fw: 287, fh: 179, ox: 71.1, oy: 137.6, w: 573.9, h: 357.7 },   // 살랑 춤 — 머리를 앞뒤로 까딱 리듬
-  proud: { file: 'kiwi-act-proud.webp?v=v30.48.0-190d14f', n: 71, cols: 8, fps: 15, fw: 338, fh: 338, ox: -8.5, oy: -139.7, w: 676.3, h: 676.3 },   // 뿌듯 — 풍선처럼 부풀며 부리를 하늘로
-  hide: { file: 'kiwi-act-hide.webp?v=v30.48.0-190d14f', n: 73, cols: 8, fps: 15, fw: 258, fh: 185, ox: 81.1, oy: 157.5, w: 515.6, h: 369.1 },   // 숨기 — 얼굴을 몸에 파묻어 털공 → 빼꼼
-  wag: { file: 'kiwi-act-wag.webp?v=v30.48.0-190d14f', n: 67, cols: 8, fps: 15, fw: 259, fh: 171, ox: 79.6, oy: 150.4, w: 518.4, h: 342.0 },   // 엉덩이 들썩 — 꼬리 없이 둥근 뒤가 푸딩처럼
-  wobble: { file: 'kiwi-act-wobble.webp?v=v30.48.0-190d14f', n: 71, cols: 8, fps: 15, fw: 276, fh: 231, ox: 59.7, oy: 45.2, w: 551.1, h: 461.5 },   // 오뚝이 — 뒤로 젖혔다 앞뒤로 흔들리며 잦아듦
+  wiggle: { file: 'kiwi-act-wiggle.webp?v=v30.49.0-f3940ed', n: 68, cols: 8, fps: 15, fw: 287, fh: 179, ox: 71.1, oy: 137.6, w: 573.9, h: 357.7 },   // 살랑 춤 — 머리를 앞뒤로 까딱 리듬
+  proud: { file: 'kiwi-act-proud.webp?v=v30.49.0-f3940ed', n: 71, cols: 8, fps: 15, fw: 338, fh: 338, ox: -8.5, oy: -139.7, w: 676.3, h: 676.3 },   // 뿌듯 — 풍선처럼 부풀며 부리를 하늘로
+  hide: { file: 'kiwi-act-hide.webp?v=v30.49.0-f3940ed', n: 73, cols: 8, fps: 15, fw: 258, fh: 185, ox: 81.1, oy: 157.5, w: 515.6, h: 369.1 },   // 숨기 — 얼굴을 몸에 파묻어 털공 → 빼꼼
+  wag: { file: 'kiwi-act-wag.webp?v=v30.49.0-f3940ed', n: 67, cols: 8, fps: 15, fw: 259, fh: 171, ox: 79.6, oy: 150.4, w: 518.4, h: 342.0 },   // 엉덩이 들썩 — 꼬리 없이 둥근 뒤가 푸딩처럼
+  wobble: { file: 'kiwi-act-wobble.webp?v=v30.49.0-f3940ed', n: 71, cols: 8, fps: 15, fw: 276, fh: 231, ox: 59.7, oy: 45.2, w: 551.1, h: 461.5 },   // 오뚝이 — 뒤로 젖혔다 앞뒤로 흔들리며 잦아듦
   // 기존 생활 모션: 잎과 움막은 키위까지 포함한 투명 시트라 몸 그림과 교차 전환한다.
-  rainLeaf: { file: 'kiwi-act-rain-shelter.webp?v=v30.48.0-190d14f', n: 75, cols: 8, fps: 15, fw: 312, fh: 258, ox: -86, oy: -53, w: 660, h: 546, legs: false, weather: true },
-  rainHollow: { file: 'kiwi-act-rain-hollow.webp?v=v30.48.0-190d14f', n: 75, cols: 8, fps: 15, fw: 343, fh: 254, ox: -170, oy: -154, w: 884, h: 654, legs: false, weather: true },
-  shake: { file: 'kiwi-act-shake.webp?v=v30.48.0-190d14f', n: 58, cols: 8, fps: 15, fw: 270, fh: 182, ox: 59.7, oy: 129.1, w: 539.7, h: 364.8 },   // 빗물 털기 — 둥근 몸을 작게 흔듦 (Codex facility-rain shake-retry 영상, 빠른 털기 5편은 번져서 뺌)
+  rainLeaf: { file: 'kiwi-act-rain-shelter.webp?v=v30.49.0-f3940ed', n: 75, cols: 8, fps: 15, fw: 312, fh: 258, ox: -86, oy: -53, w: 660, h: 546, legs: false, weather: true },
+  rainHollow: { file: 'kiwi-act-rain-hollow.webp?v=v30.49.0-f3940ed', n: 75, cols: 8, fps: 15, fw: 343, fh: 254, ox: -170, oy: -154, w: 884, h: 654, legs: false, weather: true },
+  shake: { file: 'kiwi-act-shake.webp?v=v30.49.0-f3940ed', n: 58, cols: 8, fps: 15, fw: 270, fh: 182, ox: 59.7, oy: 129.1, w: 539.7, h: 364.8 },   // 빗물 털기 — 둥근 몸을 작게 흔듦 (Codex facility-rain shake-retry 영상, 빠른 털기 5편은 번져서 뺌)
   // v30.43 (2026-11-29) 세상에 반응하는 동작 — 사건에 맞춰 act-cues.js 가 부른다 (쉬는 동작으로는 눈송이·밤 울음만)
   //  새로 뽑은 것: Kling 3.0 pro 4~5초, 시작·끝 = kiwi.webp (작업장 data/jobs.json 2026-11-29) · SOLO=1 + act-dewhite 로 모델이 그린 눈송이·고리를 걷어 냄
-  snowcatch: { file: 'kiwi-act-snowcatch.webp?v=v30.48.0-190d14f', n: 56, cols: 8, fps: 15, fw: 302, fh: 251, ox: 72.5, oy: -1.8, w: 604.4, h: 502.0 },   // 눈송이 받아먹기 — 고개 들어 딱 받고 웃는 눈
-  follow: { file: 'kiwi-act-follow.webp?v=v30.48.0-190d14f', n: 59, cols: 8, fps: 15, fw: 308, fh: 188, ox: 72.5, oy: 123.4, w: 615.8, h: 376.9 },   // 잠자리 따라보기 — 고개를 들어 부리 끝으로 좇다 갸웃 (모델이 그린 회색 고리는 GRAY=1 act-dewhite)
-  wary: { file: 'kiwi-act-wary.webp?v=v30.48.0-190d14f', n: 49, cols: 8, fps: 15, fw: 291, fh: 190, ox: 27.0, oy: 120.5, w: 581.7, h: 379.7 },   // 게 보고 움찔 — 뒤로 몸을 뺐다 부리로 조심스레 콕 (움찔 순간 번진 3장은 앞뒤 장으로 섞음)
-  call: { file: 'kiwi-act-call.webp?v=v30.48.0-190d14f', n: 65, cols: 8, fps: 15, fw: 281, fh: 177, ox: 72.5, oy: 146.1, w: 561.8, h: 354.1 },   // 키위 울음 — 부리를 벌려 몇 번 지저귐 (부리 안 빨간 선은 짙은 갈색으로)
+  snowcatch: { file: 'kiwi-act-snowcatch.webp?v=v30.49.0-f3940ed', n: 56, cols: 8, fps: 15, fw: 302, fh: 251, ox: 72.5, oy: -1.8, w: 604.4, h: 502.0 },   // 눈송이 받아먹기 — 고개 들어 딱 받고 웃는 눈
+  follow: { file: 'kiwi-act-follow.webp?v=v30.49.0-f3940ed', n: 59, cols: 8, fps: 15, fw: 308, fh: 188, ox: 72.5, oy: 123.4, w: 615.8, h: 376.9 },   // 잠자리 따라보기 — 고개를 들어 부리 끝으로 좇다 갸웃 (모델이 그린 회색 고리는 GRAY=1 act-dewhite)
+  wary: { file: 'kiwi-act-wary.webp?v=v30.49.0-f3940ed', n: 49, cols: 8, fps: 15, fw: 291, fh: 190, ox: 27.0, oy: 120.5, w: 581.7, h: 379.7 },   // 게 보고 움찔 — 뒤로 몸을 뺐다 부리로 조심스레 콕 (움찔 순간 번진 3장은 앞뒤 장으로 섞음)
+  call: { file: 'kiwi-act-call.webp?v=v30.49.0-f3940ed', n: 65, cols: 8, fps: 15, fw: 281, fh: 177, ox: 72.5, oy: 146.1, w: 561.8, h: 354.1 },   // 키위 울음 — 부리를 벌려 몇 번 지저귐 (부리 안 빨간 선은 짙은 갈색으로)
   //  재고(stock/acts/hold, 2026-10-21)를 사건 전용으로 — 쉬는 동작으로는 기존 것과 겹쳐서 뺐던 것들
-  bow: { file: 'kiwi-act-bow.webp?v=v30.48.0-190d14f', n: 53, cols: 8, fps: 15, fw: 259, fh: 241, ox: 81.1, oy: 157.5, w: 518.4, h: 481.4 },   // 인사 — 손님이 오면 한 마리
-  sigh: { file: 'kiwi-act-sigh.webp?v=v30.48.0-190d14f', n: 65, cols: 8, fps: 15, fw: 305, fh: 206, ox: 48.4, oy: 89.2, w: 609.4, h: 411.7 },   // 안도의 숨 — 비가 그치면
-  giggle: { file: 'kiwi-act-giggle.webp?v=v30.48.0-190d14f', n: 53, cols: 8, fps: 15, fw: 265, fh: 182, ox: 69.7, oy: 130.5, w: 529.8, h: 364.8 },   // 킥킥 — 다시 누르면
-  hiccup: { file: 'kiwi-act-hiccup.webp?v=v30.48.0-190d14f', n: 57, cols: 8, fps: 15, fw: 286, fh: 224, ox: 35.6, oy: 46.6, w: 571, h: 448.7 },   // 딸꾹 — 거의 허당 성격만
-  gulp: { file: 'kiwi-act-gulp.webp?v=v30.48.0-190d14f', n: 59, cols: 8, fps: 15, fw: 308, fh: 232, ox: 15.6, oy: 32.4, w: 616.5, h: 464.4 },   // 꿀꺽 — 물 마시기 뒷부분 (땅 파기 → 꿀꺽)
+  bow: { file: 'kiwi-act-bow.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 259, fh: 241, ox: 81.1, oy: 157.5, w: 518.4, h: 481.4 },   // 인사 — 손님이 오면 한 마리
+  sigh: { file: 'kiwi-act-sigh.webp?v=v30.49.0-f3940ed', n: 65, cols: 8, fps: 15, fw: 305, fh: 206, ox: 48.4, oy: 89.2, w: 609.4, h: 411.7 },   // 안도의 숨 — 비가 그치면
+  giggle: { file: 'kiwi-act-giggle.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 265, fh: 182, ox: 69.7, oy: 130.5, w: 529.8, h: 364.8 },   // 킥킥 — 다시 누르면
+  hiccup: { file: 'kiwi-act-hiccup.webp?v=v30.49.0-f3940ed', n: 57, cols: 8, fps: 15, fw: 286, fh: 224, ox: 35.6, oy: 46.6, w: 571, h: 448.7 },   // 딸꾹 — 거의 허당 성격만
+  gulp: { file: 'kiwi-act-gulp.webp?v=v30.49.0-f3940ed', n: 59, cols: 8, fps: 15, fw: 308, fh: 232, ox: 15.6, oy: 32.4, w: 616.5, h: 464.4 },   // 꿀꺽 — 물 마시기 뒷부분 (땅 파기 → 꿀꺽)
   //  반응 동작 재고 7편(2026-10-22 Kling, 원본은 작업장 jobs.json 의 file — 옛 계정 주소에서 다시 받음, 크레딧 0)
   //   응·노래·데굴은 빠른 움직임에 번진 회색을 GRAY=1 act-dewhite 로 걷음 · 데굴 36장은 앞뒤 장으로 섞음 · 노래 부리 안 빨간 선은 짙은 갈색
-  tickle: { file: 'kiwi-act-tickle.webp?v=v30.48.0-190d14f', n: 56, cols: 8, fps: 15, fw: 275, fh: 178, ox: 72.5, oy: 149.0, w: 550.4, h: 357.0 },   // 간지럼 — 눈 감고 꿈틀 (빠르게 여러 번 누르면)
-  no: { file: 'kiwi-act-no.webp?v=v30.48.0-190d14f', n: 54, cols: 8, fps: 15, fw: 279, fh: 178, ox: 69.7, oy: 146.1, w: 558.9, h: 357.0 },   // 아니 — 눈 감고 고개 젓기 (비가 오기 시작하면 · 너무 많이 누르면)
-  yes: { file: 'kiwi-act-yes.webp?v=v30.48.0-190d14f', n: 68, cols: 8, fps: 15, fw: 298, fh: 218, ox: 72.5, oy: 106.3, w: 595.9, h: 436.6 },   // 응 — 끄덕끄덕 (글을 보내면 구경하던 키위가)
-  roll: { file: 'kiwi-act-roll.webp?v=v30.48.0-190d14f', n: 53, cols: 8, fps: 15, fw: 346, fh: 211, ox: -1.4, oy: 94.9, w: 692.6, h: 422.4, legs: false },   // 데굴 — 공처럼 한 바퀴 (드물게, 허당은 조금 더)
-  shy: { file: 'kiwi-act-shy.webp?v=v30.48.0-190d14f', n: 48, cols: 8, fps: 15, fw: 267, fh: 197, ox: 72.5, oy: 149.0, w: 533.3, h: 394.0, variantOf: 'hide' },   // 부끄러움 — 볼 빨개지며 부리 숨기기 (숨기의 변형)
-  spin: { file: 'kiwi-act-spin.webp?v=v30.48.0-190d14f', n: 60, cols: 8, fps: 15, fw: 322, fh: 181, ox: -10.0, oy: 143.3, w: 644.3, h: 362.7, legs: false, variantOf: 'joy' },   // 제자리 빙글 (통통의 변형)
-  sing: { file: 'kiwi-act-sing.webp?v=v30.48.0-190d14f', n: 68, cols: 8, fps: 15, fw: 282, fh: 215, ox: 69.7, oy: 92.1, w: 564.6, h: 430.9, variantOf: 'call' },   // 노래 — 부리 벌렸다 닫기 (울음의 변형)
+  tickle: { file: 'kiwi-act-tickle.webp?v=v30.49.0-f3940ed', n: 56, cols: 8, fps: 15, fw: 275, fh: 178, ox: 72.5, oy: 149.0, w: 550.4, h: 357.0 },   // 간지럼 — 눈 감고 꿈틀 (빠르게 여러 번 누르면)
+  no: { file: 'kiwi-act-no.webp?v=v30.49.0-f3940ed', n: 54, cols: 8, fps: 15, fw: 279, fh: 178, ox: 69.7, oy: 146.1, w: 558.9, h: 357.0 },   // 아니 — 눈 감고 고개 젓기 (비가 오기 시작하면 · 너무 많이 누르면)
+  yes: { file: 'kiwi-act-yes.webp?v=v30.49.0-f3940ed', n: 68, cols: 8, fps: 15, fw: 298, fh: 218, ox: 72.5, oy: 106.3, w: 595.9, h: 436.6 },   // 응 — 끄덕끄덕 (글을 보내면 구경하던 키위가)
+  roll: { file: 'kiwi-act-roll.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 346, fh: 211, ox: -1.4, oy: 94.9, w: 692.6, h: 422.4, legs: false },   // 데굴 — 공처럼 한 바퀴 (드물게, 허당은 조금 더)
+  shy: { file: 'kiwi-act-shy.webp?v=v30.49.0-f3940ed', n: 48, cols: 8, fps: 15, fw: 267, fh: 197, ox: 72.5, oy: 149.0, w: 533.3, h: 394.0, variantOf: 'hide' },   // 부끄러움 — 볼 빨개지며 부리 숨기기 (숨기의 변형)
+  spin: { file: 'kiwi-act-spin.webp?v=v30.49.0-f3940ed', n: 60, cols: 8, fps: 15, fw: 322, fh: 181, ox: -10.0, oy: 143.3, w: 644.3, h: 362.7, legs: false, variantOf: 'joy' },   // 제자리 빙글 (통통의 변형)
+  sing: { file: 'kiwi-act-sing.webp?v=v30.49.0-f3940ed', n: 68, cols: 8, fps: 15, fw: 282, fh: 215, ox: 69.7, oy: 92.1, w: 564.6, h: 430.9, variantOf: 'call' },   // 노래 — 부리 벌렸다 닫기 (울음의 변형)
   //  2026-11-30 Codex 몫이던 3편을 Claude 가 뽑음 (Kling 3.0 pro, 작업장 jobs.json)
-  sunbathe: { file: 'kiwi-act-sunbathe.webp?v=v30.48.0-190d14f', n: 56, cols: 8, fps: 15, fw: 277, fh: 184, ox: 72.5, oy: 131.9, w: 553.2, h: 368.4 },   // 햇볕 쬐기 — 눈 감고 해 쪽으로 고개 (1차는 "깃털 부풀리기" 문장에 빨간 날개가 돋아 버리고 다시 뽑음)
-  beakwipe: { file: 'kiwi-act-beakwipe.webp?v=v30.48.0-190d14f', n: 50, cols: 8, fps: 15, fw: 277, fh: 181, ox: 72.5, oy: 146.1, w: 553.2, h: 362.7 },   // 부리 닦기 — 킁킁·땅 파기 뒤 가끔 (act-cues.js)
-  trip: { file: 'kiwi-act-trip.webp?v=v30.48.0-190d14f', n: 71, cols: 8, fps: 15, fw: 299, fh: 197, ox: 64.0, oy: 112.0, w: 598.8, h: 394.0, legs: false },   // 헛디딤 — 털썩 엎어졌다 깜빡, 일어남 (거의 허당만 · 1차 2026-10-21 은 번짐으로 버림)
+  sunbathe: { file: 'kiwi-act-sunbathe.webp?v=v30.49.0-f3940ed', n: 56, cols: 8, fps: 15, fw: 277, fh: 184, ox: 72.5, oy: 131.9, w: 553.2, h: 368.4 },   // 햇볕 쬐기 — 눈 감고 해 쪽으로 고개 (1차는 "깃털 부풀리기" 문장에 빨간 날개가 돋아 버리고 다시 뽑음)
+  beakwipe: { file: 'kiwi-act-beakwipe.webp?v=v30.49.0-f3940ed', n: 50, cols: 8, fps: 15, fw: 277, fh: 181, ox: 72.5, oy: 146.1, w: 553.2, h: 362.7 },   // 부리 닦기 — 킁킁·땅 파기 뒤 가끔 (act-cues.js)
+  trip: { file: 'kiwi-act-trip.webp?v=v30.49.0-f3940ed', n: 71, cols: 8, fps: 15, fw: 299, fh: 197, ox: 64.0, oy: 112.0, w: 598.8, h: 394.0, legs: false },   // 헛디딤 — 털썩 엎어졌다 깜빡, 일어남 (거의 허당만 · 1차 2026-10-21 은 번짐으로 버림)
+  //  2026-12-06 힉스필드 12/2 묶음에서 좋음·통과 판정 12 (kiwi-assets/acts-2026-12-02, Kling 3.0 pro) — 머리 기준점은 아직 없어 모자는 흐리게(headwear.js)
+  drip: { file: 'kiwi-act-drip.webp?v=v30.49.0-f3940ed', n: 42, cols: 8, fps: 15, fw: 279, fh: 203, ox: 69.7, oy: 97.8, w: 558.9, h: 405.3 },
+  peer: { file: 'kiwi-act-peer.webp?v=v30.49.0-f3940ed', n: 57, cols: 8, fps: 15, fw: 311, fh: 178, ox: 69.7, oy: 143.3, w: 621.5, h: 357.0 },
+  nuzzle: { file: 'kiwi-act-nuzzle.webp?v=v30.49.0-f3940ed', n: 56, cols: 8, fps: 15, fw: 272, fh: 191, ox: 64.0, oy: 123.4, w: 544.7, h: 382.6 },
+  pout: { file: 'kiwi-act-pout.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 268, fh: 181, ox: 72.5, oy: 140.4, w: 536.2, h: 362.7 },
+  doze: { file: 'kiwi-act-doze.webp?v=v30.49.0-f3940ed', n: 45, cols: 8, fps: 15, fw: 267, fh: 196, ox: 72.5, oy: 146.1, w: 533.3, h: 391.1 },
+  think: { file: 'kiwi-act-think.webp?v=v30.49.0-f3940ed', n: 57, cols: 8, fps: 15, fw: 268, fh: 200, ox: 72.5, oy: 146.1, w: 536.2, h: 399.6 },
+  breath: { file: 'kiwi-act-breath.webp?v=v30.49.0-f3940ed', n: 60, cols: 8, fps: 15, fw: 274, fh: 187, ox: 64.0, oy: 129.1, w: 547.6, h: 374.0 },
+  coldfeet: { file: 'kiwi-act-coldfeet.webp?v=v30.49.0-f3940ed', n: 72, cols: 8, fps: 15, fw: 268, fh: 188, ox: 72.5, oy: 137.6, w: 536.2, h: 376.9 },
+  listen: { file: 'kiwi-act-listen.webp?v=v30.49.0-f3940ed', n: 59, cols: 8, fps: 15, fw: 295, fh: 181, ox: 72.5, oy: 149.0, w: 590.2, h: 362.7 },
+  cower: { file: 'kiwi-act-cower.webp?v=v30.49.0-f3940ed', n: 62, cols: 8, fps: 15, fw: 295, fh: 184, ox: 41.2, oy: 149.0, w: 590.2, h: 368.4 },
+  squint: { file: 'kiwi-act-squint.webp?v=v30.49.0-f3940ed', n: 39, cols: 8, fps: 15, fw: 267, fh: 176, ox: 72.5, oy: 149.0, w: 533.3, h: 351.3 },
+  groove: { file: 'kiwi-act-groove.webp?v=v30.49.0-f3940ed', n: 65, cols: 8, fps: 15, fw: 287, fh: 215, ox: 66.8, oy: 131.9, w: 573.2, h: 430.9 },
 };
 //  legs: false = 그동안 코드 다리를 숨긴다 (몸이 바닥에서 뜨거나 주저앉는 동작)
 
@@ -101,41 +114,54 @@ const WEIGHT = {
   roll: m => 0.12 - 0.08 * m.night,   // 데굴은 드물게, 밤엔 더 드물게
   trip: m => 0.03,   // 헛디딤은 아주 드물게 (허당 성격이 크게 곱한다)
   sunbathe: m => 0.9 * (m.sun || 0),   // 맑은 낮에 햇볕 쬐기 (main.js mood.sun)
+  // 2026-12-06 새 동작 12 — 비엔 머리 털기, 안개엔 빼꼼, 밤엔 꾸벅·귀 기울이기, 추우면 발 번갈아 들기, 센 바람·비엔 움츠리기, 맑은 낮엔 실눈
+  drip: m => 0.05 + 1.5 * m.wet,
+  peer: m => 0.1 + 1.5 * m.fog,
+  nuzzle: m => 0.35,
+  pout: m => 0.08,
+  doze: m => 0.1 + 0.8 * m.night,
+  think: m => 0.35,
+  breath: m => 0.3,
+  coldfeet: m => (m.cold ? 1.5 : 0.05),
+  listen: m => 0.3 + 0.5 * m.night,
+  cower: m => 0.05 + 1.2 * Math.max(0, m.wind - 0.5) + 0.4 * m.wet,
+  squint: m => 0.05 + (m.sun || 0),
+  groove: m => 0.4 - 0.25 * m.night,
 };
 // v27.5 항해 중 배 위 키위(voyage-crew.webp 자세 6장) 동작 — 열쇠 = 자세 이름. ox·oy·w·h 는 그 자세 칸의 픽셀 좌표(칸 왼쪽 위가 0)
 //  만들기: 자세 칸을 1024 초록 판에 1:1 로 놓고(작업장 voyage/offsets.txt) BX·BY 를 준 make-act.sh
 //  voyage-scene.js 가 그 자세를 그릴 차례에 rest 초 쉬었다 한 번씩 되풀이한다 (키위마다 엇갈려서)
 export const CREW_ACTS = {
-  up: { file: 'kiwi-act-crew-up.webp?v=v30.48.0-190d14f', n: 47, cols: 8, fps: 15, fw: 394, fh: 399, ox: -95.0, oy: -19.6, w: 787.2, h: 797.2, rest: 3 },   // 파도에 몸이 좌우로 기우뚱
-  wave: { file: 'kiwi-act-crew-wave.webp?v=v30.48.0-190d14f', n: 69, cols: 8, fps: 15, fw: 350, fh: 323, ox: -16.1, oy: -2.2, w: 699.0, h: 646.4, rest: 1.5 },   // 고래에게 날개 흔들며 짹
-  sky: { file: 'kiwi-act-crew-sky.webp?v=v30.48.0-190d14f', n: 62, cols: 8, fps: 15, fw: 332, fh: 474, ox: -14.0, oy: -167.5, w: 664.2, h: 948.6, rest: 2.5 },   // 별똥별 — 고개 젖혀 따라봄 · 2026-11-22 다시 뽑음(흰자 없이, Kling 3.0 pro): 모델이 그린 별똥별 꼬리는 SOLO·act-dewhite·손질로 지우고 영상이 고개를 한 장 만에 내린 잔상 칸(58)은 다음 칸으로
-  sleep: { file: 'kiwi-act-crew-sleep.webp?v=v30.48.0-190d14f', n: 23, cols: 8, fps: 15, fw: 362, fh: 305, ox: -5.2, oy: -16.1, w: 724.6, h: 610.8, rest: 1.2 },   // 뱃머리에서 조는 숨
+  up: { file: 'kiwi-act-crew-up.webp?v=v30.49.0-f3940ed', n: 47, cols: 8, fps: 15, fw: 394, fh: 399, ox: -95.0, oy: -19.6, w: 787.2, h: 797.2, rest: 3 },   // 파도에 몸이 좌우로 기우뚱
+  wave: { file: 'kiwi-act-crew-wave.webp?v=v30.49.0-f3940ed', n: 69, cols: 8, fps: 15, fw: 350, fh: 323, ox: -16.1, oy: -2.2, w: 699.0, h: 646.4, rest: 1.5 },   // 고래에게 날개 흔들며 짹
+  sky: { file: 'kiwi-act-crew-sky.webp?v=v30.49.0-f3940ed', n: 62, cols: 8, fps: 15, fw: 332, fh: 474, ox: -14.0, oy: -167.5, w: 664.2, h: 948.6, rest: 2.5 },   // 별똥별 — 고개 젖혀 따라봄 · 2026-11-22 다시 뽑음(흰자 없이, Kling 3.0 pro): 모델이 그린 별똥별 꼬리는 SOLO·act-dewhite·손질로 지우고 영상이 고개를 한 장 만에 내린 잔상 칸(58)은 다음 칸으로
+  sleep: { file: 'kiwi-act-crew-sleep.webp?v=v30.49.0-f3940ed', n: 23, cols: 8, fps: 15, fw: 362, fh: 305, ox: -5.2, oy: -16.1, w: 724.6, h: 610.8, rest: 1.2 },   // 뱃머리에서 조는 숨
 };
 // v28.12 배 위 동작 더 (2026-10-22, Kling 3.0 pro — 자세 칸을 1024 초록 판에 놓고 BX·BY make-act.sh) — 자세마다 CREW_ACTS 와 번갈아 고른다
 //  깃털 부풀리기는 날개가 돋아 버림 (kiwi-motion-lab data/jobs.json)
 export const CREW_MORE = {
   up: [
-    { id: 'peek', file: 'kiwi-act-crew-peek.webp?v=v30.48.0-190d14f', n: 66, cols: 8, fps: 15, fw: 417, fh: 389, ox: -5.4, oy: -5.2, w: 833.4, h: 778.7 },   // 뱃전 너머 물 들여다보기
-    { id: 'yawn', file: 'kiwi-act-crew-yawn.webp?v=v30.48.0-190d14f', n: 58, cols: 8, fps: 15, fw: 354, fh: 438, ox: -5.4, oy: -104.7, w: 709.0, h: 876.8 },   // 하품
-    { id: 'hop', file: 'kiwi-act-crew-hop.webp?v=v30.48.0-190d14f', n: 52, cols: 8, fps: 15, fw: 372, fh: 458, ox: -32.4, oy: -136.0, w: 743.1, h: 915.2 },   // 신나서 통통
+    { id: 'peek', file: 'kiwi-act-crew-peek.webp?v=v30.49.0-f3940ed', n: 66, cols: 8, fps: 15, fw: 417, fh: 389, ox: -5.4, oy: -5.2, w: 833.4, h: 778.7 },   // 뱃전 너머 물 들여다보기
+    { id: 'yawn', file: 'kiwi-act-crew-yawn.webp?v=v30.49.0-f3940ed', n: 58, cols: 8, fps: 15, fw: 354, fh: 438, ox: -5.4, oy: -104.7, w: 709.0, h: 876.8 },   // 하품
+    { id: 'hop', file: 'kiwi-act-crew-hop.webp?v=v30.49.0-f3940ed', n: 52, cols: 8, fps: 15, fw: 372, fh: 458, ox: -32.4, oy: -136.0, w: 743.1, h: 915.2 },   // 신나서 통통
     // v28.14 고개 좌우 보기 — 두 판을 무작위로(사용자 2026-10-24 "둘 다"): A = Codex 1차(crew-look), alt = Claude 2차 B(crew-look-v2/b, 얼굴 쪽으로 돌아 뒤통수가 안 솟음)
-    { id: 'look', file: 'kiwi-act-crew-look.webp?v=v30.48.0-190d14f', n: 57, cols: 8, fps: 15, fw: 325, fh: 401, ox: -8, oy: -26, w: 649, h: 801,
-      alt: { id: 'lookB', file: 'kiwi-act-crew-look-b.webp?v=v30.48.0-190d14f', n: 73, cols: 8, fps: 15, fw: 365, fh: 392, ox: -8, oy: -8, w: 729, h: 783 } },
+    { id: 'look', file: 'kiwi-act-crew-look.webp?v=v30.49.0-f3940ed', n: 57, cols: 8, fps: 15, fw: 325, fh: 401, ox: -8, oy: -26, w: 649, h: 801,
+      alt: { id: 'lookB', file: 'kiwi-act-crew-look-b.webp?v=v30.49.0-f3940ed', n: 73, cols: 8, fps: 15, fw: 365, fh: 392, ox: -8, oy: -8, w: 729, h: 783 } },
     // v30.19 상황 반응 (재고 stock/voyage/acts 2026-10-22 → 2026-11-22) — when 이 맞을 때만 고르는 칸에 들어간다 (voyage-scene.js crewWhen)
     //  tug 는 3.8초 무렵 배의 흰 무늬를 잘라 내고 돌아옴(tools/act-mend.py tail) · splash 는 물보라 장면 6장 뺌(drop) · pair(둘이 기대 졸기)는 두 마리 판이라 아직
-    { id: 'tug', when: 'line', file: 'kiwi-act-crew-tug.webp?v=v30.48.0-190d14f', n: 60, cols: 8, fps: 15, fw: 420, fh: 395, ox: -11.1, oy: -11.0, w: 839.1, h: 789.3 },   // 낚싯줄 당기고 뿌듯하게 끄덕
-    { id: 'splash', when: 'dolphins', file: 'kiwi-act-crew-splash.webp?v=v30.48.0-190d14f', n: 38, cols: 8, fps: 15, fw: 421, fh: 430, ox: -14.0, oy: -11.0, w: 842.0, h: 859.0 },   // 물보라에 눈 질끈 → 고개 털기
-    { id: 'wonder', when: 'big', file: 'kiwi-act-crew-wonder.webp?v=v30.48.0-190d14f', n: 55, cols: 8, fps: 15, fw: 375, fh: 390, ox: -6.8, oy: -6.8, w: 750.2, h: 780.1 },   // 넋 놓고 봄 — 2026-11-22 다시 뽑음(Kling 3.0 pro): 예전 판은 눈이 동그래지며 흰자가 생겨 컨셉에 어긋났다. 눈은 작은 까만 점 그대로
-    { id: 'sniff', when: 'near', file: 'kiwi-act-crew-sniff.webp?v=v30.48.0-190d14f', n: 53, cols: 8, fps: 15, fw: 329, fh: 420, ox: -11.1, oy: -62.2, w: 658.5, h: 840.5 },   // 섬 냄새 킁킁 → 웃음
-    { id: 'cold', when: 'cold', file: 'kiwi-act-crew-cold.webp?v=v30.48.0-190d14f', n: 65, cols: 8, fps: 15, fw: 388, fh: 395, ox: -11.1, oy: -11.0, w: 775.1, h: 789.3 },   // 찬 바람에 고개를 묻었다 듦
+    { id: 'tug', when: 'line', file: 'kiwi-act-crew-tug.webp?v=v30.49.0-f3940ed', n: 60, cols: 8, fps: 15, fw: 420, fh: 395, ox: -11.1, oy: -11.0, w: 839.1, h: 789.3 },   // 낚싯줄 당기고 뿌듯하게 끄덕
+    { id: 'splash', when: 'dolphins', file: 'kiwi-act-crew-splash.webp?v=v30.49.0-f3940ed', n: 38, cols: 8, fps: 15, fw: 421, fh: 430, ox: -14.0, oy: -11.0, w: 842.0, h: 859.0 },   // 물보라에 눈 질끈 → 고개 털기
+    { id: 'wonder', when: 'big', file: 'kiwi-act-crew-wonder.webp?v=v30.49.0-f3940ed', n: 55, cols: 8, fps: 15, fw: 375, fh: 390, ox: -6.8, oy: -6.8, w: 750.2, h: 780.1 },   // 넋 놓고 봄 — 2026-11-22 다시 뽑음(Kling 3.0 pro): 예전 판은 눈이 동그래지며 흰자가 생겨 컨셉에 어긋났다. 눈은 작은 까만 점 그대로
+    { id: 'sniff', when: 'near', file: 'kiwi-act-crew-sniff.webp?v=v30.49.0-f3940ed', n: 53, cols: 8, fps: 15, fw: 329, fh: 420, ox: -11.1, oy: -62.2, w: 658.5, h: 840.5 },   // 섬 냄새 킁킁 → 웃음
+    { id: 'cold', when: 'cold', file: 'kiwi-act-crew-cold.webp?v=v30.49.0-f3940ed', n: 65, cols: 8, fps: 15, fw: 388, fh: 395, ox: -11.1, oy: -11.0, w: 775.1, h: 789.3 },   // 찬 바람에 고개를 묻었다 듦
   ],
   left: [
-    { id: 'far', file: 'kiwi-act-crew-left-far.webp?v=v30.48.0-190d14f', n: 47, cols: 8, fps: 15, fw: 442, fh: 308, ox: -14.6, oy: -8.4, w: 883.9, h: 615.1 },   // 멀리 실눈 뜨고 보기
-    { id: 'peck', file: 'kiwi-act-crew-left-peck.webp?v=v30.48.0-190d14f', n: 63, cols: 8, fps: 15, fw: 445, fh: 328, ox: -18.8, oy: -7.0, w: 889.6, h: 656.4 },   // 뱃바닥 콕콕
+    { id: 'far', file: 'kiwi-act-crew-left-far.webp?v=v30.49.0-f3940ed', n: 47, cols: 8, fps: 15, fw: 442, fh: 308, ox: -14.6, oy: -8.4, w: 883.9, h: 615.1 },   // 멀리 실눈 뜨고 보기
+    { id: 'peck', file: 'kiwi-act-crew-left-peck.webp?v=v30.49.0-f3940ed', n: 63, cols: 8, fps: 15, fw: 445, fh: 328, ox: -18.8, oy: -7.0, w: 889.6, h: 656.4 },   // 뱃바닥 콕콕
   ],
   right: [
-    { id: 'far', file: 'kiwi-act-crew-right-far.webp?v=v30.48.0-190d14f', n: 49, cols: 8, fps: 15, fw: 474, fh: 281, ox: -5.2, oy: -5.7, w: 947.2, h: 561.1 },
-    { id: 'peck', file: 'kiwi-act-crew-right-peck.webp?v=v30.48.0-190d14f', n: 49, cols: 8, fps: 15, fw: 450, fh: 312, ox: -5.2, oy: -2.9, w: 899.6, h: 623.6 },
+    { id: 'far', file: 'kiwi-act-crew-right-far.webp?v=v30.49.0-f3940ed', n: 49, cols: 8, fps: 15, fw: 474, fh: 281, ox: -5.2, oy: -5.7, w: 947.2, h: 561.1 },
+    { id: 'peck', file: 'kiwi-act-crew-right-peck.webp?v=v30.49.0-f3940ed', n: 49, cols: 8, fps: 15, fw: 450, fh: 312, ox: -5.2, oy: -2.9, w: 899.6, h: 623.6 },
   ],
 };
 
@@ -160,7 +186,9 @@ export const ACT_NAME = { stretch: '기지개', nibble: '콕콕', lookup: '하�
   snowcatch: '눈송이 받아먹기', follow: '잠자리 따라보기', wary: '게 보고 움찔', call: '키위 울음',
   bow: '인사', sigh: '안도의 숨', giggle: '킥킥', hiccup: '딸꾹', gulp: '꿀꺽',
   tickle: '간지럼', no: '아니', yes: '응', roll: '데굴', shy: '부끄러움', spin: '빙글', sing: '노래',
-  beakwipe: '부리 닦기', trip: '헛디딤', sunbathe: '햇볕 쬐기' };
+  beakwipe: '부리 닦기', trip: '헛디딤', sunbathe: '햇볕 쬐기',
+  drip: '머리 털기', peer: '빼꼼', nuzzle: '몸 살랑', pout: '뾰로통', doze: '꾸벅 졸기', think: '생각', breath: '깊은 숨',
+  coldfeet: '발 번갈아 들기', listen: '귀 기울이기', cower: '움츠리기', squint: '실눈', groove: '까딱까딱' };
 export const WAKE_ACT = 'stretch';
 // 동작 → 그 변형들 (kiwi.js act() 가 원래 것과 변형 중 무작위로 고른다)
 export const VARIANTS = {};

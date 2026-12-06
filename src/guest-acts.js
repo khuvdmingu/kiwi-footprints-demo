@@ -52,6 +52,50 @@ const PLACEMENT = {
   raccoon: [0.871, 27.57, 5.09],
 };
 
+// 2026-12-06 손님 둘째 동작 18 (힉스필드 12/2 묶음, kiwi-assets/acts-2026-12-02/guest-act2 — 고슴도치·청둥오리는 다시 뽑은 b)
+//  assets/guest-act2-<id>.webp — 첫 동작과 같은 칸(256×240)·10fps·16칸 격자. 편지 카드를 열 때마다 첫 동작과 반씩 번갈아 고른다.
+//  자리 맞춤 값은 첫 동작의 값에서 두 첫 칸의 불투명 영역(가로 가운데 · 발 끝)을 맞춰 옮긴 것
+export const GUEST_ACTS2 = {
+  crab: { n: 46, fps: 10 },
+  weka: { n: 35, fps: 10 },
+  hedgehog: { n: 37, fps: 10 },
+  duck: { n: 15, fps: 10 },
+  deer: { n: 42, fps: 10 },
+  squirrel: { n: 40, fps: 10 },
+  whiteeye: { n: 17, fps: 10 },
+  frog: { n: 37, fps: 10 },
+  egret: { n: 39, fps: 10 },
+  fennec: { n: 21, fps: 10 },
+  hoopoe: { n: 34, fps: 10 },
+  gecko: { n: 32, fps: 10 },
+  camel: { n: 39, fps: 10 },
+  raccoon: { n: 19, fps: 10 },
+  gerbil: { n: 19, fps: 10 },
+  gull: { n: 43, fps: 10 },
+  fox: { n: 25, fps: 10 },
+  cat: { n: 18, fps: 10 },
+};
+const PLACEMENT2 = {
+  crab: [0.549, 64.15, 75.42],
+  weka: [0.933, 5.84, 14.26],
+  hedgehog: [0.738, 17.01, 63.82],
+  duck: [0.833, 36.5, 18.99],
+  deer: [0.99, -18.74, 3.36],
+  squirrel: [0.789, 59.5, 34.23],
+  whiteeye: [0.849, 34.42, 28.61],
+  frog: [0.687, 55.71, 51.09],
+  egret: [0.891, 8.41, 24.54],
+  fennec: [0.932, 35.13, 4.94],
+  hoopoe: [0.815, 35.55, 18.87],
+  gecko: [0.904, 22.98, 11.58],
+  camel: [0.902, 24.56, 5.89],
+  raccoon: [0.962, -15.99, -3.73],
+  gerbil: [0.867, 32.68, 18.39],
+  gull: [0.732, 41.24, 33.22],
+  fox: [1.009, 9.64, -2.02],
+  cat: [0.784, 51.09, 12.19],
+};
+
 // 움직임 줄이기에서는 정지 그림을 유지한다.
 // v30.24 정지 그림(격자 칸)과 동작 첫 칸은 자리·크기가 조금씩 달라(동작이 카드 밖으로 잘리지 않게 줄여 둠) 동작 그림이
 //  읽히는 순간 손님이 툭 옮겨 보였다(고슴도치·토끼·사슴·다람쥐·사막여우 등) → 동작 그림이 준비될 때까지 정지 그림을 감췄다가
@@ -74,10 +118,11 @@ export function actFrames(a, cols, rows) {
   return frames;
 }
 export function animateGuest(el, id, base = 'assets/') {
-  const a = GUEST_ACTS[id];
+  const two = GUEST_ACTS2[id] && !(GUEST_ACTS[id] && GUEST_ACTS[id].off) && Math.random() < 0.5;
+  const a = two ? GUEST_ACTS2[id] : GUEST_ACTS[id];
   if (!a || a.off || typeof Image === 'undefined' || !el.animate) return;
   if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const src = base + 'guest-act-' + id + '.webp?v=v30.48.0-190d14f';
+  const src = base + (two ? 'guest-act2-' : 'guest-act-') + id + '.webp?v=v30.49.0-f3940ed';
   const im = new Image();
   let shown = false;
   const showStill = () => { if (!shown) { shown = true; el.style.opacity = ''; } };
@@ -88,7 +133,7 @@ export function animateGuest(el, id, base = 'assets/') {
     clearTimeout(wait);
     if (!el.isConnected || el.classList.contains('gact') || shown) { showStill(); return; }   // 늦게 왔으면 정지 그림에서 다시 튀지 않게 그대로 둔다
     shown = true; el.style.opacity = '';
-    const [scale, x, y] = PLACEMENT[id];
+    const [scale, x, y] = (two ? PLACEMENT2 : PLACEMENT)[id];
     const { cols, rows } = actGrid(a.n);
     const layer = document.createElement('span');
     Object.assign(layer.style, {
