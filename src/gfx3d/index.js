@@ -14,7 +14,7 @@ export function canUse3D() {
 // 장면 하나를 만들어 그림을 읽고 돌린다. 반환값의 setHour(h) · setBloom(on) · resize(w,h,dpr) · dispose() 를 쓴다
 export async function mountGfx3D(kind, canvas, opts = {}) {
   if (!canUse3D()) throw new Error('webgl2');
-  const mod = kind === 'lighthouse' ? await import('./lighthouse3d.js?v=v30.51.0-7b7f531') : await import('./voyage3d.js?v=v30.51.0-7b7f531');
+  const mod = kind === 'lighthouse' ? await import('./lighthouse3d.js?v=v30.52.0-8e405d0') : await import('./voyage3d.js?v=v30.52.0-8e405d0');
   const Scene = kind === 'lighthouse' ? mod.Lighthouse3D : mod.Voyage3D;
   const s = new Scene(canvas, opts);
   const r = canvas.getBoundingClientRect();

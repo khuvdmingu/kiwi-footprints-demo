@@ -14,15 +14,15 @@
 //   2. tools/deploy-demo.sh FILES 에 src/seed · seed.html 추가 (지금은 src/*.js 한 단계만 올라간다)
 //   3. 출시 전 UNLOCK_ALL 끌 때 테스트 탭과 함께 숨김
 
-import { PREFIX } from './util.js?v=v30.51.0-7b7f531';
-import focus from './focus.js?v=v30.51.0-7b7f531';
-import album from './album.js?v=v30.51.0-7b7f531';
-import flock from './flock.js?v=v30.51.0-7b7f531';
-import guests from './guests.js?v=v30.51.0-7b7f531';
-import bottles from './bottles.js?v=v30.51.0-7b7f531';
-import finds from './finds.js?v=v30.51.0-7b7f531';
-import items from './items.js?v=v30.51.0-7b7f531';
-import away from './away.js?v=v30.51.0-7b7f531';
+import { PREFIX } from './util.js?v=v30.52.0-8e405d0';
+import focus from './focus.js?v=v30.52.0-8e405d0';
+import album from './album.js?v=v30.52.0-8e405d0';
+import flock from './flock.js?v=v30.52.0-8e405d0';
+import guests from './guests.js?v=v30.52.0-8e405d0';
+import bottles from './bottles.js?v=v30.52.0-8e405d0';
+import finds from './finds.js?v=v30.52.0-8e405d0';
+import items from './items.js?v=v30.52.0-8e405d0';
+import away from './away.js?v=v30.52.0-8e405d0';
 
 export const MODULES = [focus, album, flock, guests, bottles, finds, items, away];
 export const BACKUP = 'kiwi-footprints-seed.backup';
