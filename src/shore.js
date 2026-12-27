@@ -7,7 +7,8 @@
 //  · 그림은 한 장(assets/finds.webp, 4×4 칸)에서 잘라 그린다.
 //  · 주운 개수는 이 기기에만 저장한다 (같은 것도 몇 개 주웠는지 센다 — 바꾸기용, items.js 의 craft).
 //    바꾸면 개수는 줄지만 도감(본 적 있음 seen)은 그대로다.
-import { isWet } from './wx-kind.js?v=v30.52.0-8e405d0';   // v30.1 천둥번개도 비
+import { isWet } from './wx-kind.js?v=v30.53.0-44090ec';   // v30.1 천둥번개도 비
+import { keep, list } from './fresh.js?v=v30.53.0-44090ec';
 
 export const RARITY = ['흔함', '드묾', '아주 드묾', '전설'];
 const WEIGHT = [10, 4, 1.2, 0.3];
@@ -26,7 +27,7 @@ export const FINDS = [
   { id: 'glow', name: '야광 조개', r: 2, when: 'night', hint: '밤에만 밀려와요' },
   { id: 'rainbow', name: '무지개 유리', r: 2, when: 'rain', hint: '비 오는 날에만 밀려와요' },
   { id: 'ice', name: '얼음 조각', r: 2, maps: ['snow'], hint: '눈밭에서만 밀려와요' },
-  { id: 'gold', name: '금빛 깃털', r: 2, when: 'golden', hint: '해 뜰 녘 · 해 질 녘에만 밀려와요' },
+  { id: 'gold', name: '금빛 깃털', r: 2, when: 'golden', hint: '해 뜰 녘과 해 질 녘에만 밀려와요' },
   { id: 'nautilus', name: '앵무조개', r: 2, maps: ['beach'], hint: '바닷가에서 아주 가끔' },
   { id: 'pearl', name: '진주', r: 3, hint: '어디서든, 아주아주 가끔' },
   // v28.20 벚꽃 강변 · 사막 오아시스 (재고 stock/kit, finds.webp 아래 4줄 — 칸 16~31)
@@ -65,18 +66,19 @@ export function canFind(f, env) {
 export class Finds {
   constructor(load, save) {
     this.save = save;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
+    this.disk = keep(load, 'finds', s => this.read(s));
+  }
+  read(s) {
     const n = s.n || s;   // v13.0 저장 형식({id: 개수})도 이어받는다
-    this.n = {}; this.seen = new Set((s.seen || []).filter(id => FIND[id]));
+    this.n = {}; this.seen = new Set(list(s.seen).filter(id => FIND[id]));
     for (const f of FINDS) if (n[f.id] > 0) { this.n[f.id] = n[f.id]; this.seen.add(f.id); }
   }
-  store() { this.save(JSON.stringify({ n: this.n, seen: [...this.seen] })); }
-  add(id) { const fresh = !this.seen.has(id); this.n[id] = (this.n[id] || 0) + 1; this.seen.add(id); this.store(); return fresh; }
+  store() { this.save(JSON.stringify({ n: this.n, seen: [...this.seen] })); this.disk.mark(); }
+  add(id) { this.disk.sync(); const fresh = !this.seen.has(id); this.n[id] = (this.n[id] || 0) + 1; this.seen.add(id); this.store(); return fresh; }
   has(id) { return this.seen.has(id); }
   count(id) { return this.n[id] || 0; }
   enough(cost) { return Object.entries(cost).every(([id, c]) => this.count(id) >= c); }
-  spend(cost) { if (!this.enough(cost)) return false; for (const [id, c] of Object.entries(cost)) this.n[id] -= c; this.store(); return true; }
+  spend(cost) { this.disk.sync(); if (!this.enough(cost)) return false; for (const [id, c] of Object.entries(cost)) this.n[id] -= c; this.store(); return true; }
   get kinds() { return this.seen.size; }
 }
 

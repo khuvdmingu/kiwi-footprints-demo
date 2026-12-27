@@ -1,4 +1,4 @@
-// src/taps.js — 테스트 기간 「누름 세기」: 버튼·탭·고르기 칸을 몇 번 눌렀는지 이 기기에만 세어 둔다.
+// src/taps.js — 테스트 기간 「누름 세기」: 버튼, 탭, 고르기 칸을 몇 번 눌렀는지 이 기기에만 세어 둔다.
 //
 //  · 테스트 탭(#tunePane)이 있을 때만 켠다 — 출시 때 테스트 탭이 빠지면 저절로 안 센다.
 //  · 서버로 아무것도 안 보낸다. localStorage 'kiwi-footprints.taps' 한 칸.
@@ -20,7 +20,7 @@ export function describe(target) {
   let where = null;
   for (const [sel, name] of WHERE) if (target.closest(sel)) { if (name === null) return null; where = name; break; }
   if (!where) return null;
-  if (where === '그림') return { key: '그림|누르기', label: '모래·키위·구름 누르기', where };
+  if (where === '그림') return { key: '그림|누르기', label: '모래, 키위, 구름 누르기', where };
   const t = target.closest('button, [role="tab"], [role="menuitem"], summary, label, select, input, a');
   if (!t) return null;
   const input = t.matches('label') ? t.querySelector('input') : t.matches('input') ? t : null;
@@ -44,7 +44,7 @@ const day = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.
 export function asText(state, now = Date.now(), layout = '원래') {
   const rows = Object.values(state.items).sort((a, b) => b.n - a.n || a.where.localeCompare(b.where));
   const total = rows.reduce((s, r) => s + r.n, 0);
-  const lines = [`누름 세기 · ${day(state.since)} ~ ${day(now)} · 총 ${total}번 · 구조: ${layout}`, '횟수\t어디\t무엇'];
+  const lines = [`누름 세기, ${day(state.since)} ~ ${day(now)}, 총 ${total}번, 구조: ${layout}`, '횟수\t어디\t무엇'];
   for (const r of rows) lines.push(`${r.n}\t${r.where}\t${r.label}`);
   return lines.join('\n');
 }
@@ -60,7 +60,7 @@ function mount() {
     <p class="hint k-hint" id="tapsSum"></p>
     <div class="tbtns k-actions"><button type="button" id="tapsCopy" class="k-btn">텍스트로 복사</button><button type="button" id="tapsReset" class="warn k-btn">처음부터</button></div>
     <ol class="taps" id="tapsList"></ol>
-    <p class="hint k-hint">버튼·탭·고르기 칸을 누른 횟수를 이 기기에만 세요(서버로 안 보냄). 이 테스트 탭 안에서 누른 건 안 세요. 복사한 글을 Claude 에게 붙여 주면 자주 쓰는 것·안 쓰는 것을 실제 숫자로 다시 정해요.</p>
+    <p class="hint k-hint">버튼, 탭, 고르기 칸을 누른 횟수를 이 기기에만 세요(서버로 안 보냄). 이 테스트 탭 안에서 누른 건 안 세요. 복사한 글을 Claude에게 붙여 주면 자주 쓰는 것과 안 쓰는 것을 실제 숫자로 다시 정해요.</p>
     <h2 class="k-h sep">조절값</h2>`;
   const hint = pane.querySelector('.hint.top'); (hint || pane.firstChild).after(box);
   const sum = box.querySelector('#tapsSum'), list = box.querySelector('#tapsList');
@@ -68,7 +68,7 @@ function mount() {
   const paint = () => {
     const rows = Object.values(state.items).sort((a, b) => b.n - a.n);
     const total = rows.reduce((s, r) => s + r.n, 0);
-    sum.textContent = `${day(state.since)}부터 · ${total}번 · ${rows.length}가지 · 구조: ${layout()}`;
+    sum.textContent = `${day(state.since)}부터 ${total}번, ${rows.length}가지, 구조: ${layout()}`;
     list.textContent = '';
     for (const r of rows.slice(0, 12)) {
       const li = document.createElement('li');
@@ -76,7 +76,7 @@ function mount() {
       li.children[0].textContent = r.n; li.children[1].textContent = r.label; li.children[2].textContent = r.where;
       list.append(li);
     }
-    if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '아직 센 게 없어요 — 평소처럼 써 보세요'; list.append(li); }
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '아직 센 게 없어요. 평소처럼 써 보세요'; list.append(li); }
   };
   const toast = msg => { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); };
 
@@ -103,7 +103,7 @@ function mount() {
       const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;left:0;top:0';
       document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove();
     }
-    toast(ok ? `복사했어요 · ${Object.keys(state.items).length}가지` : '복사가 안 됐어요 — 길게 눌러 직접 복사해 주세요');
+    toast(ok ? `${Object.keys(state.items).length}가지를 복사했어요` : '복사가 안 됐어요. 길게 눌러 직접 복사해 주세요');
   });
   box.querySelector('#tapsReset').addEventListener('click', e => {
     const b = e.currentTarget;

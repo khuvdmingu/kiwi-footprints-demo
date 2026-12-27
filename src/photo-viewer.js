@@ -16,7 +16,7 @@ export function mountPhotoViewer(root) {
     image.style.width = `${s.width}px`; image.style.height = `${s.height}px`;
     root.dataset.zoomed = String(zoom > 1);
     minus.disabled = zoom <= 1; plus.disabled = zoom >= 4;
-    reset.textContent = zoom === 1 ? '화면 맞춤' : `${Math.round(zoom * 100)}% · 맞춤`;
+    reset.textContent = zoom === 1 ? '화면 맞춤' : `${Math.round(zoom * 100)}%, 맞춤`;
     reset.setAttribute('aria-label', `현재 화면 맞춤의 ${Math.round(zoom * 100)}퍼센트, 화면에 맞추기`);
   }
   function setZoom(next) {

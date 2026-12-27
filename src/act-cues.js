@@ -10,7 +10,7 @@
 //  변형으로 붙은 것(acts.js variantOf): 부끄러움 = 숨기 · 빙글 = 통통 · 노래 = 울음 — 같은 사건에서 모습만 무작위로 바뀐다
 //  눈송이 받아먹기(snowcatch)·밤 울음(call)·딸꾹(hiccup)은 acts.js 의 쉬는 동작 가중치로 고른다 (사건 없음).
 //  main.js 는 매 프레임 cueTick 과 사건 함수(gullCalled·guestsCame)·onCueAct 만 부른다. 그림 자리 값은 acts.js.
-import { ACTS } from './acts.js?v=v30.52.0-8e405d0';
+import { ACTS } from './acts.js?v=v30.53.0-44090ec';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const IDLE = ['idle', 'free', 'wander'];
@@ -18,7 +18,7 @@ const ready = k => !k.gone && !k.asleep && !k.job && !k.focus && !k.flying && !k
 const has = id => !!ACTS[id];
 const SHY = ['crab', 'hermit'];   // 키위가 움찔하는 물가 생물 (모래 위를 걷는 것만)
 
-const T = { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0 };   // 다음에 그 반응을 허락하는 시각(초, cueTick 누적)
+const T = { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0 };   // 다음에 그 반응을 허락하는 시각(초, cueTick 누적)
 let clock = 0, wetPeak = 0, lastWet = 0;
 
 // 가장 가까운 한가한 키위 (거리 상한은 키위 몸 크기 k 의 배수)
@@ -62,6 +62,12 @@ export function cueTick(dt, o) {
   const { kiwis } = o;
   runChains(kiwis);
 
+  // 글씨를 다 쓴 키위: 일감이 끝난 순간 가끔(15초에 한 번까지) 뒤돌아 자기 발자국을 보고 끄덕 (v30.53)
+  for (const k of kiwis) {
+    if (k._job && !k.job && !k.gone && has('footprints') && clock > T.prints && Math.random() < 0.3) { k.later('footprints', rnd(0.4, 1.2)); T.prints = clock + 15; }
+    k._job = k.job;
+  }
+
   // 게·소라게: 모래 위에 나와 있는 것이 키위 1.6 몸 안으로 오면
   if (has('wary') && clock > T.wary && o.critters?.tracks) {
     for (const t of o.critters.tracks) {
@@ -83,19 +89,9 @@ export function cueTick(dt, o) {
   }
 
   // 물 마시기: 70~140초에 한 번, 물가선에서 3 몸 안의 한가한 키위를 물가로 보내 부리를 담그고 꿀꺽
-  if (o.water && has('probe') && has('gulp') && clock > T.drink && o.beach?.edge) {
+  if (o.water && clock > T.drink && o.beach?.edge) {
     T.drink = clock + rnd(70, 140);
-    let pick = null, bd = Infinity;
-    for (const k of kiwis) {
-      if (!ready(k)) continue;
-      const e = o.beach.edge(k.x), d = (e - k.y) / (k.k || 1);   // 물은 물가선 아래(y 가 큰 쪽)
-      if (Number.isFinite(e) && d > 0 && d < 3 && d < bd) { bd = d; pick = k; }
-    }
-    if (pick) {
-      const x = pick.x + rnd(-0.6, 0.6) * pick.k, y = o.beach.edge(x) - 0.25 * pick.k;
-      pick.digAt(x, y, 'probe');
-      chain(pick, ['probe', 'gulp'], true);
-    }
+    sendToDrink(kiwis, o.beach, 3);
   }
 
   // 비가 오기 시작하면: 빗줄기가 0.3 을 넘는 순간 한두 마리가 고개를 젓는다 (아니 — 싫어, 비)
@@ -115,12 +111,43 @@ export function cueTick(dt, o) {
   }
 }
 
+// 물가선에서 reach 몸 안의 한가한 키위 하나를 물가로 걸어 보내 땅 파기(부리 담그기) → 꿀꺽
+function sendToDrink(kiwis, beach, reach) {
+  if (!has('probe') || !has('gulp') || !beach?.edge) return false;
+  let pick = null, bd = Infinity;
+  for (const k of kiwis) {
+    if (!ready(k)) continue;
+    const e = beach.edge(k.x), d = (e - k.y) / (k.k || 1);   // 물은 물가선 아래(y 가 큰 쪽)
+    if (Number.isFinite(e) && d > 0 && d < reach && d < bd) { bd = d; pick = k; }
+  }
+  if (!pick) return false;
+  const x = pick.x + rnd(-0.6, 0.6) * pick.k, y = beach.edge(x) - 0.25 * pick.k;
+  pick.digAt(x, y, 'probe');
+  chain(pick, ['probe', 'gulp'], true);
+  return true;
+}
+
+// 테스트 탭 「동작 장면」 — 사건 반응을 지금 일으킨다 (v30.53). 할 수 있는 키위가 없으면 false
+//  crab·darter 는 생물을 띄우지 않고 키위 반응만 · drink 는 거리 상관없이 물가에서 가장 가까운 키위 · gull·text 는 실제 사건 함수 그대로
+export function cueScene(name, kiwis, o = {}) {
+  const free = kiwis.filter(ready), k = free[Math.floor(Math.random() * free.length)];
+  if (name === 'gull') return gullCalled(kiwis, o.x ?? (k ? k.x : 0), true);
+  if (name === 'text') { if (!k) return false; textSent(kiwis); return true; }
+  if (name === 'drink') return !!o.water && sendToDrink(kiwis, o.beach, Infinity);
+  if (!k) return false;
+  if (name === 'crab' && has('wary')) { faceTo(k, k.x + (Math.random() < 0.5 ? -1 : 1) * k.k); return k.act('wary'); }
+  if (name === 'darter' && has('follow')) return k.act('follow');
+  if (name === 'tickle' && has('tickle')) return k.act('tickle');
+  return false;
+}
+
 // 갈매기가 울었다 (gulls.update 의 onCall) — 둘에 하나꼴로 가장 가까운 한가한 키위가 따라 운다
-export function gullCalled(kiwis, x) {
-  if (!has('call') || Math.random() > 0.5) return;
+export function gullCalled(kiwis, x, force = false) {
+  if (!has('call') || (!force && Math.random() > 0.5)) return false;
   let best = null, bd = Infinity;
   for (const k of kiwis) if (ready(k) && Math.abs(k.x - x) < bd) { bd = Math.abs(k.x - x); best = k; }
   if (best) { faceTo(best, x); best.later('call', rnd(0.6, 1.4)); }
+  return !!best;
 }
 
 // 손님이 다녀갔다 — 한 마리는 꾸벅 인사, 나머지는 두리번 (원래는 모두 두리번)
@@ -156,4 +183,4 @@ export function onCueAct(kw, id, sound) {
 }
 
 // 시험용 (node --test)
-export const _cue = { reset() { clock = 0; wetPeak = 0; lastWet = 0; Object.assign(T, { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0 }); }, T };
+export const _cue = { reset() { clock = 0; wetPeak = 0; lastWet = 0; Object.assign(T, { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0 }); }, T };

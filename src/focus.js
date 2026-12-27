@@ -11,9 +11,12 @@
 //    탭을 닫거나 새로 고친 뒤 열면 "떠났다"로 처리하고 마지막으로 확인한 때까지 걸음을 쳐 준다.
 //  · v19: 날마다 기록(log)을 남긴다 — 집중 걸음·분·횟수·끝까지 한 횟수·켜 두기 걸음. 집중 창의 발자국 달력이 읽는다.
 
+import { keep } from './fresh.js?v=v30.53.0-44090ec';
+
 export const STEPS_PER_MIN = 100;
 export const IDLE_STEPS_PER_MIN = 10;   // v13 켜 두기만 해도 (집중의 1/10)
 export const GRACE = 10;   // 초: 이 안에 돌아오면 이어서
+const LIVE = 8000;   // ms: 확인 시각이 이보다 새것이면 다른 창에서 하고 있는 집중
 export const LENGTHS = [15, 25, 50];
 export const CUSTOM = [1, 180];   // 직접 정하기: 1분부터, 정수 분 단위
 export const customMinutes = value => Math.min(CUSTOM[1], Math.max(CUSTOM[0], Math.round(Number.isFinite(value) ? value : 40)));
@@ -25,25 +28,29 @@ export const today = (now = Date.now()) => { const d = new Date(now); return `${
 export class Focus {
   constructor(load, save) {
     this.load = load; this.save = save;
-    let s = {};
-    try { s = JSON.parse(load('focus') || '{}'); } catch (e) { s = {}; }
+    this.idleMs = 0;
+    this.disk = keep(load, 'focus', s => this.read(s));
+    this.run = null;                      // 진행 중: { start, dur(ms), letter, away, beat }
+    try { this.stale = JSON.parse(load('focusRun') || 'null'); } catch (e) { this.stale = null; }
+  }
+  read(s) {
     this.total = s.total || 0;            // 지금까지 걸음
     this.day = s.day || today();
     this.todaySteps = s.day === today() ? s.todaySteps || 0 : 0;
     this.done = s.done || 0;              // 끝까지 한 횟수
     this.idle = s.idle || 0;              // 그중 켜 두기로 쌓은 걸음
-    this.idleMs = 0;
     this.log = s.log && typeof s.log === 'object' ? s.log : {};   // v19 { 'Y-M-D': { s 집중 걸음, m 분, n 횟수, d 끝까지, i 켜 두기 걸음 } }
     this.custom = customMinutes(s.custom);   // 직접 정한 길이 (마지막 값)
     this.useCustom = !!s.useCustom;      // 「직접」을 골랐나 (직접 값이 15·25·50 과 같아도 직접으로 남게)
     this.len = this.useCustom ? this.custom : LENGTHS.includes(s.len) ? s.len : 25;   // 마지막에 고른 길이
     this.hush = HUSH.includes(s.hush) ? s.hush : 'events';
-    this.run = null;                      // 진행 중: { start, dur(ms), letter, away, beat }
-    try { this.stale = JSON.parse(load('focusRun') || 'null'); } catch (e) { this.stale = null; }
+    this.last = s.last && typeof s.last === 'object' ? s.last : null;   // 마지막으로 마무리한 집중 { id, ms }: 두 창이 같은 집중을 마무리해도 두 번 더하지 않게 (2026-12-28)
   }
   store() {
-    this.save('focus', JSON.stringify({ total: this.total, day: this.day, todaySteps: this.todaySteps, done: this.done, len: this.len, custom: this.custom, useCustom: this.useCustom, hush: this.hush, idle: this.idle, log: this.log }));
+    this.save('focus', JSON.stringify({ total: this.total, day: this.day, todaySteps: this.todaySteps, done: this.done, len: this.len, custom: this.custom, useCustom: this.useCustom, hush: this.hush, idle: this.idle, log: this.log, last: this.last })); this.disk.mark();
   }
+  // 고른 값(길이, 직접 정하기, 소리)만 바꾼다. 걸음과 달력은 저장된 것을 그대로 둔다
+  set(o) { this.disk.sync(); Object.assign(this, o); this.store(); }
   // 그날 기록 (없으면 만든다). 오래된 날은 여기서 정리한다
   dayLog(key = today()) {
     if (!this.log[key]) {
@@ -57,23 +64,26 @@ export class Focus {
 
   get active() { return !!this.run; }
   stepsOf(ms) { return Math.floor(ms / 60000 * STEPS_PER_MIN); }
-  elapsed(now = Date.now()) { return this.run ? Math.min(this.run.dur, now - this.run.start) : 0; }
+  elapsed(now = Date.now()) { return this.run ? Math.max(0, Math.min(this.run.dur, now - this.run.start)) : 0; }
   left(now = Date.now()) { return this.run ? Math.max(0, this.run.dur - (now - this.run.start)) : 0; }
   steps(now = Date.now()) { return this.stepsOf(this.elapsed(now)); }
 
   start(min, letter = '', now = Date.now()) {
-    this.len = min; this.store();
-    this.run = { start: now, dur: min * 60000, letter: letter.trim().slice(0, 80), away: null, beat: now };
+    this.set({ len: min });
+    this.run = { id: now, start: now, dur: min * 60000, letter: letter.trim().slice(0, 80), away: null, beat: now };
     this.storeRun();
   }
   // 걸은 만큼 쌓고 진행을 끝낸다 → { steps, min, letter }
   finish(until) {
     const r = this.run; if (!r) return null;
-    const ms = Math.max(0, Math.min(r.dur, until - r.start)), steps = this.stepsOf(ms);
+    this.disk.sync(); const ms = Math.max(0, Math.min(r.dur, until - r.start)), steps = this.stepsOf(ms);
     if (this.day !== today()) { this.day = today(); this.todaySteps = 0; }
-    this.total += steps; this.todaySteps += steps;
+    // 화면을 떠난 집중은 새로 연 창(resolveStale)이 먼저 마무리했을 수 있다. 그러면 그 뒤로 더 걸은 만큼만 더한다
+    const id = r.id ?? r.start, twice = this.last?.id === id, had = twice ? this.last.ms : 0, add = Math.max(0, steps - this.stepsOf(had));
+    this.total += add; this.todaySteps += add;
     // 기록은 시작한 날에 남긴다 (자정을 넘겨 끝나도)
-    const L = this.dayLog(today(r.start)); L.s += steps; L.m += Math.round(ms / 60000); L.n++;
+    const L = this.dayLog(today(r.start)); L.s += add; L.m += Math.max(0, Math.round(ms / 60000) - Math.round(had / 60000)); if (!twice) L.n++;
+    this.last = { id, ms: Math.max(ms, had) };
     this.run = null; this.storeRun(); this.store();
     return { steps, min: Math.round(ms / 60000), full: ms >= r.dur, letter: r.letter, start: r.start };
   }
@@ -83,16 +93,19 @@ export class Focus {
     this.idleMs += Math.min(ms, 2000);   // 한 번에 2초 넘게 건너뛰면(화면이 숨었다 돌아옴) 그만큼은 치지 않는다
     const per = 60000 / IDLE_STEPS_PER_MIN;
     if (this.idleMs < per) return false;
-    const n = Math.floor(this.idleMs / per); this.idleMs -= n * per;
+    const n = Math.floor(this.idleMs / per); this.idleMs -= n * per; this.disk.sync();
     if (this.day !== today()) { this.day = today(); this.todaySteps = 0; }
     this.total += n; this.todaySteps += n; this.idle += n; this.dayLog().i += n; this.store();
     return true;
   }
+  // 항해 한 번도 달력에는 집중 한 번으로 (떠난 날에 적는다)
+  voyaged(at, min) { this.disk.sync(); const L = this.dayLog(today(at - min * 60000)); L.m += min; L.n++; L.d++; this.done++; this.store(); }
   complete(now = Date.now()) { const out = this.finish(now); if (out) { this.done++; this.dayLog(today(out.start)).d++; this.store(); } return out; }
 
   // 매 프레임: 끝났는가? (가끔 마지막 확인 시각을 저장 — 탭이 닫혀도 여기까지는 걸은 것으로)
   tick(now = Date.now()) {
     if (!this.run) return null;
+    if (now < this.run.beat - 1000) { this.run.start -= this.run.beat - now; this.run.beat = now; this.storeRun(); }   // 폰 시계를 뒤로 돌렸다: 시작한 때도 같이 옮겨 하던 만큼에서 이어 간다
     if (now - this.run.beat > 5000) { this.run.beat = now; this.storeRun(); }
     return this.left(now) <= 0 ? 'done' : null;
   }
@@ -107,9 +120,11 @@ export class Focus {
     return null;
   }
   // 새로 열었는데 지난 집중이 남아 있으면: 끝났어야 할 시각이 지났어도 "떠났다"로 (마지막 확인 시각까지만 친다)
-  resolveStale() {
+  resolveStale(now = Date.now()) {
     const r = this.stale; this.stale = null;
     if (!r || !r.start) return null;
+    // 방금(5초마다) 확인 시각을 적은 집중은 다른 창에서 하고 있는 것이다. 여기서 끝내면 그 걸음을 두 번 세게 된다
+    if (r.away == null && Math.abs(now - (r.beat || 0)) < LIVE) return null;
     this.run = r;
     return { failed: true, ...this.finish(Math.min(r.beat || r.start, r.away ?? Infinity)) };
   }

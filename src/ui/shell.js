@@ -1,7 +1,7 @@
-import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.52.0-8e405d0';
-import { BoatPreview } from './boat-preview.js?v=v30.52.0-8e405d0';
-import { KiwiStage } from './kiwi-stage.js?v=v30.52.0-8e405d0';
-import { ITEMS } from '../items.js?v=v30.52.0-8e405d0';
+import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.53.0-44090ec';
+import { BoatPreview } from './boat-preview.js?v=v30.53.0-44090ec';
+import { KiwiStage } from './kiwi-stage.js?v=v30.53.0-44090ec';
+import { ITEMS } from '../items.js?v=v30.53.0-44090ec';
 // src/ui/shell.js — 2026-10-24 UI 구조 개편 (결정 10개: _views/html-views/2026-10-24_kiwi-ui-restructure.html)
 //
 //  마크업은 index.html 에 제자리로 있고(예전 src/ia/ia.js 처럼 뜬 뒤에 옮기지 않는다), 여기는 새 창 셋의 동작만 맡는다.
@@ -44,6 +44,8 @@ export function restoreWardrobe(env, d) {
   if (now.song !== m.song) env.sound.setSong(m.song);
 }
 
+export const EXIT_MS = 200;   // 창이 옅어지며 닫히는 시간(parts.css ④ 0.16초)보다 조금 길게 — 그 뒤에 내용을 비운다
+
 export function mountShell(env) {
   const { closeOthers, paintCollection, paintPacks, onChart, unlock } = env;
   const basket = $('basket'), basketBtn = $('basketBtn');
@@ -76,8 +78,8 @@ export function mountShell(env) {
   // v29.7 키위 탭 무대: 입힌 옷을 입은 키위들이 모래 위에서 움직인다
   const kiwiStage = new KiwiStage($('kiwiPreview'), $('kiwiPreviewNote'));
   // v29.12 한 창 두 얼굴: 꾸미기(dress) = 키위 · 배·돛 / 소리(sound) = 배경 소리 · 키위 소리
-  const MODES = { dress: { title: '꾸미기', sub: '눌러서 바로 입혀 봐요 · 저장해야 남아요', first: 'kiwi' },
-    sound: { title: '소리', sub: '눌러서 들어 봐요 · 고르는 소리만 들려요 · 저장해야 남아요', first: 'bg' } };
+  const MODES = { dress: { title: '꾸미기', sub: '눌러서 바로 입혀 봐요. 저장해야 남아요', first: 'kiwi' },
+    sound: { title: '소리', sub: '눌러서 들어 봐요. 고르는 소리만 들려요. 저장해야 남아요', first: 'bg' } };
   let mode = 'dress';
   const curTab = () => ward.querySelector('[role="tab"][aria-selected="true"]')?.dataset.tab;
   function setMode(m) {
@@ -114,7 +116,7 @@ export function mountShell(env) {
     } else {
       if (!save && draft) { if (changed()) { restore(draft); env.toast('바꾼 것을 되돌렸어요'); } if (journalOn) env.wardrobeJournal.recover(); }
       else if (save && draft) {
-        if (journalOn && !env.wardrobeJournal.commit(snap())) { env.toast('저장하지 못했어요 · 다시 시도해 주세요'); return; }
+        if (journalOn && !env.wardrobeJournal.commit(snap())) { env.toast('저장하지 못했어요. 다시 시도해 주세요'); return; }
         if (changed()) env.toast('저장했어요');
       }
       draft = null; paintCollection();
@@ -122,7 +124,7 @@ export function mountShell(env) {
     ward.hidden = !open; wardBtn.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('dressing', open);
     if (open) { ward.querySelector('[role="tab"][aria-selected="true"]')?.focus(); paintBoatStage(); paintKiwiStage(); }
-    else { preview.release(); kiwiStage.release(); returnFocus(ward, $('menuBtn')); }
+    else { setTimeout(() => { if (ward.hidden) { preview.release(); kiwiStage.release(); } }, EXIT_MS); returnFocus(ward, $('menuBtn')); }
     applySolo();
   }
   wardBtn.addEventListener('click', () => { unlock(); openWard(true, { mode: 'dress' }); });

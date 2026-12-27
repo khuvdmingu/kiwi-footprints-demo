@@ -264,7 +264,8 @@ class Track {
     const u = beach.u;
     let h = this.holes.find(o => Math.hypot(o.x - c.x, o.off - c.off) < c.s * 0.4);
     if (!h) {
-      h = { x: c.x, off: c.off, y: c.y, r: c.s * rnd(0.24, 0.3), age: 0, life: rnd(20, 40), tilt: rnd(-0.3, 0.3), seed: Math.random() * 9 };
+      h = { x: c.x, off: c.off, y: c.y, r: c.s * rnd(0.24, 0.3), age: 0, life: rnd(10, 20),   // 2026-12-09 20~40초 → 10~20초 (점으로 줄이며 더 빨리 메워짐)
+         tilt: rnd(-0.3, 0.3), seed: Math.random() * 9 };
       this.holes.push(h); if (this.holes.length > 14) this.holes.shift();
     } else h.age = 0;
     c.hole = h;
@@ -436,22 +437,18 @@ class Track {
     this.list = this.list.filter(c => c.a > 0 || !g?.leave);
   }
 
-  // 게 구멍: 젖은 모래 둔덕 + 어두운 구멍 + 둘레 모래알. 물에 잠기면 물 아래로 비쳐 보이게 옅게
+  // 게 구멍: 작고 흐린 점 하나 (2026-12-09 사용자 「소라게랑 게 구멍이 너무 커서 징그러워 — 작게·흐리게·점으로만」)
+  //  예전: 게 몸의 4분의 1만 한 구멍 + 게 몸만 한 모래 둔덕 + 안쪽 그늘 + 모래알 5개 → 확대하면 구멍이 숭숭 뚫린 것처럼 보였다.
+  //  지금: 가장자리가 부드럽게 사라지는 지름 4u 남짓의 옅은 점 하나. 물에 잠기면 더 옅게, 메워질 때(마지막 4초) 천천히 사라진다
   drawHoles(ctx, beach) {
     const u = beach.u;
     for (const h of this.holes) {
-      const fade = clamp01((h.life - h.age) / 6), wet = beach.edge(h.x) < h.y - 2 * u ? 0.45 : 1, a = fade * wet;
+      const fade = clamp01((h.life - h.age) / 4), wet = beach.edge(h.x) < h.y - 2 * u ? 0.5 : 1, a = fade * wet * 0.32;
       if (a <= 0.01) continue;
-      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.tilt);
-      ctx.globalAlpha = 0.45 * a; ctx.fillStyle = 'rgb(232, 210, 168)';   // 파낸 모래 둔덕 (아래쪽이 볕을 받아 밝다)
-      ctx.beginPath(); ctx.ellipse(0, h.r * 0.35, h.r * 1.6, h.r * 0.95, 0, 0, 6.29); ctx.fill();
-      ctx.globalAlpha = 0.8 * a; ctx.fillStyle = 'rgb(96, 74, 52)';        // 구멍
-      ctx.beginPath(); ctx.ellipse(0, 0, h.r, h.r * 0.62, 0, 0, 6.29); ctx.fill();
-      ctx.globalAlpha = 0.85 * a; ctx.fillStyle = 'rgb(48, 36, 26)';       // 안쪽 그늘
-      ctx.beginPath(); ctx.ellipse(-h.r * 0.12, -h.r * 0.08, h.r * 0.62, h.r * 0.36, 0, 0, 6.29); ctx.fill();
-      ctx.globalAlpha = 0.6 * a; ctx.fillStyle = 'rgb(205, 178, 134)';      // 둘레 모래알
-      for (let i = 0; i < 5; i++) { const t = h.seed + i * 1.3; ctx.beginPath(); ctx.arc(Math.cos(t) * h.r * 1.5, Math.sin(t) * h.r * 0.95 + h.r * 0.2, 1.1 * u, 0, 6.29); ctx.fill(); }
-      ctx.restore();
+      const r = Math.max(1.6 * u, h.r * 0.34);
+      const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, r);
+      g.addColorStop(0, `rgba(70, 52, 36, ${a})`); g.addColorStop(0.55, `rgba(70, 52, 36, ${a * 0.6})`); g.addColorStop(1, 'rgba(70, 52, 36, 0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(h.x, h.y, r, r * 0.7, 0, 0, 6.29); ctx.fill();
     }
   }
 
@@ -481,7 +478,7 @@ class Track {
         if (c.puff > 0) {   // 모래 튀김: 구멍 둘레로 모래알이 흩어진다
           const p = 1 - c.puff / 0.5;
           ctx.save(); ctx.fillStyle = 'rgba(214, 186, 140, 0.9)';
-          for (let i = 0; i < 6; i++) { const a = c.ph + i * 1.05; ctx.globalAlpha = 0.7 * (1 - p); ctx.beginPath(); ctx.arc(c.x + Math.cos(a) * c.s * (0.2 + p * 0.45), c.y + Math.sin(a) * c.s * (0.12 + p * 0.25) - p * 3 * u, 1.3 * u, 0, 6.29); ctx.fill(); }
+          for (let i = 0; i < 6; i++) { const a = c.ph + i * 1.05; ctx.globalAlpha = 0.45 * (1 - p); ctx.beginPath(); ctx.arc(c.x + Math.cos(a) * c.s * (0.2 + p * 0.45), c.y + Math.sin(a) * c.s * (0.12 + p * 0.25) - p * 3 * u, 1.3 * u, 0, 6.29); ctx.fill(); }
           ctx.restore();
         }
         if (c.st === 'under') continue;   // 모래 속 (구멍은 위에서 그렸다)
@@ -533,20 +530,26 @@ export class Critters {
   get list() { return this.tracks.flatMap(t => t.list); }
 
   // 4열 그림(칸은 정사각)을 칸별 캔버스로 자르고, 그림자(검은 흐린 실루엣)를 한 번만 만든다 — 매 프레임 filter 를 쓰지 않게
+  //  2026-12-27: 처음 쓰는 칸만 만든다. 예전엔 24칸 × 3장을 한꺼번에 만들어(켤 때 48ms) 한 장소에 두세 종뿐인데 캔버스 18MB 를 늘 쥐고 있었다
   setSheet(im) {
     if (typeof document === 'undefined') return;
-    const cw = im.naturalWidth / 4, rows = Math.round(im.naturalHeight / cw), ch = im.naturalHeight / rows;
-    this.cells = Array.from({ length: rows * 4 }, (_, i) => {
-      const c = document.createElement('canvas'); c.width = Math.round(cw); c.height = Math.round(ch);
-      c.getContext('2d').drawImage(im, (i % 4) * cw, Math.floor(i / 4) * ch, cw, ch, 0, 0, cw, ch);
-      const s = document.createElement('canvas'); s.width = c.width; s.height = c.height;
-      const g = s.getContext('2d'); g.filter = `brightness(0) blur(${Math.round(cw * 0.03)}px)`; g.drawImage(c, 0, 0);
+    const cw = im.naturalWidth / 4, rows = Math.round(im.naturalHeight / cw), ch = im.naturalHeight / rows, W = Math.round(cw), H = Math.round(ch);
+    const make = fn => { const c = document.createElement('canvas'); c.width = W; c.height = H; fn(c.getContext('2d')); return c; };
+    const cell = i => { let img, shadow, sub; return {
+      get img() { return (img ||= make(g => g.drawImage(im, (i % 4) * cw, Math.floor(i / 4) * ch, cw, ch, 0, 0, cw, ch))); },
+      get shadow() { return (shadow ||= make(g => { g.filter = `brightness(0) blur(${Math.round(cw * 0.03)}px)`; g.drawImage(this.img, 0, 0); })); },
       // 물속 그림: 살짝 흐리고 물빛(청록)을 반쯤 섞는다 — 물고기가 수면 위가 아니라 물 아래에 있게
-      const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
-      const wg = w.getContext('2d'); wg.filter = `blur(${Math.max(1, Math.round(cw * 0.012))}px)`; wg.drawImage(c, 0, 0);
-      wg.filter = 'none'; wg.globalCompositeOperation = 'source-atop'; wg.fillStyle = 'rgba(28, 118, 138, 0.32)'; wg.fillRect(0, 0, w.width, w.height);
-      return { img: c, shadow: s, sub: w };
-    });
+      get sub() { return (sub ||= make(g => {
+        g.filter = `blur(${Math.max(1, Math.round(cw * 0.012))}px)`; g.drawImage(this.img, 0, 0);
+        g.filter = 'none'; g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(28, 118, 138, 0.32)'; g.fillRect(0, 0, W, H);
+      })); },
+    }; };
+    this.cells = Array.from({ length: rows * 4 }, (_, i) => cell(i));
+    this.warm();
+  }
+  // 이 장소에 나오는 종류의 칸은 미리 만든다 — 처음 그리는 순간에 몰리지 않게 (시트를 읽었을 때 · 장소가 바뀔 때)
+  warm() {
+    for (const { k } of this.tracks) for (const i of [...k.cells, ...(k.swim || [])]) { const c = this.cells?.[i]; if (c) (k.mode === 'school' ? c.sub : c.shadow); }
   }
 
   ring(x, y, r, life = 1.2, a = 0.5) { this.rings.push({ x, y, r, age: 0, life, a }); }
@@ -554,7 +557,7 @@ export class Critters {
   // opt = { kinds: ['crab', …] | 'crab' | undefined, night 0~1, rain 0~1 }
   update(dt, beach, opt = {}) {
     const kinds = [].concat(opt.kinds || []).filter(k => CRITTERS[k]), key = kinds.join(',');
-    if (key !== this.key) { this.tracks = kinds.map(k => new Track(k, (...a) => this.ring(...a))); this.rings = []; this.key = key; }
+    if (key !== this.key) { this.tracks = kinds.map(k => new Track(k, (...a) => this.ring(...a))); this.rings = []; this.key = key; this.warm(); }
     if (!kinds.length) return;
     if (!this.cells && !this.loading && this.load) {
       this.loading = true;

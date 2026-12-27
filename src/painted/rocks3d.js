@@ -9,7 +9,7 @@ const ROCK_VERT = /* glsl */`
   varying vec3 vN; varying vec3 vW;
   void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const ROCK_FRAG = /* glsl */`
-  uniform vec3 uCol, uSun, uSunCol, uSky, uTone; uniform sampler2D uS, uDry, uDryB, uR25, uRockT; uniform vec2 uWorld; uniform float uMixB;
+  uniform vec3 uCol, uColB, uSun, uSunCol, uSky, uTone; uniform sampler2D uS, uDry, uDryB, uR25, uRockT; uniform vec2 uWorld; uniform float uMixB;
   varying vec3 vN; varying vec3 vW;
   void main() {
     vec3 n = normalize(vN); float d = dot(n, uSun);
@@ -19,7 +19,7 @@ const ROCK_FRAG = /* glsl */`
     //  그림 속 돌의 붓결·면 나눔이 살고, 3D 면의 명암은 그 위에 옅게만 얹는다. 그림의 돌 밖으로 나온 가장자리는 평균색으로 (모래·물빛이 묻지 않게)
     vec2 auv = vec2(s.x, 1. - s.y);
     float inArt = smoothstep(.5, .82, texture(uR25, auv).r);   // 돌 안쪽만 — 가장자리까지 그림을 입히면 둘레의 모래색이 묻어 주황 테가 됐다 (밤에 특히)
-    vec3 flat3 = uCol * uTone * mix(vec3(.46, .48, .64), vec3(1.25, 1.18, 1.06), t);
+    vec3 flat3 = mix(uCol, uColB, uMixB) * mix(vec3(.46, .48, .64), vec3(1.25, 1.18, 1.06), t);
     vec3 artC = texture(uDry, auv).rgb; if (uMixB > .002) artC = mix(artC, texture(uDryB, auv).rgb, uMixB);   // 시간대 그림 두 벌
     vec3 art = artC * mix(vec3(.8, .82, .92), vec3(1.12, 1.08, 1.02), t);
     //  바위 결 (assets/rock-tex.webp — 그린 결, tools/rock-tex.py, 2026-11-30): r 마른 결 · g 젖은 결 · b 이끼·따개비 얼룩. 면이 보는 쪽에 따라 세 방향에서 읽어 늘어지지 않는다.
@@ -79,25 +79,36 @@ function rockGeometry(seed, shapes = null) {
   return ng;
 }
 
+// 덩어리마다 그림에서 그 자리의 평균색 (px = RGBA)
+export function rockColors(rocks, px) {
+  return rocks.map(r => { let R = 0, G = 0, B = 0; for (const k of r.cells) { R += px[k * 4]; G += px[k * 4 + 1]; B += px[k * 4 + 2]; } const n = r.cells.length * 255; return [R / n, G / n, B / n]; });
+}
 // 바위 무리 만들기: r25 = 2.5D 판 그림, dry = 물 뺀 판 그림, g = 격자(세계 크기), uni = 해·하늘·물 상태(공유)
 export function buildRocks(r25, dry, g, uni, { RW = 400, shapes = null } = {}) {
   const RH = Math.round(RW * r25.height / r25.width);
   const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH; const c = cv.getContext('2d', { willReadFrequently: true });
   c.drawImage(r25, 0, 0, RW, RH); const px = c.getImageData(0, 0, RW, RH).data;
   c.drawImage(dry, 0, 0, RW, RH); const col = c.getImageData(0, 0, RW, RH).data;
-  const rocks = findRocks(px, RW, RH), group = new THREE.Group(), kx = g.wx / RW, kz = g.wz / RH;
+  const rocks = findRocks(px, RW, RH), dayCol = rockColors(rocks, col), group = new THREE.Group(), kx = g.wx / RW, kz = g.wz / RH;
   rocks.forEach((r, i) => {
-    let R = 0, G = 0, B = 0; for (const k of r.cells) { R += col[k * 4]; G += col[k * 4 + 1]; B += col[k * 4 + 2]; }
-    const n = r.cells.length, color = new THREE.Color().setRGB(R / n / 255, G / n / 255, B / n / 255, THREE.SRGBColorSpace);
+    const color = new THREE.Color().setRGB(...dayCol[i], THREE.SRGBColorSpace);
     const top = 0.6 * Math.sqrt(r.top) + 0.14, base = -1.2;
     const m = new THREE.Mesh(rockGeometry(i + 1, shapes), new THREE.ShaderMaterial({ vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
-      uniforms: { uCol: { value: color }, uSun: uni.uSun, uSunCol: uni.uSunCol, uSky: uni.uSky, uS: uni.uS, uDry: uni.uDry, uDryB: uni.uDryB, uMixB: uni.uMixB, uTone: uni.uTone, uR25: uni.uR25, uRockT: uni.uRockT, uWorld: { value: new THREE.Vector2(g.wx, g.wz) } } }));
+      uniforms: { uCol: { value: color }, uColB: { value: color.clone() }, uSun: uni.uSun, uSunCol: uni.uSunCol, uSky: uni.uSky, uS: uni.uS, uDry: uni.uDry, uDryB: uni.uDryB, uMixB: uni.uMixB, uTone: uni.uTone, uR25: uni.uR25, uRockT: uni.uRockT, uWorld: { value: new THREE.Vector2(g.wx, g.wz) } } }));
     m.position.set((r.x / RW - 0.5) * g.wx, (top + base) / 2, (r.y / RH - 0.5) * g.wz);
     const fit = shapes ? 1.14 : 1.1;   // 깎은 모양은 허리의 평균 굵기가 반지름 1 — 땅 높이의 돌 자리(칸 단위라 각졌다)를 다 덮어야 윤곽이 깔끔하다
     m.scale.set(r.r1 * kx * fit, (top - base) / 2, r.r2 * kz * fit);   // 그림 속 돌을 다 덮을 만큼
     m.rotation.y = -r.ang;
     m.renderOrder = 1; group.add(m);
   });
+  // 가장자리의 평균색도 시간대 그림에서 잰다. 낮의 갈색에 밤 색조를 곱하면 푸른 밤 그림 둘레에 갈색 테가 남았다 (2026-12-28)
+  group.userData.colors = async dryImg => {
+    let im = dryImg; try { im = await createImageBitmap(dryImg, { resizeWidth: RW, resizeHeight: RH, resizeQuality: 'medium' }); } catch (e) { /* 그대로 줄여 그린다 */ }
+    c.drawImage(im, 0, 0, RW, RH); if (im !== dryImg) im.close();
+    return rockColors(rocks, c.getImageData(0, 0, RW, RH).data).map(v => new THREE.Color().setRGB(...v, THREE.SRGBColorSpace));
+  };
+  group.userData.dayColors = group.children.map(m => m.material.uniforms.uCol.value.clone());
+  group.userData.paint = (a, b, tone) => group.children.forEach((m, i) => { const u = m.material.uniforms, d = group.userData.dayColors[i]; for (const [k, set] of [['uCol', a], ['uColB', b]]) { if (set) u[k].value.copy(set[i]); else u[k].value.copy(d).multiply(tone); } });
   group.userData.count = rocks.length; group.userData.carved = !!(shapes && shapes.length);
   return group;
 }

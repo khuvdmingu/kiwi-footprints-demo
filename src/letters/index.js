@@ -6,18 +6,18 @@
 //  글          지금은 한국어만 (letters/ko/). 엔진·정보는 언어와 무관하게, 글은 번호로 찾는다 — 나중에 다른 언어는 번호 → 글 파일만 더한다
 //  자세한 규칙·새 동물 붙이는 법: docs/LETTERS.md · 자동 검사: test/letters-lint.test.mjs
 
-import todak from './ko/kiwi/todak.js?v=v30.52.0-8e405d0';
-import jan from './ko/kiwi/jan.js?v=v30.52.0-8e405d0';
-import hd from './ko/kiwi/hd.js?v=v30.52.0-8e405d0';
-import bs from './ko/kiwi/bs.js?v=v30.52.0-8e405d0';
-import ANIMALS from './ko/animals/index.js?v=v30.52.0-8e405d0';
-import common from './ko/common.js?v=v30.52.0-8e405d0';
-import { eul, iga } from './josa.js?v=v30.52.0-8e405d0';
+import todak from './ko/kiwi/todak.js?v=v30.53.0-44090ec';
+import jan from './ko/kiwi/jan.js?v=v30.53.0-44090ec';
+import hd from './ko/kiwi/hd.js?v=v30.53.0-44090ec';
+import bs from './ko/kiwi/bs.js?v=v30.53.0-44090ec';
+import ANIMALS from './ko/animals/index.js?v=v30.53.0-44090ec';
+import common from './ko/common.js?v=v30.53.0-44090ec';
+import { eul, iga } from './josa.js?v=v30.53.0-44090ec';
 
 export { ANIMALS };
 export const THEMES = {
-  praise: '칭찬', comfort: '위로', pace: '천천히·한 걸음', rest: '쉼·잠', care: '몸 챙기기',
-  write: '글씨·모래', sea: '바다·물', body: '키위 몸·생태', mates: '무리·이웃', oops: '실수',
+  praise: '칭찬', comfort: '위로', pace: '천천히, 한 걸음', rest: '쉼, 잠', care: '몸 챙기기',
+  write: '글씨, 모래', sea: '바다, 물', body: '키위 몸, 생태', mates: '무리, 이웃', oops: '실수',
 };
 export const ID_PREFIX = { todak: 't', jan: 'w', hd: 'h', bs: 'b' };   // 키위 쪽지 새 번호 (동물은 <동물 id>-v1 · -t1 · -l1)
 // 상황 꼬리표 (키위 쪽지 tag) — main.js bottleTick 이 지금 맞는 것을 ctx 로 준다. 값이 2 면 「꼭」: 처음 온 날·돌아온 날·명절은 그 쪽지가 거의 반드시 온다

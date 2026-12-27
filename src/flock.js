@@ -7,7 +7,8 @@
 //  · v29.25 키위마다 성격(p, temper.js) — 들어올 때 무작위, 예전 키위는 id 로 고정. 초록 병 쪽지 말투·서명이 따른다.
 //  · 기록은 이 기기에만 저장한다 (localStorage).
 
-import { temperFor, randomTemper } from './temper.js?v=v30.52.0-8e405d0';
+import { temperFor, randomTemper } from './temper.js?v=v30.53.0-44090ec';
+import { keep } from './fresh.js?v=v30.53.0-44090ec';
 
 export const MAX = 30;
 const NAMES = ['콩', '보리', '모래', '솔', '도토리', '밤톨', '조약돌', '이슬', '구름', '호두', '쑥', '깨', '율무', '달래', '노을',
@@ -16,21 +17,25 @@ const NAMES = ['콩', '보리', '모래', '솔', '도토리', '밤톨', '조약�
 export class Flock {
   constructor(load, save, today) {
     this.save = save; this.today = today;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
+    this.disk = keep(load, 'flock', s => this.read(s));
+  }
+  read(s) {
     this.members = Array.isArray(s.members) ? s.members.filter(m => m && m.id && m.name) : [];
     for (const m of this.members) if (!m.p) m.p = temperFor(m.id);   // v29.25 성격 없던 키위
     this.last = s.last || '';      // 마지막으로 들른 날
     this.seq = s.seq || this.members.length;
   }
-  store() { this.save(JSON.stringify({ members: this.members, last: this.last, seq: this.seq })); }
+  store() { this.save(JSON.stringify({ members: this.members, last: this.last, seq: this.seq })); this.disk.mark(); }
   get size() { return this.members.length; }
   get(id) { return this.members.find(m => m.id === id) || null; }
 
-  // 오늘 처음 들렀으면 한 마리 들어온다 → 새 키위 (없으면 null)
-  visit(day = this.today()) {
-    if (this.last === day) return null;
+  // 오늘 처음 들렀으면 한 마리 들어온다 → 새 키위 (없으면 null). more: 오늘 이미 왔어도 한 마리 더 (테스트 탭)
+  visit(day = this.today(), more = false) {
+    this.disk.sync();   // 다른 창에서 오늘 이미 들렀으면 또 들어오지 않는다
+    if (this.last === day && !more) return null;
     this.last = day;
+    // 시간대를 옮기거나 시계를 고쳐 날짜가 되돌아간 날: 그날의 키위는 이미 왔다
+    if (!more && this.members.some(m => m.day === day)) { this.store(); return null; }
     let fresh = null;
     if (this.members.length < MAX) {
       const used = new Set(this.members.map(m => m.name));
@@ -42,8 +47,8 @@ export class Flock {
     this.store();
     return fresh;
   }
-  rename(id, name) { const m = this.get(id); name = (name || '').trim().slice(0, 8); if (m && name) { m.name = name; this.store(); } }
-  setWear(id, wear) { const m = this.get(id); if (m) { m.wear = wear; this.store(); } }
+  rename(id, name) { this.disk.sync(); const m = this.get(id); name = (name || '').trim().slice(0, 8); if (m && name) { m.name = name; this.store(); } }
+  setWear(id, wear) { this.disk.sync(); const m = this.get(id); if (m) { m.wear = wear; this.store(); } }
   // 지금 화면에 없는 무리 키위 하나 (먼저 들어온 키위부터 — 오래 함께한 키위가 자주 보이게)
   absent(onScreen) { return this.members.find(m => !onScreen.has(m.id)) || null; }
   // 함께한 날 수 (들어온 날 = 1일째)

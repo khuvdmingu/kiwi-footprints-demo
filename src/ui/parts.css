@@ -12,7 +12,8 @@
 /* ── 창 (k-win): 머리(고정) + 몸(그 안만 스크롤) ── */
 .k-win { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); border-radius: var(--k-win-r, var(--k-r-win)); box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); font-size: var(--k-fs-body); }
 /* 창마다 다른 배치(전체 화면 시트 등)는 기능 CSS 에서 --k-win-r(모서리) · --k-win-top(위 여백)만 바꾼다 */
-.k-win:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.k-win:not([hidden]) { display: flex; }
+.k-win:not([hidden]), .k-win[hidden] { flex-direction: column; overflow: hidden; padding: 0; }   /* 닫히며 사라지는 동안(④)에도 같은 틀이라야 내용이 들썩이지 않는다 */
 .k-win-head { flex: none; padding: var(--k-win-top, var(--win-pad)) var(--win-pad) 0; }
 .k-win-body > .k-h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* 아래 줄 (되돌리기 · 저장) */
@@ -33,16 +34,30 @@
 .k-win-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--k-s-3) var(--win-pad) var(--win-pad); }
 .k-win-body[hidden] { display: none; }
 @media (orientation: landscape) and (max-height: 500px) { .k-win-body { padding-top: var(--k-s-2); } }
+/* 가로로 든 폰의 꾸미기, 소리: 무대를 위에 두면 옷 목록이 24px 만 남고 닫기, 저장이 창 밖으로 밀린다 → 무대를 왼쪽, 목록을 오른쪽에 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-win.wardrobe:has(> .k-stage:not([hidden])) { grid-template: auto minmax(0, 1fr) auto / 128px minmax(0, 1fr); }
+  .k-win.wardrobe:not([hidden]):has(> .k-stage:not([hidden])) { display: grid; }
+  .k-win.wardrobe:has(> .k-stage:not([hidden])) > :is(.k-win-head, .k-win-foot) { grid-column: 1 / -1; }
+  .k-win.wardrobe > .k-stage { min-height: 0; margin: var(--k-s-2) 0 var(--k-s-2) var(--win-pad); overflow: hidden; }
+  .k-win.wardrobe > .k-stage canvas { height: clamp(88px, 28dvh, 128px); }
+  .k-win.wardrobe > .k-stage .k-hint { margin: var(--k-s-2) 0 0; }
+  .k-win.wardrobe #wearGrid { grid-template-columns: repeat(4, 1fr); }
+  .k-win.wardrobe #flockList > * { grid-template-columns: 48px minmax(0, 1fr); }
+  .k-win.wardrobe #flockList img { grid-row: span 3; }
+  .k-win.wardrobe #flockList :is(.days, select) { grid-column: 2; }
+  .k-win.wardrobe #flockList .days { margin: 0 var(--k-s-2) var(--k-s-1); }
+}
 .k-sum { margin: 0 var(--k-s-0) var(--k-s-2); font-size: var(--k-fs-s); color: var(--k-ink-soft); }
 
 /* ── 탭 (k-tabs): 패인 줄 위에 고른 것만 한 겹 올라온다 ── */
-.k-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--k-s-1); padding: var(--k-s-1); margin: 0 0 var(--k-s-1); border-radius: var(--k-r-m); background: var(--k-paper-2); box-shadow: var(--k-inset); }
+.k-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--k-s-1); padding: var(--k-s-1); margin: 0 0 var(--k-s-1); border-radius: var(--k-r-m); background: var(--k-paper-2); box-shadow: var(--k-inset); }   /* 사각형 창 안 탭 줄은 16 그대로 — Ariakit 식(창 24 − 1 − 16)으로는 12 지만 사각형 = 지금 UI (사용자 2026-12-09). 둥근형은 식대로 */
 .k-tabs button { min-height: var(--tap-in); padding: var(--k-s-2) var(--k-s-1); border: 0; border-radius: var(--k-r-s); background: transparent; color: var(--k-ink); font: inherit; font-size: var(--k-fs-m); font-weight: 600; opacity: 0.8; cursor: pointer; white-space: nowrap; }
 .k-tabs button[aria-selected="true"] { background: var(--k-paper-up); opacity: 1; box-shadow: var(--k-shadow-2); }
 .k-tabs--tight button { padding-inline: var(--k-s-0); font-size: var(--k-fs-s); }   /* 탭이 다섯 개 이상일 때 */
 
 /* ── 제목 · 안내 ── */
-.k-h { margin: 0 var(--k-s-0) var(--k-s-2); font-family: var(--k-hand); font-size: var(--k-fs-xl); font-weight: 700; letter-spacing: 0.01em; color: var(--k-ink); }
+.k-h { word-break: keep-all; margin: 0 var(--k-s-0) var(--k-s-2); font-family: var(--k-hand); font-size: var(--k-fs-xl); font-weight: 700; letter-spacing: 0.01em; color: var(--k-ink); }
 .k-h.sep { margin-top: var(--k-s-5); padding-top: var(--k-s-4); border-top: 1px dashed var(--k-edge); }
 .k-hint { margin: var(--k-s-3) var(--k-s-0) 0; font-size: var(--k-fs-s); line-height: 1.5; color: var(--k-ink-soft); word-break: keep-all; }
 .k-hint b { color: var(--k-ink); }
@@ -72,7 +87,8 @@
 .k-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--k-s-2); margin: 0 0 var(--k-s-5); }
 .k-stats:empty { display: none; }
 .k-stats > div { display: grid; gap: var(--k-s-0); padding: var(--k-s-2) var(--k-s-2); border-radius: var(--k-r-m); border: 1px solid var(--k-line-soft); background: var(--k-wash); text-align: center; }
-.k-stats b { font-size: var(--k-fs-l); font-weight: 700; font-variant-numeric: tabular-nums; }
+.k-stats b { font-size: var(--k-fs-l); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 360px) { .k-stats > div { padding-inline: var(--k-s-1); } .k-stats b { font-size: var(--k-fs-m); } }   /* 320px 폰에서 「147,721보」 의 「보」 만 다음 줄로 넘어가던 것 */
 .k-stats span { font-size: var(--k-fs-xs); line-height: 1.3; color: var(--k-ink-soft); word-break: keep-all; }
 
 /* ── 달력 (k-cal): .calHead(‹ 달 ›) · .calDow · .calGrid > button.day(.n · svg · i · em / .try .done .today .pick) · .note ── */
@@ -103,6 +119,9 @@
 .k-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--k-s-2); margin: 0; }
 .k-grid > button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: var(--k-r-btn); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-xl); cursor: pointer; }
 .k-grid > button img { width: 120%; height: 120%; margin: -10%; object-fit: contain; }
+.k-grid > button .worn { position: absolute; inset: -10%; }
+.k-grid > button .worn img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; object-fit: fill; }   /* 맨 키위 + 옷 (자리는 main.js 가 % 로) */
+.k-grid .part { grid-column: 1 / -1; margin: var(--k-s-3) 0 0; font-size: var(--k-fs-s); font-weight: 600; color: var(--k-ink-soft); }
 .k-grid > button.locked { opacity: 0.4; font-size: var(--k-fs-l); cursor: default; }
 .k-grid > button.waiting { box-shadow: inset 0 0 0 1.5px var(--k-accent); }
 .k-grid > button.on { background: var(--k-accent-wash); box-shadow: inset 0 0 0 2px var(--k-accent); }
@@ -125,10 +144,10 @@
 .k-grid--pics .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--k-s-2) var(--k-s-1) var(--k-s-1); font-size: var(--k-fs-s); font-weight: 600; text-align: center; color: var(--k-on-scrim); background: var(--k-scrim); text-shadow: var(--k-text-shadow-scrim); }
 
 .k-grid--cards { grid-template-columns: repeat(4, 1fr); gap: var(--k-s-2); }
-.k-grid--cards > button { aspect-ratio: auto; display: grid; grid-template-rows: 58px auto 20px; justify-items: center; align-items: center; gap: var(--k-s-1); min-height: 104px; padding: var(--k-s-2) var(--k-s-1); }
+.k-grid--cards > button { aspect-ratio: auto; display: grid; grid-template: 58px auto 20px / minmax(0, 1fr); justify-items: center; align-items: center; gap: var(--k-s-1); min-height: 104px; padding: var(--k-s-2) var(--k-s-1); }
 .k-grid--cards > button.locked { background: var(--k-wash-dim); font-size: var(--k-fs-xl); }
-.k-grid--cards i.gpic { position: static; width: 64px; height: 58px; }
-.k-grid--cards .nm { font-size: var(--k-fs-s); font-weight: 600; line-height: 1.2; max-width: 100%; text-align: center; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
+.k-grid--cards i.gpic { position: static; width: min(64px, 100% + 2 * var(--k-s-1)); height: auto; aspect-ratio: 64 / 58; }
+.k-grid--cards .nm { font-size: var(--k-fs-s); font-weight: 600; line-height: 1.2; max-width: calc(100% + 2 * var(--k-s-1)); margin-inline: calc(-1 * var(--k-s-1)); text-align: center; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* 이름은 두 줄까지 (2026-11-29: 한 줄 말줄임이라 「깨진 새알 껍…」 — 폰 375 에서 2개, 320 에서 8개 잘렸다) */
 .k-grid--cards .meta { display: flex; justify-content: center; min-height: 20px; }
 .k-grid--cards .chip { display: inline-flex; align-items: center; gap: var(--k-s-1); white-space: nowrap; padding: var(--k-s-0) var(--k-s-2); border-radius: var(--k-r-pill); font-size: var(--k-fs-xs); font-weight: 700; line-height: 16px; background: var(--k-note); color: var(--k-ink); box-shadow: var(--k-shadow-1); }
@@ -373,16 +392,16 @@
 .k-label { margin: var(--k-s-3) 0 var(--k-s-2); font-size: var(--k-fs-s); font-weight: 600; color: var(--k-ink-soft); }
 
 /* ── 떠 있는 판 (k-pop): 버튼 옆에 뜨는 메뉴·고르기 창 — 창과 같은 종이·투명도 ── */
-.k-pop { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); border-radius: var(--k-r-win); box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); }
+.k-pop { background: var(--k-surface); color: var(--k-ink); border: 1px solid var(--k-edge); border-radius: var(--k-r-pop); box-shadow: var(--k-shadow-3); backdrop-filter: var(--k-blur); -webkit-backdrop-filter: var(--k-blur); }
 /* 메뉴 (k-menu): button = svg + span(손글씨 이름) + small(설명), 점선으로 나뉨 · 한 줄에 둘이면 .menuRow */
-.k-menu { display: grid; gap: var(--k-s-0); padding: var(--k-s-2); }
+.k-menu { display: grid; gap: var(--k-s-0); padding: var(--k-s-2); }   /* 줄 사이 2px 그대로 — 점선이 줄을 나누니 4px 로 늘리면 메뉴만 약 10px 길어짐 (사용자 2026-12-09) */
 .k-menu button { display: grid; grid-template-columns: 28px 1fr auto; grid-template-rows: auto auto; column-gap: var(--k-s-3); align-items: center; width: 100%; min-height: 52px; padding: var(--k-s-2) var(--k-s-3); border: 0; border-radius: var(--k-r-btn); background: transparent; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer; }
 .k-menu button:focus-visible { background: var(--k-paper-up); outline: none; }
 @media (hover: hover) and (pointer: fine) { .k-menu button:hover { background: var(--k-paper-up); } }
 .k-menu > :is(button, .menuRow) + :is(button, .menuRow) { border-top: 1px dashed var(--k-edge); border-radius: 0 0 var(--k-r-btn) var(--k-r-btn); }
 .k-menu svg { grid-row: 1 / 3; width: 28px; height: 28px; }
 .k-menu span { font-family: var(--k-hand); font-size: 19px; font-weight: 700; line-height: 1.25; }
-.k-menu small { grid-column: 2; font-size: var(--k-fs-s); line-height: 1.3; color: var(--k-ink-soft); }
+.k-menu small { grid-column: 2; font-size: var(--k-fs-s); line-height: 1.3; text-wrap: balance; word-break: keep-all; color: var(--k-ink-soft); }
 .k-menu button:focus-visible small { color: var(--k-ink); }   /* 초점 줄은 바탕이 한 칸 밝아져(올라온 색) 보조 글씨가 흐려진다 — 종이 밤 3.7 (2026-11-30) */
 @media (hover: hover) and (pointer: fine) { .k-menu button:hover small { color: var(--k-ink); } }
 .k-menu kbd { display: none; }
@@ -394,10 +413,15 @@
 /* 고르기 창 (k-picker): .ttl + .opts(.two/.three) > button(svg + span), 고른 것 aria-pressed */
 .k-picker { padding: var(--k-s-3); font-size: var(--k-fs-m); }
 .k-picker .ttl { margin: 0 var(--k-s-0) var(--k-s-2); font-size: var(--k-fs-s); font-weight: 600; color: var(--k-ink-soft); }
+/* .body = 고를 것이 창보다 길면 안에서 넘긴다 (높이는 main.js 가 준다). 묶음 이름은 .sub */
+.k-picker { display: flex; flex-direction: column; box-sizing: border-box; }
+.k-picker .body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.k-picker .sub { margin: var(--k-s-3) var(--k-s-0) var(--k-s-1); font-size: var(--k-fs-s); color: var(--k-ink-soft); }
+.k-picker .sub:first-child { margin-top: 0; }
 .k-picker .opts { display: grid; gap: var(--k-s-2); }
 .k-picker .opts.three { grid-template-columns: repeat(3, 80px); }
 .k-picker .opts.two { grid-template-columns: repeat(2, 96px); }
-.k-picker .opts button { display: grid; justify-items: center; align-content: center; gap: var(--k-s-1); min-height: 64px; padding: var(--k-s-2) var(--k-s-1) var(--k-s-2); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-s); font-weight: 600; cursor: pointer; }
+.k-picker .opts button { display: grid; justify-items: center; align-content: center; gap: var(--k-s-1); min-height: 64px; padding: var(--k-s-2) var(--k-s-1) var(--k-s-2); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); font: inherit; font-size: var(--k-fs-s); font-weight: 600; word-break: keep-all; cursor: pointer; }   /* 「파도로 지우/기」처럼 한 글자만 떨어지지 않게 */
 @media (hover: hover) and (pointer: fine) { .k-picker .opts button:hover { background: var(--k-paper-up); } }
 .k-picker .opts button[aria-pressed="true"] { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; }
 .k-picker svg { width: 32px; height: 32px; }
@@ -409,7 +433,7 @@
 .k-entries { display: grid; gap: var(--k-s-2); }
 .k-entries > * { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--k-s-0) var(--k-s-3); padding: var(--k-s-2) var(--k-s-3); border-radius: var(--k-r-m); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); }
 .k-entries b { font-weight: 600; }
-.k-entries span { grid-column: 1 / -1; font-size: var(--k-fs-s); color: var(--k-ink-soft); }
+.k-entries span { grid-column: 1 / -1; font-size: var(--k-fs-s); color: var(--k-ink-soft); word-break: keep-all; }
 .k-entries button { min-height: 40px; padding: 0 var(--k-s-3); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-paper-up); color: var(--k-ink); font: inherit; font-size: var(--k-fs-m); font-weight: 600; cursor: pointer; }
 .k-entries input { width: 9.5em; min-height: 40px; padding: 0 var(--k-s-3); border-radius: var(--k-r-s); border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); font: inherit; font-size: var(--k-fs-m); }
 .k-entries > .spot b::before { content: '〰 '; opacity: 0.6; }
@@ -418,7 +442,7 @@
 .km-add input:is([type="time"], [type="text"]) { min-width: 0; height: var(--tap-in); box-sizing: border-box; padding: 0 var(--k-s-3); border-radius: var(--k-r-m); border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); font: 500 var(--k-fs-l)/1 var(--k-font); box-shadow: none; }
 .km-add input::placeholder { color: var(--k-ink-soft); }
 /* 이름 묻는 카드 입력칸 (2026-11-30 「모던 GUI」): 옛 층의 크림 칸 · 갈색 글씨(#fffaf0 · #3a2c1c)가 모던과 종이 밤에도 그대로 떠 있던 것 → 입력 칸 토큰 */
-.km-name input { border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); }
+.km-name input { border: 1px solid var(--k-line); border-radius: var(--k-r-s); background: var(--k-field); color: var(--k-ink); }   /* 둥글기도 토큰 — 옛 12px 숫자는 사각형에선 우연히 같았고 둥근형에서 드러났다 (2026-12-09) */
 .km-name input::placeholder { color: var(--k-ink-soft); }
 .km-name input:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 1px; }
 .km-rep { display: flex; align-items: center; gap: var(--k-s-2); min-height: var(--tap-in); padding: 0 var(--k-s-1); color: var(--k-ink); font-size: var(--k-fs-m); font-weight: 500; }   /* 「매일」 = 스위치 + 글씨 */
@@ -446,6 +470,31 @@
   #memoHost .km-rep { grid-column: 2; grid-row: 1; }
   #memoHost .km-go { grid-column: 2; grid-row: 2; }
 }   /* 메모가 없을 때 빈 목록이 칸 사이를 두 번 벌리던 것 */
+
+/* ── 기다리는 날, 나중의 나에게 (mode-ui.js, 2026-12-27) ── */
+.k-days .km-add { grid-template-columns: 1fr auto; margin-inline: 0; }   /* 날짜 · 매년 / 이름 · 더하기 */
+.k-days .km-add input[type="date"] { min-width: 0; height: var(--tap-in); box-sizing: border-box; padding: 0 var(--k-s-3); border-radius: var(--k-r-m); border: 1px solid var(--k-line); background: var(--k-field); color: var(--k-ink); font: 500 var(--k-fs-l)/1 var(--k-font); }
+.k-days .km-add input[type="text"] { grid-column: 1; grid-row: 2; }
+.k-days .km-go:disabled { opacity: 0.5; }
+.k-days > :is(.km-hint, .km-err) { margin: 0 var(--k-s-0); font-size: var(--k-fs-s); }
+.k-days > .km-hint { color: var(--k-ink-soft); opacity: 1; }
+.k-days > .km-err:empty { display: none; }
+.k-later { display: grid; gap: var(--k-s-3); margin-bottom: var(--k-s-3); }
+.km-letter { display: grid; gap: var(--k-s-2); text-align: left; }
+.km-letter-title { text-align: center; font-size: var(--k-fs-xl); }
+.km-letter .k-field { margin: 0; }
+.km-letter textarea { line-height: 1.6; }
+@media (max-height: 520px) { .km-letter textarea { height: 5.6em; } }
+.km-letter input[type="date"] { min-height: var(--tap-in); }
+.km-letter .km-count { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.km-letter .km-err { margin: 0; font-size: var(--k-fs-s); }
+.km-letter .km-err:empty { display: none; }
+.km-letter .km-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--k-s-2); }
+.km-letter .km-row button { min-height: 44px; }
+.km-trace .k-hint { margin: 0; }
+.km-trace .k-grid > button img { position: absolute; inset: 8%; width: 84%; height: 84%; margin: 0; }
+.km-trace .k-grid i.line { position: absolute; inset: 8%; background: currentColor; opacity: 0.62; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.km-postcard canvas { display: block; width: auto; max-width: 100%; max-height: 52vh; margin: 0 auto; border-radius: var(--k-r-s); box-shadow: 0 0 0 1px var(--k-line); }
 
 /* ── 숨김: 부품이 display 를 정해도 hidden 은 늘 숨긴다 ── */
 .k-win [hidden] { display: none !important; }
@@ -564,12 +613,13 @@
 .k-dock .k-round + .k-round::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--k-edge); opacity: 0.6; }
 .k-dock .k-round[aria-expanded="true"] { background: var(--k-wash); }
 @media (hover: hover) and (pointer: fine) { .k-dock .k-round:hover { background: var(--k-wash); } }
-.k-dock .k-round:focus-visible { outline-offset: -3px; }
+.k-dock .k-round:focus-visible { outline-offset: -3px; border-radius: var(--k-r-pill); }   /* 초점 테두리가 네모라 알약 끝에서 잘려 보였다 (2026-12-27) */
 .k-round[aria-expanded="true"] { background: var(--k-overlay-scrim); border-color: var(--k-ink-soft); }
 .k-modal--reading .keys i svg { width: 16px; height: 16px; }
 .k-modal--reading i[data-icon="menuBtn"] svg { stroke-width: 3; }
 .k-modal--center button { min-height: 44px; padding: 0 20px; }
 .k-modal--center .btns { gap: var(--k-s-2); }
+@media (max-width: 360px) { .k-modal--center .btns { gap: var(--k-s-1); } .k-modal--center .btns button { padding: 0 var(--k-s-3); white-space: nowrap; } }   /* 작은 폰에서 「닫기」 만 둘째 줄로 떨어지던 것 */
 .k-modal--reading button { min-height: 44px; }
 .k-modal--center .art .shotDel { display: block; margin: var(--k-s-2) auto 0; padding: var(--k-s-2) var(--k-s-3); border: 0; border-radius: var(--k-r-btn); background: transparent; color: var(--k-ink-soft); font: 500 var(--k-fs-m)/1.2 var(--k-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .k-modal--center .art .shotDel.armed { background: var(--k-danger); color: var(--k-on-danger); text-decoration: none; }
@@ -594,6 +644,13 @@
 .k-modal--center .k-dialog { max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; padding: var(--k-s-4) var(--k-s-4) var(--k-s-3); }
 .k-modal--center .art img { width: auto; height: min(170px, 34dvh); }
 .k-modal--center .art img.photo { max-height: 46dvh; }
+.k-modal--center .art img.story { width: auto; max-width: 100%; }   /* 그림 옆에 빈 종이가 남지 않게 */
+/* 가로로 든 폰의 카드는 두 칸: 왼쪽 그림과 편지, 오른쪽 제목과 단추 (한 줄로 쌓으면 단추가 화면 아래로 잘려 밀어 올려야 닫을 수 있었다) */
+.k-modal--center:not(.journal, .bare) .k-dialog:has(> .art:not(:empty)) { display: grid; grid-template: 1fr auto 1fr / minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--k-s-5); width: min(620px, 100%); }
+.k-modal--center:not(.journal, .bare) .k-dialog > .art { grid-area: 1 / 1 / 4 / 2; align-self: center; min-width: 0; }
+.k-modal--center:not(.journal, .bare) .k-dialog > .k-dialog-title { grid-area: 1 / 2; align-self: end; }
+.k-modal--center:not(.journal, .bare) .k-dialog > .body { grid-area: 2 / 2; }
+.k-modal--center:not(.journal, .bare) .k-dialog > .btns { grid-area: 3 / 2; align-self: start; flex-wrap: wrap; }
 .k-modal--reading { padding: var(--k-s-4) 20px; }
 }
 .k-modal--center .art .diary { margin: var(--k-s-2) var(--k-s-1) 0; font-size: var(--k-fs-m); line-height: 1.6; color: var(--k-ink); word-break: keep-all; text-align: center; }
@@ -749,7 +806,7 @@ body:not(.clean) .k-round--restore { display: none; }
 #chartView .cvStyleBtn { position: absolute; z-index: 2; right: max(var(--edge, var(--k-s-3)), env(safe-area-inset-right)); bottom: calc(var(--cv-foot, 160px) + var(--k-s-2));
   display: grid; justify-items: center; gap: var(--k-s-1); width: 72px; padding: var(--k-s-1) var(--k-s-1) var(--k-s-2); border: 1px solid var(--k-edge); border-radius: var(--k-r-l);
   background: var(--k-surface); color: var(--k-ink); box-shadow: var(--k-shadow-2); font: inherit; font-size: var(--k-fs-s); font-weight: 600; cursor: pointer; corner-shape: squircle; }
-#chartView .cvStyleBtn .thumb { width: 64px; height: 56px; border-radius: var(--k-r-m); corner-shape: squircle; background: center / cover no-repeat url("../../assets/chart-thumb-map.webp"); box-shadow: inset 0 0 0 1px var(--k-line); }
+#chartView .cvStyleBtn .thumb { width: 64px; height: 56px; border-radius: calc(var(--k-r-l) - var(--k-s-1));   /* 단추(큰 칸) 안 틈 4 — 안 = 바깥 − 틈 (사각형 16 그대로 · 둥근형 24) */ corner-shape: squircle; background: center / cover no-repeat url("../../assets/chart-thumb-map.webp"); box-shadow: inset 0 0 0 1px var(--k-line); }
 #chartView .cvStyleBtn[data-to="real"] .thumb { background-image: url("../../assets/chart-thumb-real.webp"); }
 #chartView .cvStyleBtn:active { scale: var(--k-press); }
 #chartView:has(#isleCard:not([hidden])) .cvStyleBtn { display: none; }
@@ -762,6 +819,8 @@ body:not(.clean) .k-round--restore { display: none; }
 #chartView .cvFoot .cvHint { margin: var(--k-s-1) 0 0; text-align: center; }
 #chartView .cvRoutes:not([hidden]) { display: block; width: 100%; min-height: 40px; margin-top: var(--k-s-3); }
 /* 섬 카드 「섬에서 지은 것」 줄 — 옛 층이 짙은 갈색 글씨 #3d2b1c 로 고정해 밤 남색 카드에서 대비 1.0 (안 보임) → 창 색 토큰 */
+#chartView .isleCard .btns button { white-space: nowrap; }
+@media (max-width: 360px) { #chartView .isleCard .btns button { padding-inline: var(--k-s-2); } }   /* 「항해로 가기」 가 두 줄로 꺾이던 것 */
 #chartView .isleCard .buildRow { color: var(--k-ink); }
 #chartView .isleCard .buildRow > b { color: var(--k-ink-soft); opacity: 1; }
 #chartView .isleCard .buildRow .buildBar { background: var(--k-line); }
@@ -793,6 +852,15 @@ body:not(.clean) .k-round--restore { display: none; }
 .k-modal--center:not([hidden]), .k-modal--reading:not([hidden]) { animation: k-fade var(--k-t-state) var(--k-ease); }
 .k-modal--reading:not([hidden]) .k-prose { animation: k-rise var(--k-t-enter) var(--k-ease); }
 #chartView:not([hidden]), .k-viewer[open] { animation: k-fade var(--k-t-enter) var(--k-ease); }   /* 화면 전체를 덮는 해도 · 일지 크게 보기는 올라오지 않고 스며든다 */
+/* ④ 사라짐 (2026-12-27) — 열 때는 올라오는데 닫을 때는 툭 없어졌다. 창·카드·떠 있는 판이 0.16초 동안 4px 내려가며 옅어지고, 화면을 덮는 것은 옅어지기만 한다.
+ *  hidden 이 붙는 순간 display 를 그 시간만큼 늦춘다(allow-discrete). 모르는 브라우저(사파리 17 이하)는 예전처럼 바로 없어진다.
+ *  transition 을 [hidden] 쪽에만 두어 여는 움직임(③)과 화면 정리(body.clean)에는 끼어들지 않는다. 사라지는 동안 누르면 뒤의 화면이 받는다 */
+:is(.k-win, .k-card, .k-pop, .k-modal--center, .k-modal--reading, #chartView, #focusHud, #breathOffer)[hidden] {
+  opacity: 0; pointer-events: none; animation: none;
+  transition: opacity var(--k-t-state) var(--k-ease), translate var(--k-t-state) var(--k-ease), scale var(--k-t-state) var(--k-ease), display var(--k-t-state) allow-discrete; }
+:is(.k-win, .k-card)[hidden] { translate: 0 calc(var(--k-rise) / 2); }
+.k-pop[hidden] { scale: var(--k-drop-from); }
+#focusHud:not([hidden]) { animation: k-fade var(--k-t-enter) var(--k-ease); }   /* 집중 알약도 툭 나타나지 않게 */
 .k-toast { transform: translate(-50%, calc(var(--k-rise) / -2)); transition-duration: var(--k-t-enter); }   /* 알림 — 위에서 4px 내려오며 0.22초 (예전 0.6초는 1.3초짜리 알림의 절반을 먹었다) */
 @keyframes k-rise { from { opacity: 0; translate: 0 var(--k-rise); } }
 @keyframes k-rise-sm { from { opacity: 0; translate: 0 calc(var(--k-rise) / 2); } }
@@ -814,6 +882,6 @@ body:not(.clean) .k-round--restore { display: none; }
  *  둥글기 값은 tokens.css 가 스쿼클을 아는 브라우저에서 한 단계씩 키운다(작은 칸 12 · 칸/카드 16 · 창 20 · 손으로 자른 창 모서리도 같은 비율).
  *  알약(스위치 · 이름표 · 개수 · 알림 · 떠 있는 단추 묶음)과 동그라미, 인화지 사진(3px)·편지지(6px)는 그대로 */
 :where(.k-win, .k-pop, .k-card, .k-tabs, .k-cal, .k-stats > div, .k-box, .k-entries > *, .k-field, .k-win select,
-  .k-win input:is([type="text"], [type="time"], [type="number"], [type="search"], :not([type])), .k-rows input, .k-stepper input, .km-add input:is([type="time"], [type="text"]), .km-name input,
+  .k-win input[type="date"], .km-letter input[type="date"], .k-win input:is([type="text"], [type="time"], [type="number"], [type="search"], :not([type])), .k-rows input, .k-stepper input, .km-add input:is([type="time"], [type="text"]), .km-name input,
   .k-stage canvas, .k-modal--center .k-dialog, .k-modal--center.journal .card, .k-modal--center .art :is(img.place, img.story, .bookPhoto),
   .k-modal--reading .k-prose, .k-modal--reading .keys li) { corner-shape: squircle; }

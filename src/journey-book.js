@@ -1,7 +1,7 @@
 // Voyage reader: result first, then each image and its record on the same page.
-import { PLACES, SIGHTS } from './voyage.js?v=v30.52.0-8e405d0';
-import { stamp } from './album.js?v=v30.52.0-8e405d0';
-import { pickDrawn, arriveDrawn, sealOf } from './illus.js?v=v30.52.0-8e405d0';   // v28.18 키위가 그린 그림 · v30.18 낙서·도장
+import { PLACES, SIGHTS } from './voyage.js?v=v30.53.0-44090ec';
+import { stamp } from './album.js?v=v30.53.0-44090ec';
+import { pickDrawn, arriveDrawn, sealOf } from './illus.js?v=v30.53.0-44090ec';   // v28.18 키위가 그린 그림 · v30.18 낙서·도장
 
 export function diaryLeaves(text, size = 90) {
   const chars = Array.from(text || ''), leaves = [];
@@ -32,18 +32,18 @@ export function journeyPages(shot, diarySize = 90) {
     const text = isDiary && shot.diary ? shot.diary : (sight.seen ? '항해 중 함께 바라본 풍경이에요.' : '자리를 비운 동안 키위가 남겨 둔 기록이에요.');
     const chunks = diaryLeaves(text, diarySize);
     for (const [part, text] of chunks.entries()) pages.push({ key: `scene-${i}`, part, text,
-      title: (sights.length ? name : '키위의 항해 일기') + (part ? ' · 이어서' : ''),
-      caption: [stamp(sight.ts || shot.at), sight.blob ? '' : '사진 대신 남긴 기록'].filter(Boolean).join(' · '),
+      title: (sights.length ? name : '키위의 항해 일기') + (part ? ', 이어서' : ''),
+      caption: [stamp(sight.ts || shot.at), sight.blob ? '' : '사진 대신 남긴 기록'].filter(Boolean).join(', '),
       blob: sight.blob || shot.blob, fallback: !sight.blob && !!sights.length,
       seal: !part && shot.journey ? sealOf(sight.kind || 'quiet', `${sight.kind}:${sight.ts || shot.at}`) : null,
     });
     // v28.18 그 사건을 키위가 그린 그림 한 쪽 (항해 기록에만 — 예전 기록은 그대로)
     //  v30.18 그중 약 40%는 크레용 낙서
-    const pic = shot.journey && pickDrawn(sight.kind || 'quiet', `${sight.kind}:${sight.ts || shot.at}`);
-    if (pic) pages.push({ key: `illus-${i}`, title: `${name} · 키위의 ${pic.doodle ? '낙서' : '그림'}`, caption: pic.doodle ? '키위가 크레용으로 끄적여 둔 낙서' : '키위가 일지 한쪽에 그려 둔 그림', src: pic.src });
+    const pic = shot.journey && pickDrawn(sight.kind || 'quiet', `${sight.kind}:${sight.ts || shot.at}`, sight.ts || shot.at);
+    if (pic) pages.push({ key: `illus-${i}`, title: `${name}, 키위의 ${pic.doodle ? '낙서' : '그림'}`, caption: pic.doodle ? '키위가 크레용으로 끄적여 둔 낙서' : '키위가 일지 한쪽에 그려 둔 그림', src: pic.src });
   }
   if (shot.journey) {
-    const end = arriveDrawn(shot.journey.to, `arrive:${shot.at}`);
+    const end = arriveDrawn(shot.journey.to, `arrive:${shot.at}`, shot.at);
     pages.push({ key: 'arrive', title: `${PLACES[shot.journey.to]?.ko || '섬'}에 닿았다`, caption: end.doodle ? '키위가 일지 끝에 크레용으로 그려 둔 섬' : '키위가 일지 끝에 그려 둔 그림', src: end.src, seal: sealOf('arrive', `arrive:${shot.at}`) });
   }
   return pages;
@@ -54,11 +54,11 @@ export function mountJourneyBook(root, host, shot, viewer) {
   let index = 0, url = '', start = null, animation, swiped = false;
   const book = document.createElement('section'); book.className = 'journeyBook'; book.setAttribute('aria-label', '항해 수첩');
   const leaf = document.createElement('div'); leaf.className = 'journeyLeaf'; book.append(leaf); host.append(book); root.classList.add('journal');
-  const nav = document.createElement('nav'); nav.className = 'bookNavigation'; nav.setAttribute('aria-label', '항해일지 페이지');
+  const nav = document.createElement('nav'); nav.className = 'bookNavigation'; nav.setAttribute('aria-label', '항해 일지 쪽 넘기기');
   const status = document.createElement('span'); status.className = 'journeyPageNumber'; status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
   const controls = [-1, 1].map(dir => {
     const b = document.createElement('button'); b.type = 'button'; b.className = `bookTurn ${dir < 0 ? 'prev' : 'next'}`;
-    b.setAttribute('aria-label', dir < 0 ? '항해일지 이전 페이지' : '항해일지 다음 페이지');
+    b.setAttribute('aria-label', dir < 0 ? '항해 일지 이전 쪽' : '항해 일지 다음 쪽');
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir < 0 ? 'M14 6l-6 6 6 6' : 'M10 6l6 6-6 6'}"/></svg>`;
     b.addEventListener('click', () => turn(dir)); return b;
   });
@@ -76,7 +76,7 @@ export function mountJourneyBook(root, host, shot, viewer) {
       url = URL.createObjectURL(p.blob);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'bookPhoto'; b.setAttribute('aria-label', `${p.title} 전체 화면으로 보기`);
       const im = document.createElement('img'); im.src = url; im.alt = p.fallback ? '도착한 날' : p.title;
-      const hint = document.createElement('span'); hint.className = 'bookPhotoHint'; hint.textContent = p.fallback ? '도착한 날 · 크게 보기' : '원본 크게 보기';
+      const hint = document.createElement('span'); hint.className = 'bookPhotoHint'; hint.textContent = p.fallback ? '도착한 날 사진 크게 보기' : '원본 크게 보기';
       b.append(im, hint); b.addEventListener('click', () => viewer.show(url, im.alt)); leaf.append(b);
     }
     const copy = document.createElement('div'); copy.className = 'bookCopy';
@@ -88,7 +88,7 @@ export function mountJourneyBook(root, host, shot, viewer) {
     }
     if (p.text) { const text = document.createElement('p'); text.className = 'bookWriting'; text.textContent = p.text; copy.append(text); }
     if (p.caption) { const caption = document.createElement('p'); caption.className = 'bookCaption'; caption.textContent = p.caption; copy.append(caption); }
-    if (p.stats?.length) { const stats = document.createElement('p'); stats.className = 'bookStats'; stats.textContent = p.stats.join(' · '); copy.append(stats); }
+    if (p.stats?.length) { const stats = document.createElement('p'); stats.className = 'bookStats'; stats.textContent = p.stats.join(', '); copy.append(stats); }
     leaf.append(copy);
     status.textContent = `${index + 1} / ${pages.length}`;
     controls[0].disabled = index === 0; controls[1].disabled = index === pages.length - 1;

@@ -15,7 +15,11 @@ export function silhouette(im) {
   const f = flat.getContext('2d'); f.drawImage(im, 0, 0, cw, ch);
   // 그림 속 물건의 실제 바닥(투명 여백 아래는 빼고) — 그림자를 그 바닥에 붙인다
   let bot = 1;
-  try { const d = f.getImageData(0, 0, cw, ch).data; bot = 0; for (let y = ch - 1; y >= 0 && !bot; y--) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 80) { bot = (y + 1) / ch; break; } bot ||= 1; } catch (e) { bot = 1; }
+  //  바닥을 재는 것은 CPU 쪽 작은 캔버스로 — 그래픽 카드에서 되읽느라 켤 때 0.1초 기다렸다 (2026-12-27).
+  //  flat 은 예전처럼 그래픽 카드에 그린다: 그림을 처음 그리는 크기가 뒤에 그 그림을 줄여 그리는 결(밉맵)을 정한다
+  const probe = document.createElement('canvas'); probe.width = cw; probe.height = ch;
+  const pc = probe.getContext('2d', { willReadFrequently: true }); pc.drawImage(im, 0, 0, cw, ch);
+  try { const d = pc.getImageData(0, 0, cw, ch).data; bot = 0; for (let y = ch - 1; y >= 0 && !bot; y--) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 80) { bot = (y + 1) / ch; break; } bot ||= 1; } catch (e) { bot = 1; }
   f.globalCompositeOperation = 'source-in'; f.fillStyle = 'rgb(46, 32, 18)'; f.fillRect(0, 0, cw, ch);
   const c = document.createElement('canvas'); c.width = cw + PAD * 2; c.height = ch + PAD * 2;
   const g = c.getContext('2d');

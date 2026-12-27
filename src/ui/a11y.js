@@ -42,6 +42,7 @@ export function installDialogKeyboard(dialogs) {
     if (document.querySelector('#photoViewer[open]')) return; // 네이티브 dialog의 조작을 보존한다.
     const active = dialogs.find(d => !d.panel.hidden && visible(d.panel));
     if (!active) return;
+    if (e.key === 'Escape' && e.target?.dataset?.esc === 'own') return;   // 이름을 고치던 칸: Esc 는 창을 닫지 않고 고치기만 그만둔다
     if (e.key === 'Escape') { active.close(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key !== 'Tab' || active.panel.getAttribute('aria-modal') !== 'true') return;
     const list = [...active.panel.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(visible);

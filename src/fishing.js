@@ -8,10 +8,11 @@
 //  그림: assets/catch-sheet.webp 4×4 (0~9 낚은 것 · 10~15 섬 짓기, build.js 와 같은 장). 없으면 코드 그림.
 //  기록은 이 기기에만 (localStorage 'catch').
 
-import { RARITY } from './shore.js?v=v30.52.0-8e405d0';
-import { fitCell } from './sheet.js?v=v30.52.0-8e405d0';
+import { RARITY } from './shore.js?v=v30.53.0-44090ec';
+import { fitCell } from './sheet.js?v=v30.53.0-44090ec';
+import { keep, list } from './fresh.js?v=v30.53.0-44090ec';
 
-export const SHEET = 'catch-sheet.webp?v=v30.52.0-8e405d0';
+export const SHEET = 'catch-sheet.webp?v=v30.53.0-44090ec';
 export const CATCHES = [
   { id: 'kelp', r: 0, cell: 0, ko: '해초 리본', en: 'a kelp ribbon', note: '길고 반짝이는 해초. 키위들이 목에 감고 놀았다.' },
   { id: 'driftb', r: 0, cell: 1, ko: '유목 묶음', en: 'a bundle of driftwood', note: '잘 마른 나뭇가지 한 아름.', material: true },
@@ -57,23 +58,24 @@ export function catchLine(c, tripId) { const L = LINES[hash(tripId) % LINES.leng
 export class Catches {
   constructor(load, save) {
     this.save = save;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
-    this.n = {}; for (const c of CATCHES) if (s.n?.[c.id] > 0) this.n[c.id] = s.n[c.id];
-    this.seen = new Set((s.seen || []).filter(id => CATCH[id]));
-    this.trips = new Set((s.trips || []).slice(-200));   // 한 항해에 한 번만 (도착이 두 번 불려도)
+    this.disk = keep(load, 'catch', s => this.read(s));
   }
-  store() { this.save(JSON.stringify({ n: this.n, seen: [...this.seen], trips: [...this.trips] })); }
+  read(s) {
+    this.n = {}; for (const c of CATCHES) if (s.n?.[c.id] > 0) this.n[c.id] = s.n[c.id];
+    this.seen = new Set(list(s.seen).filter(id => CATCH[id]));
+    this.trips = new Set(list(s.trips).slice(-200));   // 한 항해에 한 번만 (도착이 두 번 불려도)
+  }
+  store() { this.save(JSON.stringify({ n: this.n, seen: [...this.seen], trips: [...this.trips] })); this.disk.mark(); }
   // → { item, fresh } · 이미 받은 항해면 null
   take(tripId, item) {
-    if (this.trips.has(tripId)) return null;
+    this.disk.sync(); if (this.trips.has(tripId)) return null;
     const fresh = !this.seen.has(item.id);
     this.trips.add(tripId); this.seen.add(item.id); this.n[item.id] = (this.n[item.id] || 0) + 1; this.store();
     return { item, fresh };
   }
   has(id) { return this.seen.has(id); }
   count(id) { return this.n[id] || 0; }
-  give(id) { if (!(this.n[id] > 0)) return false; this.n[id]--; this.store(); return true; }   // v29.6 답장 선물로 내준다
+  give(id) { this.disk.sync(); if (!(this.n[id] > 0)) return false; this.n[id]--; this.store(); return true; }   // v29.6 답장 선물로 내준다
   get kinds() { return this.seen.size; }
 }
 export { RARITY };

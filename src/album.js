@@ -5,7 +5,7 @@
 //  · 버튼·입력창은 #world 밖에 있어서 사진에 안 들어간다. 확대·시점 이동과 상관없이 해변 전체가 찍힌다.
 //  · 저장: 이 기기 IndexedDB (사진은 localStorage 에 넣기엔 크다). 가로 최대 1600px webp.
 
-import { tintSnapshot } from './tint.js?v=v30.52.0-8e405d0';
+import { tintSnapshot } from './tint.js?v=v30.53.0-44090ec';
 
 const DB = 'kiwi-footprints', STORE = 'shots', MAXW = 1600;
 
@@ -23,7 +23,8 @@ async function tx(mode, fn) {
     const t = db.transaction(STORE, mode), st = t.objectStore(STORE);
     const out = fn(st);
     t.oncomplete = () => { db.close(); res(out && 'result' in out ? out.result : out); };
-    t.onerror = () => { db.close(); rej(t.error); };
+    // 저장 공간이 모자라면 error 없이 abort 만 온다. 듣지 않으면 끝도 실패도 없이 멈춰, 항해가 끝나도 도착 글이 시작되지 않았다 (2026-12-27)
+    t.onabort = () => { db.close(); rej(t.error || new Error('저장이 취소됐다')); };
   });
 }
 
@@ -40,10 +41,11 @@ export const Album = {
 
 const BLEND = { multiply: 'multiply', 'soft-light': 'soft-light', screen: 'screen', overlay: 'overlay', normal: 'source-over' };
 
-// world: #world 요소, W·H: 화면 크기(CSS px) → Promise<Blob>
-export function capture(world, W, H, finish) {
-  const sc = Math.min(MAXW / W, 2), c = document.createElement('canvas');
-  c.width = Math.round(W * sc); c.height = Math.round(H * sc);
+// world: #world 요소, W·H: 화면 크기(CSS px) → Promise<Blob>. crop {x, y, w, h}: 그 자리만 (모래 엽서)
+export function capture(world, W, H, finish, crop = null) {
+  const sc = Math.min(MAXW / (crop ? crop.w : W), 2), c = document.createElement('canvas');
+  c.width = Math.round((crop ? crop.w : W) * sc); c.height = Math.round((crop ? crop.h : H) * sc);
+  const ox = crop ? -crop.x * sc : 0, oy = crop ? -crop.y * sc : 0, fw = crop ? W * sc : c.width, fh = crop ? H * sc : c.height;
   const g = c.getContext('2d');
   g.fillStyle = '#0b2b3a'; g.fillRect(0, 0, c.width, c.height);
   for (const el of world.children) {
@@ -53,17 +55,17 @@ export function capture(world, W, H, finish) {
     const image = el instanceof HTMLCanvasElement ? el : el.id === 'tint' ? tintSnapshot(el) : null;
     if (image) {
       if (!image.width || !image.height) continue;
-      try { g.drawImage(image, 0, 0, c.width, c.height); } catch (e) { /* 읽을 수 없는 층은 건너뛴다 */ }
+      try { g.drawImage(image, ox, oy, fw, fh); } catch (e) { /* 읽을 수 없는 층은 건너뛴다 */ }
     } else if (el.id === 'glow') {
       // 골든아워 빛(CSS 그라데이션)을 같은 모양으로 다시 칠한다
-      const r = g.createRadialGradient(c.width * 0.1, c.height * 0.04, 0, c.width * 0.1, c.height * 0.04, Math.max(c.width * 0.7, c.height * 0.6) * 0.7);
+      const r = g.createRadialGradient(ox + fw * 0.1, oy + fh * 0.04, 0, ox + fw * 0.1, oy + fh * 0.04, Math.max(fw * 0.7, fh * 0.6) * 0.7);
       r.addColorStop(0, 'rgba(247,214,154,0.75)'); r.addColorStop(1, 'rgba(247,214,154,0)');
       g.fillStyle = r; g.fillRect(0, 0, c.width, c.height);
     }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   // 밤의 multiply 색조가 글씨까지 다시 어둡게 하지 않도록 최종 합성 후 보정한다.
-  if (finish) { g.save(); g.scale(sc, sc); finish(g); g.restore(); }
+  if (finish) { g.save(); if (crop) g.translate(ox, oy); g.scale(sc, sc); finish(g); g.restore(); }
   return new Promise(res => c.toBlob(b => res(b), 'image/webp', 0.86));
 }
 

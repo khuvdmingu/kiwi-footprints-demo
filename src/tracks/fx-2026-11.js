@@ -9,7 +9,7 @@ export default {
   id: 'fx-2026-11',
   name: 'v30.22 효과음 (Claude 재고, 2026-10-21)',
   tracks: [
-    { id: 'fx-dolphins', kind: 'fx', file: 'fx-dolphins.mp3', credit: own('돌고래 휘파람·물 튐', 'Claude 재고 fx-dolphins') },
+    { id: 'fx-dolphins', kind: 'fx', file: 'fx-dolphins.mp3', credit: own('돌고래 휘파람, 물 튐', 'Claude 재고 fx-dolphins') },
     { id: 'fx-seabird', kind: 'fx', file: 'fx-seabird.mp3', credit: own('작은 날갯짓 + 짹짹', 'Claude 재고 fx-seabird') },
     { id: 'fx-ship-bell', kind: 'fx', file: 'fx-ship-bell.mp3', credit: own('작은 배 종 + 물가 파도', 'Claude 재고 fx-ship-bell') },
     { id: 'fx-map-unfold', kind: 'fx', file: 'fx-map-unfold.mp3', credit: own('종이 해도 펼치기', 'Claude 재고 fx-map-unfold') },

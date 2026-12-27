@@ -9,8 +9,9 @@
 //  item key: 'f:<주운 것 id>' · 'c:<낚은 것 id>'
 //  규칙·저장만 — 화면은 main.js (편지 카드 「답장 선물」 · 고르기 칸 · 모래 위 고맙다는 쪽지).
 
-import { thanksLetter } from './letters/index.js?v=v30.52.0-8e405d0';
-import { eul, ro } from './letters/josa.js?v=v30.52.0-8e405d0';
+import { thanksLetter } from './letters/index.js?v=v30.53.0-44090ec';
+import { eul, ro } from './letters/josa.js?v=v30.53.0-44090ec';
+import { keep, rows } from './fresh.js?v=v30.53.0-44090ec';
 
 export const LIKES = {
   gull: { likes: ['c:kelp', 'f:scallop', 'f:feather'] },
@@ -103,7 +104,7 @@ export function thanksText(guest, name, liked, n = 0, key = '') { return thanksL
 
 // 답례 한 줄 (편지 끝에 붙인다): r = { island: 열린 섬 이름, scrap, left: 남은 조각 수 }
 export function rewardText(r) {
-  if (r?.island && !r.scrap) return `\n\n답례로 길을 알려 줄게요 — ${ro(r.island)} 가는 바닷길이에요. 해도에 그려 뒀어요.`;
+  if (r?.island && !r.scrap) return `\n\n답례로 길을 알려 줄게요. ${ro(r.island)} 가는 바닷길이에요. 해도에 그려 뒀어요.`;
   if (r?.island) return `\n\n지도 조각을 하나 두고 가요. 전에 받은 조각과 맞춰 보니 ${ro(r.island)} 가는 길이 보여요!`;
   if (r?.scrap) return `\n\n지도 조각을 하나 두고 가요. ${SCRAPS - (r.left || 0)}개 더 모이면 섬 하나가 보일 거예요.`;
   return '';
@@ -112,17 +113,19 @@ export function rewardText(r) {
 export class Gifts {
   constructor(load, save) {
     this.save = save;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
-    this.waiting = s.waiting && typeof s.waiting === 'object' ? s.waiting : {};   // 동물 → { key, at } 모래에 놓아 둔 선물
-    this.given = s.given && typeof s.given === 'object' ? s.given : {};           // 동물 → [{ key, at, liked }] 가져간 선물
+    this.disk = keep(load, 'gifts', s => this.read(s));
+  }
+  read(s) {
+    this.waiting = Object.fromEntries(Object.entries(s.waiting || {}).filter(([, w]) => w?.key));   // 동물 → { key, at } 모래에 놓아 둔 선물
+    this.given = Object.fromEntries(Object.entries(s.given || {}).map(([id, v]) => [id, rows(v)]));           // 동물 → [{ key, at, liked }] 가져간 선물
     this.scraps = Math.max(0, s.scraps | 0);                                       // 모아 둔 지도 조각 (둘이면 섬 하나)
   }
-  store() { this.save(JSON.stringify({ waiting: this.waiting, given: this.given, scraps: this.scraps })); }
+  store() { this.save(JSON.stringify({ waiting: this.waiting, given: this.given, scraps: this.scraps })); this.disk.mark(); }
   // 답례: locked = 아직 잠긴 섬 id 들(가까운 순), home = 그 동물이 사는 섬들 → { island, scrap }
   //  좋아하는 것 → 섬 하나 · 보통 → 조각 하나(둘 모이면 섬 하나) · 열 섬이 없으면 아무것도
   reward(liked, locked, home = []) {
     if (!locked.length) return { island: null, scrap: false };
+    this.disk.sync();
     const pickIsle = () => locked.find(id => home.includes(id)) || locked[0];
     if (liked) { this.store(); return { island: pickIsle(), scrap: false }; }
     this.scraps++;
@@ -130,11 +133,12 @@ export class Gifts {
     this.store(); return { island: null, scrap: true };
   }
   isLiked(guest, key) { return !!LIKES[guest]?.likes.includes(key); }
+  waits(guest) { this.disk.sync(); return !!this.waiting[guest]; }
   // 놓아 두기 — 이미 하나 기다리는 중이면 false
-  put(guest, key, at = Date.now()) { if (this.waiting[guest]) return false; this.waiting[guest] = { key, at }; this.store(); return true; }
+  put(guest, key, at = Date.now()) { this.disk.sync(); if (this.waiting[guest]) return false; this.waiting[guest] = { key, at }; this.store(); return true; }
   // 그 동물이 들렀다: 기다리던 선물을 가져간다 → { key, liked, n } | null
   collect(guest, at = Date.now()) {
-    const w = this.waiting[guest]; if (!w) return null;
+    this.disk.sync(); const w = this.waiting[guest]; if (!w) return null;
     delete this.waiting[guest];
     const liked = this.isLiked(guest, w.key), list = (this.given[guest] ||= []);
     list.push({ key: w.key, at, liked }); this.store();

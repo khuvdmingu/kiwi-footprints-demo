@@ -188,6 +188,7 @@ const LATIN = {
   Z: { w: 0.68, s: [[[0.06, 0.05], [0.6, 0.05], [0.06, 0.95], [0.62, 0.95]]] },
   "'": { w: 0.25, s: [[[0.13, 0.04], [0.1, 0.24]]] },
   '-': { w: 0.5, s: [[[0.06, 0.5], [0.44, 0.5]]] },
+  '／': { w: 0.56, s: [[[0.48, 0.04], [0.08, 0.96]]] },   // 직접 적은 빗금(12/25). '/' 는 줄바꿈으로 쓰므로 handText 가 이 글자로 바꾼다
 };
 
 // 글자 하나 → { w, strokes } (모르는 글자는 빈칸 폭만 차지하고 그리지 않는다)
@@ -202,10 +203,16 @@ export function glyph(ch) {
   return { w: 0.5, strokes: [], unknown: ch.trim() !== '' };
 }
 
+// 사람이 적은 글 → 모래에 쓸 글: 맥에서 붙여넣어 풀린 한글은 모으고, 빗금은 줄바꿈이 아니라 글자로 쓴다
+export const handText = t => String(t ?? '').normalize('NFC').replace(/\//g, '／');
+// 발자국이 하나라도 남는 글인가 (그림 글자만 있으면 모래가 빈다)
+export const drawable = t => [...String(t ?? '').normalize('NFC')].some(ch => glyph(ch).strokes.length > 0);
+
 // 문장 → 줄 단위 배치. 어절 단위로 줄을 바꾸고, 한 어절이 줄보다 길면 글자 단위로 자른다.
 export function layoutText(text, opt = {}) {
   const { track = 0.25, space = 0.6, leading = 0.45, maxWidth = Infinity } = opt;
   const lines = [];
+  let broken = false;   // 어절 가운데서 줄이 갈렸다
   for (const para of String(text).split(/\n|\//)) {
     let cur = [], curW = 0;
     const flush = () => { lines.push({ glyphs: cur, width: Math.max(0, curW) }); cur = []; curW = 0; };
@@ -218,7 +225,7 @@ export function layoutText(text, opt = {}) {
       if (ww > maxWidth) {   // 긴 어절: 글자 단위로 넘긴다
         for (const g of gs) {
           const a = cur.length ? track : 0;
-          if (cur.length && curW + a + g.w > maxWidth) flush();
+          if (cur.length && curW + a + g.w > maxWidth) { flush(); if (g !== gs[0]) broken = true; }
           g.x = curW + (cur.length ? track : 0); cur.push(g); curW = g.x + g.w;
         }
         continue;
@@ -232,7 +239,7 @@ export function layoutText(text, opt = {}) {
   const width = lines.reduce((a, l) => Math.max(a, l.width), 0);
   const height = lines.length ? lines.length + (lines.length - 1) * leading : 0;
   lines.forEach((l, i) => { l.y = i * (1 + leading); });
-  return { lines, width, height };
+  return { lines, width, height, broken };
 }
 
 // 배치 결과 → 절대 좌표 획 목록 (글자 순서 = 쓰는 순서). 각 획에 몇 번째 글자인지(item) 붙인다.

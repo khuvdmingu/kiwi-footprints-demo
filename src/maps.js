@@ -1,6 +1,6 @@
 // maps.js — 골라 쓰는 장소(맵)
-import { STOCK_PLACES, STOCK_STEPS0, STOCK_STEP, TIME_ART } from './maps-stock.js?v=v30.52.0-8e405d0';
-import { WATER_PLACES, WATER_STEPS0, WATER_STEP } from './maps-water.js?v=v30.52.0-8e405d0';
+import { STOCK_PLACES, STOCK_STEPS0, STOCK_STEP, TIME_ART } from './maps-stock.js?v=v30.53.0-44090ec';
+import { WATER_PLACES, WATER_STEPS0, WATER_STEP } from './maps-water.js?v=v30.53.0-44090ec';
 //  장소마다 그림 판 한 벌(가로 wide · 세로 tall, 각각 본판·-dry·-sea 세 장)과 그 장소의 성격을 정한다.
 //  구조는 모두 같다: 위는 숲(키위가 숨었다 나온다), 가운데는 글씨를 쓰는 바닥, 아래는 물(불어나서 글씨를 지운다).
 
@@ -81,6 +81,7 @@ STOCK_PLACES.forEach((p, i) => {
     ...(TIME_ART.has(p.id) ? {} : { art: false }),   // v30.14 시간대 판이 있으면 읽는다
     like: p.like,
     ...(p.film ? { film: p.film } : {}),   // v30.12 찻빛·흙빛 물 — 큰 파도 물 막 색 (water.js)
+    ...(p.waveFilm ? { waveFilm: p.waveFilm } : {}), ...(p.waveHide ? { waveHide: p.waveHide } : {}),   // 큰 파도 물 막만 바꾼다 (film 과 달리 3D 는 그대로 쓴다)
     ...(p.shoreFix ? { shoreFix: p.shoreFix } : {}),   // 물가선을 못 읽는 판은 그림에서 잰 높이                    // 손님은 닮은 장소의 동물이 온다
     stock: true,                     // 설정 창엔 열린 것만 보인다
     unlock: 'map-' + p.id,
@@ -133,4 +134,10 @@ for (const id of SIDE_ENTER) if (MAPS[id]) MAPS[id].enter = 'side';
 export const GLITTER_PLACES = ['beach', 'pinecove', 'pinksand', 'basalt', 'lagoon', 'fjord', 'hydrangea-cove', 'bamboo-bay', 'shell-cove', 'sand-point',
   'fall', 'alpine', 'glacier', 'birch', 'hangang', 'lighthouse-point', 'glow-bay', 'winter-shore'];
 GLITTER_PLACES.forEach(id => { MAPS[id].glitter = true; });
+// 그 판을 어떻게 재는지 (plate.js analyze). 게임과 미리 재는 도구(tools/plate-facts.mjs)가 같은 값을 쓴다
+export function plateOpts(name) {
+  const m = Object.values(MAPS).find(v => v.wide === name || v.tall === name) || {};
+  return { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[name === m.tall ? 'tall' : 'wide'], moss: !!m.moss, ledge: m.waveHide, rest: m.rest, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve };
+}
+
 export const MAP_IDS = Object.keys(MAPS);

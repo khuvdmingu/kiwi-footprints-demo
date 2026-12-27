@@ -2,6 +2,7 @@
 //
 // 키위는 날지 못한다. 그래서 걸어서 온다.
 //  상태: free(할 일 기다림) · go(목표로 걷기) · write(획을 따라 걸으며 깊은 발자국) · peck(부리로 콕)
+//        sweep(시계의 바뀐 글자 획을 거꾸로 밟으며 발로 비벼 지우기 — sweep.js)
 //        wander(어슬렁) · idle(멈춰 두리번) · flee(파도를 피해 숲으로 뛰기) — 숲에 닿으면 gone
 //  그림(v4 = v2.3 의 레퍼런스 4번을 동숲풍 뉴트럴 톤으로 살짝 누름, 움직임은 느긋하게): 늘 옆모습(좌우만 뒤집는다). 큰 원 몸통 + 작은 원 머리,
 //        외곽선 없는 평평한 갈색 + 종이 같은 자잘한 얼룩, 또렷한 검은 점 눈, 겨자색 굵은 부리(아래로 휨),
@@ -10,11 +11,15 @@
 //      그림을 처음 읽을 때 알파를 훑어 부리 끝·몸 바닥을 찾아 크기·콕 각도를 맞춘다 (setKiwiSprite).
 //  (x, y) = 발이 땅에 닿는 점. k = 몸 크기 단위 (꼬리 −0.41k ~ 부리 끝 +0.8k, 머리 꼭대기 −0.86k)
 
-import { angleDiff, clamp, dist, Path } from './util.js?v=v30.52.0-8e405d0';
-import { PAL as T, LIGHT } from './tokens.js?v=v30.52.0-8e405d0';
-import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.52.0-8e405d0';
-import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.52.0-8e405d0';
-import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.52.0-8e405d0';
+import { angleDiff, clamp, dist, Path } from './util.js?v=v30.53.0-44090ec';
+import { PAL as T, LIGHT } from './tokens.js?v=v30.53.0-44090ec';
+import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.53.0-44090ec';
+import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.53.0-44090ec';
+import { sheetIm, drawCell } from './act-sheet.js?v=v30.53.0-44090ec';
+import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.53.0-44090ec';
+import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.53.0-44090ec';
+import { BODYWEAR } from './bodywear.js?v=v30.53.0-44090ec';
+import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.53.0-44090ec';
 
 let ID = 0;
 export let REACH = 0.8;             // 몸을 숙였을 때 부리 끝이 땅에 닿는 가로 거리 (k 배수) — 그림에서 다시 잰다
@@ -32,10 +37,36 @@ export function setKiwiSkins(map) { Object.assign(SKINS, map); }
 // v28.7 머리에 얹는 장식 그림 (headwear.js) — 있으면 그 옷은 몸 그림 + 장식으로 그리고 동작도 한다
 const HW_IMG = {};
 export function setKiwiHeadwear(map) { Object.assign(HW_IMG, map); }
+// 2026-12-11 몸에 두르는 옷의 「옷만」 그림 (bodywear.js) — 있으면 그 옷도 몸 그림 + 옷으로 그리고 동작도 한다
+const BW_IMG = {}, BW_HEAD = {};
+export function setKiwiBodywear(map) { Object.assign(BW_IMG, map); }
+// 머리 기준점 변환 (kiwi.webp 픽셀): P' = H + d + R(각도)(P − H) → canvas transform 값
+function rigid([hx, hy], dx, dy, deg) {
+  const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  return [c, s, -s, c, hx + dx - (c * hx - s * hy), hy + dy - (s * hx + c * hy)];
+}
+// 옷 앞에 보일 머리 자리: 쉬는 그림의 머리 원·부리 상자 안 중 그 옷에 안 가린 곳 (옷마다 한 번 만든다)
+//  그림 전체(640×640, 1.6MB)가 아니라 머리와 부리가 있는 네모만 둔다 (0.2MB). 둘레의 빈 칸은 돌려 그릴 때 가장자리가 같게 (2026-12-28)
+const MASK = { x: 312, y: 160, w: 302, h: 196 };
+function headMask(id) {
+  if (BW_HEAD[id]) return BW_HEAD[id];
+  const p = BODYWEAR[id], c = document.createElement('canvas'); c.width = MASK.w; c.height = MASK.h;
+  const g = c.getContext('2d'); g.translate(-MASK.x, -MASK.y);
+  g.beginPath(); g.arc(402, 250, 82, 0, Math.PI * 2); g.rect(440, 255, 165, 93); g.clip();
+  g.drawImage(SPR.img, 0, 0);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(BW_IMG[id], p.x, p.y, p.w, p.h);
+  return (BW_HEAD[id] = c);
+}
+let WEAR_CV = null;
+function wearCanvas(n) {
+  if (!WEAR_CV) WEAR_CV = document.createElement('canvas');
+  if (WEAR_CV.width < n) WEAR_CV.width = WEAR_CV.height = n;
+  return WEAR_CV;
+}
 // 옷 때문에 동작을 못 하는가 (몸째 그린 옷 그림만 그렇다)
 let ON_ACT = null;   // v28.21 동작을 시작할 때 (머리 위 감정 표시 — bubbles.js)
 export function setKiwiOnAct(f) { ON_ACT = f; }
-export function stiffSkin(id) { return !!id && !HW_IMG[id]; }
+export function stiffSkin(id) { return !!id && !HW_IMG[id] && !BW_IMG[id]; }
 export function setKiwiSprite(img) {
   const w = img.naturalWidth, h = img.naturalHeight;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -60,6 +91,8 @@ export function setKiwiSprite(img) {
 const ACT_IMG = {};
 let ACT_RATE = 0.16;
 export function setKiwiActs(map) { Object.assign(ACT_IMG, map); }
+const actReady = id => !ACT_IMG[id] || !!sheetIm(ACT_IMG[id]) || ACT_IMG[id].skip;   // 못 푸는 그림이면 기다리지 않는다
+export const warmAct = id => { actReady(id); };   // 곧 할 동작의 그림을 미리 풀어 둔다 (기념사진)
 export function setActRate(r) { ACT_RATE = r; }
 let IDLE_SCALE = 1;   // v27.6 멈춰 있는 시간 배수 (설정 「키위 몸짓」이 짧게 하면 다음 몸짓이 더 빨리 온다)
 export function setIdleScale(v) { IDLE_SCALE = v; }
@@ -130,12 +163,13 @@ export class Kiwi {
     const ids = (exact ? [id] : [id, ...(VARIANTS[id] || [])]).filter(v => ACTS[v] && ACT_IMG[v]);
     if (!ids.length) return false;
     this.state = 'act'; this.actId = ids[Math.floor(Math.random() * ids.length)];
+    sheetIm(ACT_IMG[this.actId]);   // 바로 풀기 시작 (act-sheet.js)
     this.hold = opt.hold ?? null; this.holdUntil = opt.holdUntil ?? null; this.actT = opt.from ?? 0; this.v = 0; this.peck = 0;
     if (!opt.hold) ON_ACT?.(this, id);   // 사진 자세(hold)는 조용히
     return true;
   }
 
-  get busy() { return this.state === 'write' || this.state === 'peck' || (this.state === 'go' && this.job); }
+  get busy() { return this.state === 'write' || this.state === 'peck' || this.state === 'sweep' || (this.state === 'go' && this.job); }
 
   take(job) { this.job = job; this.path = new Path(job.pts); this.s = 0; this.state = 'go'; }
   wanderTo(x, y, then = 'idle', hole = null) { this.goal = { x, y }; this.after = then; this.hole = hole; this.job = null; this.state = 'wander'; }
@@ -223,7 +257,7 @@ export class Kiwi {
           break;
         }
         const p = this.path.at(0);
-        if (dist(this.x, this.y, p.x, p.y) < W.stride * 0.6) { this.state = 'write'; this.s = 0; break; }
+        if (dist(this.x, this.y, p.x, p.y) < W.stride * 0.6) { this.state = this.job.kind === 'sweep' ? 'sweep' : 'write'; this.s = 0; break; }
         this.step(this.walk(p.x, p.y, W.speed, dt, W), W, 'faint');
         break;
       }
@@ -243,6 +277,29 @@ export class Kiwi {
         if (this.s >= this.path.len - 1e-6) {
           W.beach.addPrint(p.x, p.y, this.a, W.foot, 'deep', this.job.item);
           this.job.done = true; this.job = null; this.state = 'free';
+        }
+        break;
+      }
+
+      // 발로 지우기: 획을 거꾸로 따라 종종걸음 — 몸을 좌우로 틀며(비비기) 지나간 자리의 글자 발자국을 문지른다.
+      //  내 발자국은 옅은 걸음 자국(faint)만 남긴다. 끝나면 일감에 적어 둔 onDone(main.js endSweep)이 남은 자국을 덮고 새 글자를 풀어 준다
+      case 'sweep': {
+        if (!this.job) { this.state = 'free'; break; }   // 파도·장소 바꾸기 등으로 일감을 내려놓았으면
+        const go = W.writeSpeed * SWEEP_SPEED * this.pace * dt;
+        const prev = this.path.at(this.s);
+        this.s = Math.min(this.path.len, this.s + go);
+        const p = this.path.at(this.s), ahead = this.path.at(Math.min(this.path.len, this.s + W.stride * 0.8));
+        const moved = dist(prev.x, prev.y, p.x, p.y);
+        this.x = p.x; this.y = p.y;
+        this.v = moved / Math.max(dt, 1e-3);
+        const want = ahead.a + SWEEP_WOBBLE * Math.sin(this.clock * 17);
+        this.a += clamp(angleDiff(this.a, want), -12 * dt, 12 * dt);
+        this.step(moved, W, 'faint');
+        if (this.job.marks) W.beach.scuff(this.job.marks, this.x, this.y, W.stride * SWEEP_REACH);
+        if (this.s >= this.path.len - 1e-6) {
+          const j = this.job;
+          j.done = true; this.job = null; this.state = 'free';
+          if (j.onDone) j.onDone(j);
         }
         break;
       }
@@ -298,6 +355,7 @@ export class Kiwi {
       case 'act': {
         this.nextAct = null;
         this.v = 0;
+        if (!actReady(this.actId)) break;   // 그림을 푸는 동안(0.1초 안팎)은 쉬는 자세로 서 있다가 처음부터 한다
         this.actT += dt;
         if (this.hold != null) {   // 자세를 잠깐 붙잡는다 (풀 시각이 지나면 마저 한다)
           if (this.holdUntil != null && this.clock >= this.holdUntil) this.hold = null;
@@ -368,7 +426,7 @@ export class Kiwi {
 
     // 다리·발: 겨자색 굵은 막대 + 앞으로 부채처럼 펼친 세 발가락
     //  legs: false 인 동작(뛰기·주저앉기)은 그동안 다리를 숨긴다 — 처음·끝 0.25초에 서서히
-    const la = this.state === 'act' && ACTS[this.actId], legHide = la && la.legs === false && ACT_IMG[this.actId]
+    const la = this.state === 'act' && ACTS[this.actId], legHide = la && la.legs === false && sheetIm(ACT_IMG[this.actId])
       ? Math.min(1, Math.min(this.actT, la.n / la.fps - this.actT) / 0.25) : 0;
     const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (1 - Math.max(0, legHide));
     ctx.strokeStyle = PAL.leg;
@@ -391,7 +449,7 @@ export class Kiwi {
     if (SPR) {
       // 걸을 때 몸이 살짝 앞뒤로 기우뚱 (그림 한 장이 살아 보이게)
       if (moving && !this.peck) { ctx.translate(0, -0.15 * k); ctx.rotate(st * 0.035); ctx.translate(0, 0.15 * k); }
-      const a = this.state === 'act' && ACTS[this.actId], ai = a && ACT_IMG[this.actId];
+      const a = this.state === 'act' && ACTS[this.actId], ai = a && sheetIm(ACT_IMG[this.actId]);
       if (ai) {
         // 동작 프레임: kiwi.webp 픽셀 상자(ox·oy·w·h)를 몸 그림과 같은 비율로 얹는다
         const i = Math.min(a.n - 1, Math.floor(this.actT * a.fps)), u = SPR.w / SPR.img.naturalWidth;
@@ -404,11 +462,12 @@ export class Kiwi {
           }
           ctx.globalAlpha = alpha * fade;
         }
-        ctx.drawImage(ai, (i % a.cols) * a.fw, Math.floor(i / a.cols) * a.fh, a.fw, a.fh,
+        drawCell(ctx, ACT_IMG[this.actId], (i % a.cols) * a.fw, Math.floor(i / a.cols) * a.fh, a.fw, a.fh,
           SPR.x * k + a.ox * u * k, SPR.y * k + a.oy * u * k, a.w * u * k, a.h * u * k);
         ctx.globalAlpha = alpha;
       } else ctx.drawImage((stiffSkin(this.skin) && SKINS[this.skin]) || SPR.img, SPR.x * k, SPR.y * k, SPR.w * k, SPR.h * k);
       if (HW_IMG[this.skin]) this.drawHeadwear(ctx, k, a && ai ? a : null);
+      else if (BW_IMG[this.skin]) this.drawBodywear(ctx, k, a && ai ? a : null);
     } else {
       const s = kiwiShape(k);
       ctx.fillStyle = PAL.body; ctx.fill(s.body);
@@ -436,6 +495,39 @@ export class Kiwi {
       ctx.translate((hp.hx + hp.dx) * k, (hp.hy + hp.dy) * k); ctx.rotate(hp.a); ctx.translate(-hp.hx * k, -hp.hy * k);
     }
     ctx.drawImage(img, (SPR.x + p.x * u) * k, (SPR.y + p.y * u) * k, p.w * u * k, p.h * u * k);
+    ctx.restore();
+  }
+
+  // 2026-12-11 몸에 두르는 옷: 쉬는 동안은 몸 그림 위에 그대로 얹고(몸째 그린 그림과 같다), 동작 중엔 act-wear.js 가 정한 대로 옮긴다
+  //  half·head = 머리 기준점의 절반·그대로 · body = 몸 덩어리 가운데·크기 · fixed = 제자리 · fade = 처음·끝 0.3초에 흐렸다 돌아옴
+  //  옮긴 뒤 머리 자리(쉬는 그림에서 옷에 안 가린 머리·부리)를 머리 기준점대로 옮겨 오려 낸다 — 머리는 늘 옷 앞에 (쉬는 그림과 같은 앞뒤)
+  drawBodywear(ctx, k, a) {
+    const id = this.skin, p = BODYWEAR[id], img = BW_IMG[id], u = SPR.w / SPR.img.naturalWidth;
+    if (!a) { ctx.drawImage(img, (SPR.x + p.x * u) * k, (SPR.y + p.y * u) * k, p.w * u * k, p.h * u * k); return; }
+    const mode = WEAR_MODES[id]?.[this.actId] || 'fade', i = Math.min(a.n - 1, Math.floor(this.actT * a.fps));
+    const alpha = mode === 'fade' ? clamp(1 - Math.min(this.actT, a.n / a.fps - this.actT) / 0.3, 0, 1) : 1;
+    if (alpha <= 0) return;
+    const h = ACT_HEADS[this.actId], hf = h && HEAD_MODES[this.actId] !== 'fixed' ? h[Math.min(h.length - 1, i)] : null;
+    let m = null;
+    if ((mode === 'half' || mode === 'head') && hf) { const s = mode === 'half' ? 0.5 : 1; m = rigid(HEAD_REST, hf[0] * s, hf[1] * s, hf[2] * s); }
+    else if (mode === 'body') { const b = WEAR_BODY[this.actId]?.[i]; if (b) { const [cx, cy] = WEAR_REST; m = [b[2], 0, 0, b[3], cx + b[0] - b[2] * cx, cy + b[1] - b[3] * cy]; } }
+    const hm = hf ? rigid(HEAD_REST, hf[0], hf[1], hf[2]) : null;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    if (!hm) {   // 머리가 제자리 → 오려 낼 것 없음
+      ctx.translate(SPR.x * k, SPR.y * k); ctx.scale(u * k, u * k); if (m) ctx.transform(...m);
+      ctx.drawImage(img, p.x, p.y, p.w, p.h);
+    } else {
+      // 작은 판(kiwi 좌표 −200~840)에 옷을 그리고 머리 자리를 지운 뒤 얹는다 — 판 해상도는 화면에 그려지는 크기에 맞춤
+      const T = ctx.getTransform(), q = clamp(Math.hypot(T.a, T.b) * u * k, 0.2, 1), n = Math.ceil(1040 * q);
+      const cv = wearCanvas(n), g = cv.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n);
+      g.setTransform(q, 0, 0, q, 200 * q, 200 * q); if (m) g.transform(...m);
+      g.drawImage(img, p.x, p.y, p.w, p.h);
+      g.setTransform(q, 0, 0, q, 200 * q, 200 * q); g.transform(...hm);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(headMask(id), MASK.x, MASK.y); g.globalCompositeOperation = 'source-over';
+      ctx.drawImage(cv, 0, 0, n, n, (SPR.x - 200 * u) * k, (SPR.y - 200 * u) * k, n / q * u * k, n / q * u * k);
+    }
     ctx.restore();
   }
 

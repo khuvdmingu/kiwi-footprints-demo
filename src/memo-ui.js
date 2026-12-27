@@ -6,8 +6,8 @@
 //    nameCard(greeter, { onDone(name | null) })           → "뭐라고 불러 줄까요?" 카드 요소
 //  모양은 memos.css (km- 로 시작하는 이름만 쓴다 — 다른 창 스타일과 안 섞이게).
 
-import { MAX_TEXT, MAX_MEMOS, parseTime, sandTime } from './memos.js?v=v30.52.0-8e405d0';
-import { MAX_NAME } from './greet.js?v=v30.52.0-8e405d0';
+import { MAX_TEXT, MAX_MEMOS, parseTime, sandTime } from './memos.js?v=v30.53.0-44090ec';
+import { MAX_NAME } from './greet.js?v=v30.53.0-44090ec';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -40,7 +40,7 @@ export function mountMemoPanel(host, memos, { onChange = () => {}, now = () => D
   function paint() {
     list.textContent = '';
     const n = memos.next(now());
-    next.textContent = n ? `다음 · ${new Date(n.at).getDate() !== new Date(now()).getDate() ? '내일 ' : ''}${sandTime(parseTime(n.memo.time))} ${n.memo.text}` : memos.list.length ? '남은 메모가 없어요.' : '아직 메모가 없어요. 시간과 한 줄을 적어 두면 그때 키위들이 써 줘요.';
+    next.textContent = n ? `다음: ${new Date(n.at).getDate() !== new Date(now()).getDate() ? '내일 ' : ''}${sandTime(parseTime(n.memo.time))} ${n.memo.text}` : memos.list.length ? '남은 메모가 없어요.' : '아직 메모가 없어요. 시간과 한 줄을 적어 두면 그때 키위들이 써 줘요.';
     add.disabled = memos.list.length >= MAX_MEMOS;
     for (const m of memos.list) {
       const li = el('li', 'km-item' + (m.on ? '' : ' off'));
@@ -62,12 +62,18 @@ export function mountMemoPanel(host, memos, { onChange = () => {}, now = () => D
 const dayOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 // 다시 열었을 때 보여 줄 "놓친 메모" 카드 내용
+// 오늘 것이 아닌 놓친 메모는 어느 날 것인지도 적는다
+function pastDay(m) {
+  if (!m.day || m.day === dayOf(Date.now())) return '';
+  const [, mo, d] = m.day.split('-'), t = new Date(); t.setDate(t.getDate() - 1);
+  return m.day === dayOf(t.getTime()) ? '어제 ' : `${mo}월 ${d}일 `;
+}
 export function missedCard(list) {
   const box = el('div', 'km-missed');
   box.append(el('b', 'km-missed-title', `놓친 메모 ${list.length}개`));
   const ul = el('ul');
-  for (const m of list) { const li = el('li'); li.append(el('span', 'km-time', m.time), el('span', null, m.text)); ul.append(li); }
-  box.append(ul, el('p', 'km-hint', '그 시간엔 화면이 꺼져 있었어요. 매일 메모는 내일 다시 써 줄게요.'));
+  for (const m of list) { const li = el('li'); li.append(el('span', 'km-time', pastDay(m) + m.time), el('span', null, m.text)); ul.append(li); }
+  box.append(ul, el('p', 'km-hint', `그 시간엔 화면이 꺼져 있었거나 항해 중이었어요.${list.some(m => m.repeat === 'daily') ? ' 매일 메모는 내일 다시 써 줄게요.' : ''}`));
   return box;
 }
 

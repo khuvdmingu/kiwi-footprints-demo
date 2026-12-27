@@ -6,6 +6,7 @@
 //  · 그림은 나올 때만 읽고 최근 4장만 기억한다(묶음 하나가 풀면 수 MB — 폰 메모리).
 //  재료: assets/life/ (tools/sea-life-assets.mjs). 미리 보기: ?life=turtle · ?life=turtle-b · ?life=school,manta
 // 물 빠르기(SPEED)는 항해 장면이 draw 에 넘겨 준다 (voyage-scene 을 가져오지 않아 시험에서 가볍게 읽힌다)
+import { loadActSheet, sheetIm, drawCell } from './act-sheet.js?v=v30.53.0-44090ec';   // 큰 묶음은 다른 스레드에서 푼다 (2026-12-27)
 
 // size = 화면 짧은 변 대비 크기, swim = 앞(위)으로 헤엄치는 빠르기(짧은 변/초) — 물이 SPEED 로 흐르니 SPEED 보다 크면 배를 앞지른다
 export const LIFE = {
@@ -40,7 +41,6 @@ export function planGroup(rand, ctx = {}) {
   return out;
 }
 
-const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 export class SeaLife {
   constructor(base = 'assets/life/') {
@@ -56,16 +56,16 @@ export class SeaLife {
     this.list = []; this.pending = null; this.next = 0; this.force = null; this.announce = true;
     this.once = spec === 'random' ? null : String(spec).split(',').map(x => { const [id, v] = x.trim().split('-'); return LIFE[id] ? { id, v: v === 'a' || v === 'b' ? v : null } : null; }).filter(Boolean);
   }
-  release() { this.cache.clear(); this.list = []; }
+  release() { for (const r of this.cache.values()) r.src?.free?.(); this.cache.clear(); this.list = []; }
   // 그림 한 장 (json 묶음이면 칸 정보도). 실패하면 null 을 기억해 다시 안 부른다
   get(name) {
     if (this.cache.has(name)) { const v = this.cache.get(name); this.cache.delete(name); this.cache.set(name, v); return v; }
-    const rec = { ready: false, im: null, m: null };
+    const rec = { ready: false, src: null, m: null, get im() { return sheetIm(this.src); } };
     this.cache.set(name, rec);
     const json = /claude-(turtle|dolphins|manta|jelly|school|plankton)|codex-(turtle|jelly|dolphins|whale)/.test(name) && name !== 'codex-manta';
-    Promise.all([img(this.base + name + '.webp?v=v30.52.0-8e405d0'), json ? fetch(this.base + name + '.json').then(r => r.json()) : null])
-      .then(([im, m]) => Object.assign(rec, { im, m, ready: true }), () => Object.assign(rec, { ready: true, bad: true }));
-    while (this.cache.size > 6) { const k = this.cache.keys().next().value; if (this.list.some(c => c.art === k)) break; this.cache.delete(k); }
+    Promise.all([loadActSheet(this.base + name + '.webp?v=v30.53.0-44090ec'), json ? fetch(this.base + name + '.json').then(r => r.json()) : null])
+      .then(([src, m]) => { Object.assign(rec, { src, m, ready: true }); rec.im; }, () => Object.assign(rec, { ready: true, bad: true }));
+    while (this.cache.size > 6) { const k = this.cache.keys().next().value; if (this.list.some(c => c.art === k)) break; this.cache.get(k).src?.free?.(); this.cache.delete(k); }
     return rec;
   }
 
@@ -149,7 +149,7 @@ export class SeaLife {
     c.restore();
   }
   frame(m, age, rate = 1) { return Math.floor(age * m.fps * rate) % m.frames; }
-  cell(c, im, m, f, w, h) { const fw = m.frameWidth, fh = m.frameHeight; c.drawImage(im, (f % m.cols) * fw, Math.floor(f / m.cols) * fh, fw, fh, -w / 2, -h / 2, w, h); }
+  cell(c, im, m, f, w, h) { const fw = m.frameWidth, fh = m.frameHeight; drawCell(c, im, (f % m.cols) * fw, Math.floor(f / m.cols) * fh, fw, fh, -w / 2, -h / 2, w, h); }
   atlas(c, cr, x, y, rot, age, n) {
     const r = this.get(cr.art); if (!r.im || !r.m) return;
     const m = r.m, s = cr.spec, h = cr.size * (s.scale || 1), w = h * m.frameWidth / m.frameHeight;
@@ -161,7 +161,7 @@ export class SeaLife {
       c.save(); c.translate(x + ox, y + oy); c.rotate(rot + (k - 1) * 0.05 * (pod > 1) + (s.spin ? age * s.spin + cr.seed : 0));
       if (cr.spec.tentacles || (LIFE[cr.id].glow && n > 0.3)) this.halo(c, w, h, n, age);
       if (cr.spec.tentacles) this.tentacles(c, w, h, age);
-      this.cell(c, r.im, m, (this.frame(m, age) + k * 7) % m.frames, w, h);
+      this.cell(c, r.src, m, (this.frame(m, age) + k * 7) % m.frames, w, h);
       c.restore();
     }
   }
@@ -204,13 +204,14 @@ export class SeaLife {
       c.globalAlpha *= 0.55 + 0.45 * up;   // 물 밑에서 떠오른다
       for (let i = 0; i < N; i++) {
         const q = i / N, dx = Math.sin(age * 1.3 - q * 3) * w * 0.035 * q;
-        c.drawImage(im, b.x, b.y + i * sh, b.w, sh + 1, -w / 2 + dx, -h / 2 + i * h / N, w, h / N + 1);
+        if (b.im) c.drawImage(b.im, 0, i * sh, b.w, sh + 1, -w / 2 + dx, -h / 2 + i * h / N, w, h / N + 1);   // 떠 둔 칸 (voyage-scene.js cutOut)
+        else c.drawImage(im, b.x, b.y + i * sh, b.w, sh + 1, -w / 2 + dx, -h / 2 + i * h / N, w, h / N + 1);
       }
     } else if (tb) {
       const p = Math.min(1, (age - dive) / 5), th = h * 0.9, tw = th * tb.w / tb.h;
       c.globalAlpha *= Math.sin(Math.PI * p);
       c.translate(x, y + h * 0.1 - p * h * 0.15); c.rotate(Math.sin(p * Math.PI) * 0.08 * side);
-      c.drawImage(im, tb.x, tb.y, tb.w, tb.h, -tw / 2, -th / 2, tw, th);
+      if (tb.im) c.drawImage(tb.im, 0, 0, tb.w, tb.h, -tw / 2, -th / 2, tw, th); else c.drawImage(im, tb.x, tb.y, tb.w, tb.h, -tw / 2, -th / 2, tw, th);
     }
   }
   // 오려 낸 조각 떼 (A 물고기 떼·플랑크톤): 조각마다 제 자리 둘레를 돌며 따로 움직인다

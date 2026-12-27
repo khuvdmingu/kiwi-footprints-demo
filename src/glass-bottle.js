@@ -255,6 +255,6 @@ export function bottleIcon(kind = 'bottle', px = 128) {
   if (ICONS[key]) return ICONS[key];
   if (typeof document === 'undefined') return '';
   const c = document.createElement('canvas'); c.width = c.height = px;
-  drawBottle(c.getContext('2d'), { kind, x: px / 2, y: px * 0.52, s: px * 0.86, angle: -0.62 });
-  return (ICONS[key] = c.toDataURL('image/png'));
+  drawBottle(c.getContext('2d', { willReadFrequently: true }), { kind, x: px / 2, y: px * 0.52, s: px * 0.86, angle: -0.62 });
+  return (ICONS[key] = c.toDataURL('image/png'));   // CPU 쪽 캔버스라 되읽기가 바로 끝난다. 그래픽 카드에 그리면 바구니를 처음 열 때 멈췄다 (2026-12-27)
 }

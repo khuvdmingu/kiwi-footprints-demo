@@ -4,9 +4,17 @@
 
 // v29.14 구경(watch): 아무 글도 쓰지 않고 키위가 돌아다니는 것만 본다 (입력 칸·자막도 숨김)
 // 응원(cheer): 키위가 짧은 응원 한마디를 모래에 쓰고, 다 쓰면 조금 긴 말이 캡션으로 드러난다
-export const MODES = ['free', 'clock', 'quote', 'word', 'cheer', 'watch'];
-export const MODE_NAME = { free: '직접 쓰기', clock: '시계', quote: '명언', word: '단어장', cheer: '응원', watch: '구경' };
-export const isAuto = m => m === 'clock' || m === 'quote' || m === 'word' || m === 'cheer';   // 저절로 다음 글을 쓰는 모드
+// 2026-12-27 여섯 가지를 더했다: 따라 그리기(draw.js), 질문(ask.js), 끝말잇기(chain.js), 날짜(day.js), 시와 우리말(poems.js). 같은 날 그림(pics.js)과 초성 맞히기(quiz.js)도
+export const MODES = ['free', 'draw', 'ask', 'chain', 'quiz', 'clock', 'day', 'quote', 'poem', 'word', 'cheer', 'native', 'pic', 'watch'];
+export const MODE_NAME = { free: '직접 쓰기', draw: '따라 그리기', ask: '질문', chain: '끝말잇기', quiz: '초성 맞히기', clock: '시계', day: '날짜', quote: '명언', poem: '시', word: '단어장', cheer: '응원', native: '우리말', pic: '그림', watch: '구경' };
+const AUTO = new Set(['ask', 'chain', 'quiz', 'clock', 'day', 'quote', 'poem', 'word', 'cheer', 'native', 'pic']);
+export const isAuto = m => AUTO.has(m);   // 저절로 다음 글을 쓰는 모드 (질문, 끝말잇기, 초성 맞히기는 먼저 말을 걸고 대답을 기다린다)
+// 고르기 창의 묶음
+export const MODE_GROUPS = [
+  { name: '내가 쓰기', ids: ['free', 'draw', 'ask', 'chain', 'quiz'] },
+  { name: '저절로 쓰기', ids: ['clock', 'day', 'quote', 'poem', 'word', 'cheer', 'native', 'pic'] },
+  { name: '그 밖에', ids: ['watch'] },
+];
 export const isClock = m => m === 'clock';
 // 시각 표기: ko 「오전 6:55」 · en 「AM 6:55」 · 24 「18:55」 (초는 표기와 따로 켜고 끈다)
 export const CLOCK_FMTS = ['ko', 'en', '24'];
@@ -27,7 +35,7 @@ export const QUOTES = [
   { en: 'Better late than never', ko: '늦더라도 안 하는 것보다 낫다', by: '영어 속담' },
   { en: 'Actions speak louder than words', ko: '말보다 행동', by: '영어 속담' },
   { en: 'The early bird catches the worm', ko: '일찍 일어나는 새가 벌레를 잡는다', by: '영어 속담 (키위는 밤에 일어난다)' },
-  { en: 'Every cloud has a silver lining', ko: '모든 구름 뒤엔 은빛이 있다 — 나쁜 일에도 좋은 면이 있다', by: '영어 속담' },
+  { en: 'Every cloud has a silver lining', ko: '모든 구름 뒤엔 은빛이 있다. 나쁜 일에도 좋은 면이 있다', by: '영어 속담' },
   { en: 'Where there is a will, there is a way', ko: '뜻이 있는 곳에 길이 있다', by: '영어 속담' },
   { en: 'No pain, no gain', ko: '수고 없이는 얻는 것도 없다', by: '영어 속담' },
   { en: 'Home sweet home', ko: '즐거운 나의 집', by: 'John Howard Payne, 1823' },

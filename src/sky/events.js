@@ -2,11 +2,11 @@
 //
 //  별똥별: 맑은 밤(구름·비·안개 없음)에만, 기본 35~110초에 한 번 화면을 비스듬히 가로지른다 (1초 남짓).
 //          지나가는 동안 머리 근처를 누르면 hit() 가 참 — main.js 가 키위들을 하늘 보게 한다(연결 단계).
-//  무지개: 비(보슬비 포함)가 그친 순간이 낮이면 바다 위에 75초쯤 떴다가 사라진다. 밤이 되면 빨리 걷힌다.
+//  무지개: 비(보슬비 포함)가 그친 순간이 낮이면 바다 위에 75초쯤 떴다가 사라진다. 밤이 되거나 다시 비가 오면 빨리 걷힌다.
 //  둘 다 atmos.js 가 갖고 update/draw 를 부른다.
 
-import { clamp } from '../util.js?v=v30.52.0-8e405d0';
-import { isWet } from '../wx-kind.js?v=v30.52.0-8e405d0';   // v30.1 천둥번개도 비
+import { clamp } from '../util.js?v=v30.53.0-44090ec';
+import { isWet } from '../wx-kind.js?v=v30.53.0-44090ec';   // v30.1 천둥번개도 비
 
 export class Meteors {
   constructor({ rand = Math.random, first = 20, gap = [35, 110] } = {}) {
@@ -64,7 +64,8 @@ const BANDS = ['#ff6b5e', '#ffa64d', '#ffe46b', '#86d98f', '#62c3ee', '#7387e6',
 export class Rainbow {
   constructor() { this.age = -1; this.life = 0; }
   get on() { return this.age >= 0; }
-  weatherChanged(prev, next, night) { if (wet(prev) && !wet(next) && night < 0.5) this.start(); }
+  weatherChanged(prev, next, night) { if (wet(prev) && !wet(next) && night < 0.5) this.start(); else if (wet(next)) this.leave(); }
+  leave() { if (this.on) this.age = Math.max(this.age, this.life - this.alpha * 10); }   // 다시 비가 오면 그 자리 밝기에서 바로 걷히기 시작한다 (2026-12-24)
   start(life = 75) { this.age = 0; this.life = life; }
   update(dt, night) {
     if (this.age < 0) return;

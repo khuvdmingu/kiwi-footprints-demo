@@ -5,7 +5,8 @@
 //  빈도(정한 값): 섬을 8분 넘게 보고 있을 때부터, 45초마다 한 번 8% — 한 번 나오면 25분 쉼, 같은 장면은 하루 한 번
 //  ctx = { hour, weather, map, night, kiwis(마리), rainbow(무지개 떠 있음), season(행사 id|null) }
 //  ?moment=<id> 면 3초 뒤 그 장면을 바로 (미리 보기)
-import { isRain, isWet } from './wx-kind.js?v=v30.52.0-8e405d0';   // v30.1 천둥번개도 비
+import { isRain, isWet } from './wx-kind.js?v=v30.53.0-44090ec';   // v30.1 천둥번개도 비
+import { keep } from './fresh.js?v=v30.53.0-44090ec';
 
 const water = m => m !== 'zen';
 export const MOMENTS = [
@@ -26,12 +27,14 @@ const today = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.ge
 export class Moments {
   constructor(load, save, rand = Math.random) {
     this.save = save; this.rand = rand;
-    let s = {}; try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
-    this.seen = {}; for (const [k, v] of Object.entries(s.seen || {})) if (MOMENT[k] && v > 0) this.seen[k] = v;
-    this.day = s.day || {};   // { id: '2026-10-24' } 마지막으로 본 날
+    this.disk = keep(load, 'moments', s => this.read(s));
     this.watch = 0; this.next = WARMUP; this.restUntil = 0;
   }
-  store() { this.save(JSON.stringify({ seen: this.seen, day: this.day })); }
+  read(s) {
+    this.seen = {}; for (const [k, v] of Object.entries(s.seen || {})) if (MOMENT[k] && v > 0) this.seen[k] = v;
+    this.day = s.day || {};   // { id: '2026-10-24' } 마지막으로 본 날
+  }
+  store() { this.save(JSON.stringify({ seen: this.seen, day: this.day })); this.disk.mark(); }
   get kinds() { return Object.keys(this.seen).length; }
   // 지금 펼칠 수 있는 장면들
   eligible(ctx, now = new Date()) {
@@ -49,7 +52,7 @@ export class Moments {
   }
   // 실제로 보여 줬을 때
   mark(id, now = new Date()) {
-    this.seen[id] = (this.seen[id] || 0) + 1; this.day[id] = today(now);
+    this.disk.sync(); this.seen[id] = (this.seen[id] || 0) + 1; this.day[id] = today(now);
     this.restUntil = this.watch + REST; this.store();
   }
 }

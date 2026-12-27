@@ -15,3 +15,7 @@ export const SIM_MAPS = {
   hangang: 'wideRiver', 'hot-spring': 'spring', lotus: 'pond', glacier: 'glacier',
   alpine: 'lake', birch: 'lake', hydrangea: 'pond',
 };
+// 있으면 쓰는 판: 물속 돌(<판>-rock25.webp)과 거품 띠(<판>-foam.webp). 없는 장소에서 매번 물어보면 헛 요청과 콘솔 오류가 남는다 (2026-12-28).
+//  그림을 더하거나 빼면 여기도 고친다 (test/painted.test.mjs 가 assets 와 견준다)
+export const ROCK25 = new Set(['plate', 'tall']);
+export const DAY_FOAM = new Set(['plate', 'tall', 'fall', 'fall-tall', 'glacier', 'glacier-tall', 'nz', 'nz-tall', 'oasis', 'oasis-tall', 'alpine-tall', 'birch-tall', 'cherry-tall', 'hydrangea-tall', 'hangang-water-tall', 'hot-spring-water-tall']);

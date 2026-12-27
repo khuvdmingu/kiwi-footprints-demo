@@ -13,9 +13,10 @@
 //  이 파일은 "언제 어디까지 갔고 무슨 일이 있었나"만 정한다. 그리기·소리·사진은 main.js 가 결과를 받아 한다.
 //  기록은 이 기기에만 (localStorage 'voyage' · 'voyageRun').
 
-import { STOCK_PLACES } from './maps-stock.js?v=v30.52.0-8e405d0';
-import { WATER_PLACES } from './maps-water.js?v=v30.52.0-8e405d0';
-import { isWet } from './wx-kind.js?v=v30.52.0-8e405d0';   // v30.1 천둥번개도 비
+import { STOCK_PLACES } from './maps-stock.js?v=v30.53.0-44090ec';
+import { WATER_PLACES } from './maps-water.js?v=v30.53.0-44090ec';
+import { isWet } from './wx-kind.js?v=v30.53.0-44090ec';   // v30.1 천둥번개도 비
+import { keep, rows } from './fresh.js?v=v30.53.0-44090ec';
 
 export const MODES = ['island', 'voyage'];
 export const MODE_NAME = { island: { ko: '섬에서 보기', en: 'Stay on the island' }, voyage: { ko: '항해하기', en: 'Set sail' } };
@@ -97,21 +98,26 @@ export function slotsFor(min, rand) {
   return out.map(f => Math.round(f * min * 60000));   // 항해 시작부터 몇 ms 째(바다 위에서 보낸 시간 기준)
 }
 
+// 깨졌거나 지금 없는 섬으로 가던 항해는 없는 것으로 친다. 그대로 두면 집중 창을 그리다 멈춰 게임이 켜지지 않는다 (2026-12-28)
+const tripOk = r => (r && r.id && PLACES[r.to] && r.dur > 0 && Array.isArray(r.slots) ? { ...r, from: PLACES[r.from] ? r.from : null, crew: Array.isArray(r.crew) ? r.crew : [] } : null);
 export class Voyage {
   constructor(load, save) {
     this.load = load; this.save = save;
-    let s = {};
-    try { s = JSON.parse(load('voyage') || '{}'); } catch (e) { s = {}; }
+    this.disk = keep(load, 'voyage', s => this.read(s));
+    try { this.run = tripOk(JSON.parse(load('voyageRun') || 'null')); } catch (e) { this.run = null; }
+    if (this.run && !(this.run.legStart > 0)) this.run = null;
+  }
+  read(s) {
     this.mode = MODES.includes(s.mode) ? s.mode : 'island';
     this.at = PLACES[s.at] ? s.at : null;          // 마지막으로 닿은 섬 (null = 아직 항해 안 함)
-    this.paused = s.paused || null;                // 멈춘 항해 (바다 위)
-    this.log = Array.isArray(s.log) ? s.log : [];  // 키위의 일기 (도착한 항해만)
+    this.paused = tripOk(s.paused);                // 멈춘 항해 (바다 위)
+    this.log = rows(s.log);  // 키위의 일기 (도착한 항해만)
     this.sailedMs = s.sailedMs || 0;               // 지금까지 바다 위에서 보낸 시간
-    try { this.run = JSON.parse(load('voyageRun') || 'null'); } catch (e) { this.run = null; }
   }
-  store() { this.save('voyage', JSON.stringify({ mode: this.mode, at: this.at, paused: this.paused, log: this.log, sailedMs: this.sailedMs })); }
+  store() { this.save('voyage', JSON.stringify({ mode: this.mode, at: this.at, paused: this.paused, log: this.log, sailedMs: this.sailedMs })); this.disk.mark(); }
   storeRun() { this.save('voyageRun', this.run ? JSON.stringify(this.run) : ''); }
-  setMode(m) { if (MODES.includes(m)) { this.mode = m; this.store(); } }
+  land(id) { this.disk.sync(); this.at = id; this.store(); }   // 배를 타지 않고 다른 섬으로 바로 옮겼을 때
+  setMode(m) { if (MODES.includes(m)) { this.disk.sync(); this.mode = m; this.store(); } }
 
   get active() { return !!this.run; }
   // 바다 위 (항해 중이거나 멈춰 있음) — 이때 main.js 는 섬 대신 바다 장면을 그린다
@@ -120,7 +126,7 @@ export class Voyage {
 
   // 새 항해. 멈춘 항해가 있으면 먼저 resume() 또는 abandon() — 실수로 덮지 않게 false
   start({ from, to, min, reason = '', crew = [], weather = 'clear' }, now = Date.now()) {
-    if (this.run || this.paused || !PLACES[to] || from === to) return false;
+    this.disk.sync(); if (this.run || this.paused || !PLACES[to] || from === to) return false;
     const dur = Math.max(MIN_SAIL, Math.round(min)) * 60000, rand = seeded(now);
     this.run = {
       id: 'v-' + now, from: PLACES[from] ? from : null, to, dur, sailed: 0, legStart: now, legs: 1,
@@ -128,18 +134,18 @@ export class Voyage {
       slots: slotsFor(dur / 60000, rand).map(at => ({ at, r: rand(), t: rand(), kind: null, ts: null, seen: false })),
       avoid: this.log.slice(-RECENT).map(e => e.kind),
     };
-    this.storeRun();
+    this.storeRun(); this.clock = now;
     return true;
   }
   // 멈춘 항해를 남은 바닷길부터 다시
   resume(now = Date.now(), weather) {
-    if (this.run || !this.paused) return false;
+    this.disk.sync(); if (this.run || !this.paused) return false;
     this.run = { ...this.paused, legStart: now, legs: this.paused.legs + 1, weather: weather || this.paused.weather };
-    this.paused = null; this.store(); this.storeRun();
+    this.paused = null; this.store(); this.storeRun(); this.clock = now;
     return true;
   }
   // 멈춘 항해를 접는다 (배는 떠나온 섬으로 돌아간 것으로 — 기록은 남기지 않는다)
-  abandon() { const p = this.paused; this.paused = null; this.store(); return p; }
+  abandon() { this.disk.sync(); const p = this.paused; this.paused = null; this.store(); return p; }
 
   sailed(now = Date.now()) { const r = this.run || this.paused; if (!r) return 0; return Math.min(r.dur, r.sailed + (this.run ? Math.max(0, now - r.legStart) : 0)); }
   left(now = Date.now()) { const r = this.trip; return r ? r.dur - this.sailed(now) : 0; }
@@ -160,6 +166,10 @@ export class Voyage {
   //   → { sights: [새로 지나간 사건], arrived }
   tick(now = Date.now(), ctx = {}) {
     const r = this.run; if (!r) return { sights: [], arrived: false };
+    // 폰 시계를 뒤로 돌렸으면 떠난 시각도 같이 옮겨 하던 데서 이어 간다. 닫아 둔 사이 돌렸으면 얼마나 갔는지 알 수 없어 거기서부터 다시 간다
+    const leg = r.legStart; if (this.clock && now < this.clock - 1000) r.legStart -= this.clock - now;
+    if (r.legStart > now) r.legStart = now;
+    this.clock = now; if (r.legStart !== leg) this.storeRun();
     const s = this.sailed(now), out = [];
     for (const slot of r.slots) {
       if (slot.kind || slot.at > s) continue;
@@ -174,7 +184,7 @@ export class Voyage {
   // 「멈추기」: 여기까지 간 것을 남기고 배는 바다 위에 선다 → 다음 항해 때 이어서
   stop(now = Date.now(), ctx = { visible: true }) {
     if (!this.run) return null;
-    this.tick(now, ctx);   // 멈추기 전에 지나간 사건은 정해 둔다 (멈추기는 화면에서 누르니 기본은 보고 있던 것)
+    this.disk.sync(); this.tick(now, ctx);   // 멈추기 전에 지나간 사건은 정해 둔다 (멈추기는 화면에서 누르니 기본은 보고 있던 것)
     const r = this.run; r.sailed = this.sailed(now); delete r.legStart;
     this.sailedMs += r.sailed - (r.counted || 0); r.counted = r.sailed;
     this.paused = r; this.run = null; this.store(); this.storeRun();
@@ -186,6 +196,9 @@ export class Voyage {
     const r = this.run; if (!r) return null;
     this.tick(now, ctx);
     if (this.sailed(now) < r.dur) return null;
+    const landed = this.tsAt(r.dur);   // 정말 닿은 때 (at 은 열어 본 때: 잠든 사이 닿았으면 다음 날일 수 있다)
+    this.disk.sync(); if (this.paused?.id === r.id) this.paused = null;
+    if (this.log.some(e => e.id === r.id)) { this.run = null; return null; }   // 같은 항해가 다른 창에서 먼저 닿았다: 일기도 바닷길도 한 번만
     this.sailedMs += r.dur - (r.counted || 0);
     const add = (extra && extra(r, this.sailedMs)) || {}, more = Array.isArray(add.lines) ? add.lines : [];
     delete add.lines;
@@ -195,7 +208,7 @@ export class Voyage {
     const kind = pick.kind, lines = DIARY[kind], line = lines[Math.floor((pick.t || 0) * lines.length) % lines.length];
     const place = PLACES[r.to], missed = kind !== 'quiet' && !pick.seen;
     const entry = {
-      id: r.id, at: now, from: r.from, to: r.to, min: Math.round(r.dur / 60000), legs: r.legs, reason: r.reason, crew: r.crew,
+      id: r.id, at: now, landed, from: r.from, to: r.to, min: Math.round(r.dur / 60000), legs: r.legs, reason: r.reason, crew: r.crew,
       kind, seen: !missed, ts: pick.ts || now,
       sights: r.slots.filter(s => s.kind).map(s => ({ kind: s.kind, ts: s.ts, seen: s.seen })),
       text: {
@@ -204,7 +217,7 @@ export class Voyage {
       },
       ...add,
     };
-    if (!this.log.some(e => e.id === entry.id)) { this.log.push(entry); if (this.log.length > MAX_LOG) this.log.splice(0, this.log.length - MAX_LOG); }
+    this.log.push(entry); if (this.log.length > MAX_LOG) this.log.splice(0, this.log.length - MAX_LOG);
     this.at = r.to; this.run = null; this.store(); this.storeRun();
     return entry;
   }

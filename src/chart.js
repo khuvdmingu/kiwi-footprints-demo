@@ -8,25 +8,26 @@
 //  기록은 이 기기에만 (localStorage 'chart'). 항해 기록(voyage.log)은 voyage.js 가 갖고, 여기는 발견·이름만 갖는다.
 //  그리기: 그림 격자(assets/chart-sheet.webp, 4×4)가 있으면 칸을 잘라 쓰고, 없으면 코드로 그린다.
 
-import { fitCell, roundCell } from './sheet.js?v=v30.52.0-8e405d0';
-import { drawCairn } from './build.js?v=v30.52.0-8e405d0';
+import { fitCell, roundCell } from './sheet.js?v=v30.53.0-44090ec';
+import { drawCairn } from './build.js?v=v30.53.0-44090ec';
+import { keep } from './fresh.js?v=v30.53.0-44090ec';
 
-export const SHEET = 'chart-sheet.webp?v=v30.52.0-8e405d0';
+export const SHEET = 'chart-sheet.webp?v=v30.53.0-44090ec';
 // v28.19 해도 그림 B (사용자 2026-10-24 비교 페이지에서 고름): 양피지 종이(나침반 포함) + 새 아이콘 격자 4×4
 //  새 격자 칸: 1행 화산·폭포 절벽·거북·등대 / 2행 환초·쌍둥이·빙산·떠 있는 꽃섬 / 3행 고래 꼬리·바다뱀·난파선·병 / 4행 X·닻·별 항로·바람 구름
 //  그림 칸이 없던 섬·바다 표시만 새 칸으로 (나머지는 지금 격자 그대로)
 // v28.20 격자 칸이 없는 큰 섬은 낱장 그림 (Codex 그림, 흰 바탕을 뺀 투명 webp)
-import { STOCK_PLACES, STOCK_IDS } from './maps-stock.js?v=v30.52.0-8e405d0';
-import { WATER_PLACES, WATER_IDS } from './maps-water.js?v=v30.52.0-8e405d0';
-export const BIG_ART = { cherry: 'chart-isle-cherry.webp?v=v30.52.0-8e405d0', oasis: 'chart-isle-oasis.webp?v=v30.52.0-8e405d0',
+import { STOCK_PLACES, STOCK_IDS } from './maps-stock.js?v=v30.53.0-44090ec';
+import { WATER_PLACES, WATER_IDS } from './maps-water.js?v=v30.53.0-44090ec';
+export const BIG_ART = { cherry: 'chart-isle-cherry.webp?v=v30.53.0-44090ec', oasis: 'chart-isle-oasis.webp?v=v30.53.0-44090ec',
   // 2026-11-22 (사용자 「그려」): 다른 섬 그림을 빌려 쓰던 물 장소 5곳(isleLike)의 전용 해도 섬 — 해도를 확대해 이름표가 뜨자 한강(은행나무 그림)은
   //  이름과 그림이 어긋나고 나머지는 같은 섬이 둘씩 보였다. Codex 가 장소 판을 보고 그린 한 장(stock/chart-isles-water)에서 잘라 냄 · 밤(-night) · 옛 해도(-map) 도 같이
-  'hydrangea-cove': 'chart-isle-hydrangea-cove.webp?v=v30.52.0-8e405d0', 'hot-spring': 'chart-isle-hot-spring.webp?v=v30.52.0-8e405d0', hangang: 'chart-isle-hangang.webp?v=v30.52.0-8e405d0',
-  'bamboo-bay': 'chart-isle-bamboo-bay.webp?v=v30.52.0-8e405d0', 'lavender-sandbar': 'chart-isle-lavender-sandbar.webp?v=v30.52.0-8e405d0' };
+  'hydrangea-cove': 'chart-isle-hydrangea-cove.webp?v=v30.53.0-44090ec', 'hot-spring': 'chart-isle-hot-spring.webp?v=v30.53.0-44090ec', hangang: 'chart-isle-hangang.webp?v=v30.53.0-44090ec',
+  'bamboo-bay': 'chart-isle-bamboo-bay.webp?v=v30.53.0-44090ec', 'lavender-sandbar': 'chart-isle-lavender-sandbar.webp?v=v30.53.0-44090ec' };
 // v29.4 재고 새 장소 24곳의 해도 섬 그림 (Codex 그림, 4×4 격자 두 장 — 위 세 줄에 12곳씩, STOCK_PLACES 순서). 못 읽으면 코드 그림
-export const STOCK_ISLE_SHEETS = ['chart-isles-a.webp?v=v30.52.0-8e405d0', 'chart-isles-b.webp?v=v30.52.0-8e405d0'];
+export const STOCK_ISLE_SHEETS = ['chart-isles-a.webp?v=v30.53.0-44090ec', 'chart-isles-b.webp?v=v30.53.0-44090ec'];
 export const stockIsleCell = id => { const motif = WATER_PLACES.find(p => p.id === id)?.isleLike || id; const i = STOCK_PLACES.findIndex(p => p.id === motif); return i < 0 ? null : { sheet: Math.floor(i / 12), cell: i % 12 }; };
-export const CHART_B = { paper: 'chart-paper.webp?v=v30.52.0-8e405d0', sheet: 'chart-sheet-2.webp?v=v30.52.0-8e405d0',
+export const CHART_B = { paper: 'chart-paper.webp?v=v30.53.0-44090ec', sheet: 'chart-sheet-2.webp?v=v30.53.0-44090ec',
   islet: { 'i-twin': 5, 'i-lantern': 3, 'i-turtle': 2, 'i-end': 6, 'i-steam': 0, 'i-falls': 1, 'i-float': 7 },
   spot: { 's-reef': 4, 's-current': 15, 's-whale': 8, 's-wreck': 10, 's-bottle': 11 } };
 //  v30.21 (2026-11-22) 그려 두고 안 쓰던 칸: 0 화산 · 1 폭포 절벽 · 7 떠 있는 꽃섬 → 작은 섬, 10 난파선 · 11 병 → 바다 위의 곳.
@@ -110,37 +111,38 @@ export function placeOnRoute(from, to, seed, taken = []) {
 export class Chart {
   constructor(load, save) {
     this.save = save;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
+    this.disk = keep(load, 'chart', s => this.read(s));
+    if (this.moved) this.store();
+  }
+  read(s) {
     // found: { id: { x, y, at, route, nm } } · names: { id: '사용자가 지은 이름' }
     this.found = {}; for (const [id, v] of Object.entries(s.found || {})) if ((ISLET[id] || SPOT[id]) && v && isFinite(v.x)) this.found[id] = v;
     // 예전에 나침반 밑에 놓인 곳은 같은 항로 옆 다른 자리로 옮긴다 (한 번 옮기면 저장되어 그 뒤로 그대로)
-    let moved = false;
+    this.moved = false;
     for (const [id, v] of Object.entries(this.found)) {
       if (!inCompass(v)) continue;
       const [a, b] = String(v.route || '').split('~');
       Object.assign(v, placeOnRoute(BIG[a] ? a : 'beach', BIG[b] ? b : 'nz', hash(id + v.route), Object.values(this.found).filter(o => o !== v)));
-      moved = true;
+      this.moved = true;
     }
     this.names = {}; for (const [id, v] of Object.entries(s.names || {})) if (ISLET[id] && typeof v === 'string') this.names[id] = v.slice(0, 16);
     this.bonus = Math.max(0, +s.bonus || 0);   // 해리 덤 (병 속 지도 조각 — fishing.js)
-    if (moved) this.store();
   }
-  store() { this.save(JSON.stringify({ found: this.found, names: this.names, bonus: this.bonus })); }
+  store() { this.save(JSON.stringify({ found: this.found, names: this.names, bonus: this.bonus })); this.disk.mark(); }
   has(id) { return !!this.found[id]; }
   // v29.4.7 (사용자 「이름은 알아서 지어져 있고, 원하면 눌러서 바꾸기」): 작은 섬의 기본 이름 = 그 섬을 찾은 항해의 집중 작업명, 없으면 미리 정한 이름(ko)
   autoName(id) { const t = String(this.found[id]?.task || '').trim(); return ISLET[id] && t ? t.slice(0, 16) : (ISLET[id]?.ko || SPOT[id]?.ko || ''); }
   name(id) { return this.names[id] || this.autoName(id); }
-  rename(id, text) { const t = String(text || '').trim().slice(0, 16); if (!ISLET[id]) return; if (t) this.names[id] = t; else delete this.names[id]; this.store(); }
+  rename(id, text) { const t = String(text || '').trim().slice(0, 16); if (!ISLET[id]) return; this.disk.sync(); if (t) this.names[id] = t; else delete this.names[id]; this.store(); }
   named(id) { return !!this.names[id]; }
   // 지도 조각: 해리 덤 (다음 섬이 조금 빨리 나온다)
-  addBonus(nm) { this.bonus = Math.round((this.bonus + nm) * 10) / 10; this.store(); }
+  addBonus(nm) { this.disk.sync(); this.bonus = Math.round((this.bonus + nm) * 10) / 10; this.store(); }
   // 지금까지 해리(바다 위 시간 + 덤) — 안개를 걷는 기준
   total(sailedMs) { return Math.round((toNm(sailedMs) + this.bonus) * 10) / 10; }
 
   // 항해가 끝날 때 한 번: 문턱을 넘은 곳을 이 항로 옆에 놓는다 → [{ id, kind }] (새로 찾은 것)
   discover(sailedMs, trip, now = Date.now()) {
-    const nmv = this.total(sailedMs), out = [], taken = Object.values(this.found);
+    this.disk.sync(); const nmv = this.total(sailedMs), out = [], taken = Object.values(this.found);
     for (const p of [...ISLETS, ...SPOTS]) {
       if (this.found[p.id] || p.need > nmv) continue;
       const pos = placeOnRoute(trip.from || 'beach', trip.to, hash(p.id + trip.id), taken);

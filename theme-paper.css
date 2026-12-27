@@ -60,6 +60,7 @@ html[data-ui="paper"] #caption {
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 html[data-ui="paper"] #caption .main { font-family: var(--pp-hand); font-size: clamp(19px, 4.6vw, 24px); }
+html[data-ui="paper"] #caption.pic .main { font-size: calc(var(--k-fs-xl) + 1px); line-height: 1.3; }
 
 /* 입력창 안내 글: 모래 위에 연필로 쓴 듯 */
 

@@ -62,7 +62,7 @@ body.dressing #breathOffer { display: none; }
 .views .pick span { font-size: var(--k-fs-s); font-weight: 600; white-space: nowrap; }
 .views .pick[aria-pressed="true"] { background: var(--sand); color: #2a2016; border-color: transparent; }
 button.wide span { font-weight: 600; } button.wide small { opacity: 0.65; }
-body.say-off #say { display: none !important; }
+body.say-off:not(.asking) #say { display: none !important; }   /* .asking = 질문, 끝말잇기, 초성 맞히기: 대답할 칸은 숨겨 두었어도 보인다 */
 
 /* 창 투명도: --win-a = 바탕 불투명도 (shell.js 가 설정 › 화면 막대로 정함) */
 html:not([data-ui="paper"]) :is(#settings, .basket, .wardrobe, #focusPanel) { background: rgba(20, 47, 73, var(--win-a, 0.78)); }
@@ -192,11 +192,29 @@ html[data-ui="paper"] :is(#wardBtn, #toWardSound) svg { background-position: 100
 html[data-ui="paper"] :is(#modeBtn[data-mode="watch"] svg, svg[data-ico="m-watch"]) { background-image: url("../../assets/icons-paper-b.webp"); background-position: 100% 0%; }   /* 종이 쌍안경 */
 /* 파도로 지우기 (2026-11-30 사용자 「새로 만들자 — 코덱스」): 칠한 그림 한 장 — 파도가 모래 위 발자국을 덮으며 지운다. 전엔 칠한 그림이 없어 선 아이콘(청록 선)을 그대로 보였다.
  *  원본: Codex 2×2 시안의 왼쪽 위(아이콘 넷째 장 icons-paper-d 와 같은 그림체), 흰 바탕을 가장자리에서 이어진 밝은 칸만 투명하게 따서 256 정사각 */
+html[data-ui="paper"] :is(#modeBtn[data-mode="quiz"] svg, #picker svg[data-ico="m-quiz"]) { background-image: url("../../assets/icon-paper-quiz.webp"); background-size: 100% 100%; background-position: center; }
+html[data-ui="paper"] #picker svg[data-ico="m-card"] { background-image: url("../../assets/icon-paper-card.webp"); background-size: 100% 100%; background-position: center; }
 html[data-ui="paper"] #picker svg[data-ico="m-wash"] { background-image: url("../../assets/icon-paper-wash.webp"); background-size: 100% 100%; background-position: center; }
-/* 글 모드 응원(하트): 칠한 그림이 아직 없어 종이 테마에서도 선 그림을 주황 도장색으로 보인다 (그림이 생기면 m-watch 처럼 배경으로) */
+/* 2026-12-27 새 글 모드와 편지 쓰기, 응원: 칠한 그림 한 장(icons-paper-e, 4×2 칸, Codex). 모던은 선 그림 그대로 */
+#modeBtn[data-mode="draw"] .m-draw { display: inline; }
+#modeBtn[data-mode="ask"] .m-ask { display: inline; }
+#modeBtn[data-mode="chain"] .m-chain { display: inline; }
+#modeBtn[data-mode="quiz"] .m-quiz { display: inline; }
+#modeBtn[data-mode="day"] .m-day { display: inline; }
+#modeBtn[data-mode="poem"] .m-poem { display: inline; }
+#modeBtn[data-mode="native"] .m-native { display: inline; }
+#modeBtn[data-mode="pic"] .m-pic { display: inline; }
 #modeBtn[data-mode="cheer"] .m-cheer { display: inline; }
-html[data-ui="paper"] :is(#modeBtn[data-mode="cheer"] svg, svg[data-ico="m-cheer"]) { background: none; }
-html[data-ui="paper"] :is(#modeBtn[data-mode="cheer"] svg > .m-cheer, svg[data-ico="m-cheer"] > *) { visibility: visible; stroke: var(--k-accent); }
+html[data-ui="paper"] :is(#modeBtn:is([data-mode="draw"], [data-mode="ask"], [data-mode="chain"], [data-mode="day"], [data-mode="poem"], [data-mode="native"], [data-mode="cheer"]) svg, #picker svg:is([data-ico="m-draw"], [data-ico="m-ask"], [data-ico="m-chain"], [data-ico="m-letter"], [data-ico="m-day"], [data-ico="m-poem"], [data-ico="m-native"], [data-ico="m-cheer"])) { background-image: url("../../assets/icons-paper-e.webp"); background-size: 400% 200%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="draw"] svg, #picker svg[data-ico="m-draw"]) { background-position: 0% 0%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="ask"] svg, #picker svg[data-ico="m-ask"]) { background-position: 33.333% 0%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="chain"] svg, #picker svg[data-ico="m-chain"]) { background-position: 66.667% 0%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="letter"] svg, #picker svg[data-ico="m-letter"]) { background-position: 100% 0%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="day"] svg, #picker svg[data-ico="m-day"]) { background-position: 0% 100%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="poem"] svg, #picker svg[data-ico="m-poem"]) { background-position: 33.333% 100%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="native"] svg, #picker svg[data-ico="m-native"]) { background-position: 66.667% 100%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="cheer"] svg, #picker svg[data-ico="m-cheer"]) { background-position: 100% 100%; }
+html[data-ui="paper"] :is(#modeBtn[data-mode="pic"] svg, #picker svg[data-ico="m-pic"]) { background-image: url("../../assets/icon-paper-pic.webp"); background-size: 100% 100%; background-position: center; }   /* 나무 액자 속 고래 (Codex, 한 칸) */
 /* 구경 중엔 입력 칸·자막을 숨긴다 */
 body.watching #say, body.watching #caption { display: none !important; }
 

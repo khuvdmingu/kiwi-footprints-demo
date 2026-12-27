@@ -7,13 +7,9 @@
 //  기간이 아니어도 주소 ?season=xmas|seollal|spring|summer 로 미리 볼 수 있다 (?season=0 이면 기간에도 끔).
 //  기간은 정한 값(사실 아님): 크리스마스 12-15~12-26 · 설날 = 음력 1월 1일 앞 3일 ~ 뒤 4일 · 봄 04-01~04-14 · 여름 07-25~08-15
 
-// 설날: 브라우저 음력 달력(Intl 'chinese')으로 그해 음력 1월 1일을 찾는다 — 없으면(옛 브라우저) 설날만 꺼진다
-const LUNAR = (() => { try { return new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Seoul' }); } catch (e) { return null; } })();
-export function isLunarNewYear(d) {
-  if (!LUNAR) return false;
-  const p = LUNAR.formatToParts(d), m = p.find(x => x.type === 'month')?.value, day = p.find(x => x.type === 'day')?.value;
-  return m === '1' && day === '1';
-}
+// 설날: 글 모드 「날짜」와 같은 우리 음력(day.js)으로 찾는다. 중국 음력과 하루 다른 해가 있다(2028년). 그 달력이 없는 옛 브라우저에서는 설날만 꺼진다
+import { lunarOf } from './day.js?v=v30.53.0-44090ec';
+export const isLunarNewYear = d => lunarOf(d) === '1-1';
 function nearSeollal(now) {
   for (let off = -4; off <= 3; off++) { const d = new Date(now); d.setDate(d.getDate() + off); if (isLunarNewYear(d)) return true; }
   return false;
@@ -75,24 +71,35 @@ export function pickSeason(now = new Date(), q = null) {
 const WARM = { gold: [255, 190, 90], red: [255, 110, 70], pink: [255, 150, 190] };
 
 export class Season {
-  constructor(id) { this.id = id; this.s = id ? SEASONS[id] : null; this.im = {}; this.t = 0; }
+  constructor(id) { this.im = {}; this.t = 0; this.set(id); }
+  set(id) { this.id = id; this.s = id ? SEASONS[id] : null; }
   get on() { return !!this.s; }
   load(base = 'assets/') {
     if (!this.s) return;
     const ks = new Set([...this.s.props.map(p => p.k), ...(this.s.sea ? [this.s.sea.k] : [])]);
-    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.52.0-8e405d0'; }
+    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.53.0-44090ec'; }
   }
   update(dt) { if (this.s) this.t += dt; }
 
-  // 숲 가장자리 (할로윈 drawIsland 와 같은 자리 계산)
-  drawIsland(ctx, beach, night) {
-    if (!this.s) return;
-    const { W, H } = beach, S = Math.min(W, H), t = this.t;
+  // 장식이 서는 자리 [{ p, im, x, y(바닥), w, h }] — 그리기와 쪽지 자리(main.js groundSlots)가 같이 쓴다
+  spots(beach, plate = null) {
+    if (!this.s) return [];
+    const { W, H } = beach, S = Math.min(W, H), out = [];
     for (const p of this.s.props) {
-      if (p.nightOnly && night < 0.3) continue;
       const im = this.im[p.k]; if (!im) continue;
-      const x = W * p.x, y = beach.grass(x) + S * 0.05, h = S * p.h, w = h * im.width / im.height;
-      if (!isFinite(x) || !isFinite(y)) continue;
+      const x = W * p.x, h = S * p.h, w = h * im.width / im.height, y0 = (beach.standAt?.(x) ?? beach.grass(x)) + S * 0.05;
+      const y = Math.min(y0 + S * 0.09, Math.max(y0, plate?.clearOfLeaves?.(x, w, h) ?? y0));
+      if (isFinite(x) && isFinite(y)) out.push({ p, im, x, y, w, h });
+    }
+    return out;
+  }
+
+  // 숲 가장자리 (할로윈 drawIsland 와 같은 자리 계산)
+  //  2026-12-24 풀이 깊게 내려온 곳(고산·온천·수국 연못…)에서 눈사람 머리가 잎에 가려졌다 → 가려지는 만큼만 앞으로 (많아야 화면 짧은 변의 9%)
+  drawIsland(ctx, beach, night, plate = null) {
+    const t = this.t;
+    for (const { p, im, x, y, w, h } of this.spots(beach, plate)) {
+      if (p.nightOnly && night < 0.3) continue;
       ctx.fillStyle = 'rgba(40,30,20,0.16)'; ctx.beginPath(); ctx.ellipse(x, y, w * 0.42, h * 0.08, 0, 0, 6.29); ctx.fill();
       ctx.drawImage(im, x - w / 2, y - h, w, h);
       if (p.glow && night > 0.15) glow(ctx, x, y - h * p.glow, h * 1.3, night, t + p.x * 7, p.warm);

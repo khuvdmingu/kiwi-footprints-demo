@@ -8,8 +8,10 @@
 //  · 휴대폰 부담: 발자국 층을 따로 그려 두고, 발자국이 늘거나 진하기가 바뀔 때만(16단계) 다시 그린다.
 //  그림을 아직 못 읽었으면 beach.js 의 예전 선 발자국이 그대로 쓰인다.
 
+import { PHOTO_PRINT } from './tokens.js?v=v30.53.0-44090ec';
+
 const CELL = 160, COLS = 4, FIT = 0.92;   // 칸 크기 · 칸 열 수 · 발자국이 칸에서 차지하는 비율(긴 변)
-const SHEETS = { kiwi: 'prints-kiwi-dark.webp?v=v30.52.0-8e405d0', a: 'prints-guests-a-dark.webp?v=v30.52.0-8e405d0', b: 'prints-guests-b-dark.webp?v=v30.52.0-8e405d0' };
+const SHEETS = { kiwi: 'prints-kiwi-dark.webp?v=v30.53.0-44090ec', a: 'prints-guests-a-dark.webp?v=v30.53.0-44090ec', b: 'prints-guests-b-dark.webp?v=v30.53.0-44090ec' };
 // 손님 → [격자, 칸, 크기(f 배), 뒤집기]. 크기는 발자국 묶음 하나의 긴 변 · 뒤집기 1 = 그림의 발끝이 아래(물갈퀴 둘)
 export const GUEST_STAMP = {
   gull: ['a', 0, 2.0, 1], crab: ['a', 1, 2.2], weka: ['a', 2, 2.2], hedgehog: ['a', 3, 1.7], duck: ['a', 4, 2.0, 1],
@@ -25,6 +27,7 @@ const GROUND = {
   gravel: { dark: [72, 66, 58], lit: [255, 250, 240] },
 };
 const NIGHT = { dark: [44, 56, 92], lit: [150, 172, 215] };   // 밤 그늘은 검정이 아니라 달빛 아래 푸른 그늘
+const MOONLIT = { dark: PHOTO_PRINT.edge.slice(0, 3), lit: PHOTO_PRINT.shadow.slice(0, 3) };   // 밤 사진의 글씨: 어두운 모래에서 읽히게 밝은 발자국 + 푸른 그늘 (2026-12-27, v28.13 부터 빠져 있던 것)
 const TINT_KEEP = 4;   // 칠한 격자를 몇 벌까지 둘지 — 한 번 그리는 데 2벌(그늘·턱), 바로 전 단계 2벌
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
@@ -43,8 +46,8 @@ export class Stamps {
   // 그늘·턱 색으로 칠한 격자 (바닥 × 밤 8단계 × 그늘/턱 — 해 질 녘에 몇 번만 새로 칠한다)
   //  (2026-11-22) 최근에 쓴 몇 벌만 둔다 — 한 벌이 격자 3장(약 3.6MB)인데 예전엔 24벌이 찰 때까지 비우지 않아
   //   해 질 녘·새벽을 지나면(밤 8단계 × 그늘/턱) 60MB 넘게 쌓였다. 다시 칠한 것은 같은 명령이라 그림은 같다.
-  tinted(ground, nq, which) {
-    const key = `${ground}|${nq}|${which}`;
+  tinted(ground, nq, which, moonlit = false) {
+    const key = `${ground}|${nq}|${which}${moonlit ? '|moon' : ''}`;
     let t = this.tints.get(key);
     if (t) { this.tints.delete(key); this.tints.set(key, t); return t; }   // 가장 최근 것으로
     while (this.tints.size >= TINT_KEEP) {
@@ -52,7 +55,7 @@ export class Stamps {
       this.tints.delete(old);
       for (const cv of Object.values(set)) { cv.width = 0; cv.height = 0; }   // 캔버스 메모리를 바로 돌려준다
     }
-    const rgb = mix(GROUND[ground][which], NIGHT[which], nq * (which === 'dark' ? 0.75 : 1));
+    const rgb = moonlit ? MOONLIT[which] : mix(GROUND[ground][which], NIGHT[which], nq * (which === 'dark' ? 0.75 : 1));
     t = {};
     for (const [k, im] of Object.entries(this.src)) {
       const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
@@ -89,20 +92,33 @@ export class Stamps {
     const sig = `${h}|${ground}|${nq}|${cv.width}x${cv.height}|${T.a},${T.b},${T.c},${T.d},${T.e},${T.f}`;
     const L = this.layer ||= document.createElement('canvas');
     if (this.sig !== sig) {
-      if (L.width !== cv.width || L.height !== cv.height) { L.width = cv.width; L.height = cv.height; }
-      const c = L.getContext('2d');
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, L.width, L.height);
+      const c = L.getContext('2d'), old = this.box; c.setTransform(1, 0, 0, 1, 0, 0);
+      if (L.width !== cv.width || L.height !== cv.height) { L.width = cv.width; L.height = cv.height; } else if (old) c.clearRect(old.x, old.y, old.w, old.h);
+      this.box = this.bounds(T, beach, L.width, L.height);
       this.paint(c, T, beach, ground, nq, false);
       this.sig = sig;
     }
-    if (!L.width || !L.height) return;   // v28.14 화면 크기가 0인 순간(항해로 넘어갈 때) — 그릴 것이 없다
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, 0, 0); ctx.restore();
+    const b = this.box; if (!b || !L.width || !L.height) return;   // v28.14 화면 크기가 0인 순간(항해로 넘어갈 때) — 그릴 것이 없다
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); ctx.restore();
+  }
+  // 발자국이 있는 네모(기기 픽셀, 정수). 층은 화면만 한데 발자국은 모래에만 있어, 이 네모만 지우고 붙인다. 밖은 어차피 투명하다 (2026-12-28)
+  bounds(T, beach, W, H) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const k = Math.hypot(T.a, T.b, T.c, T.d), u = beach.u || 1;
+    for (const p of beach.prints) {
+      if (!(p.alpha > 0.01)) continue;
+      const st = this.stampOf(p), x = p.x + st.fx, y = p.y + st.fy, m = (st.size * 0.75 + Math.max(0.6 * u, p.f * 0.09) * 1.6) * k + 2;   // 돌려 찍은 칸의 대각선 + 턱이 비켜 선 만큼
+      const X = T.a * x + T.c * y + T.e, Y = T.b * x + T.d * y + T.f;
+      if (X - m < x0) x0 = X - m; if (Y - m < y0) y0 = Y - m; if (X + m > x1) x1 = X + m; if (Y + m > y1) y1 = Y + m;
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+    return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
   }
   // 층을 놓아준다 (창 크기를 바꾸거나 메모리가 모자랄 때)
-  release() { if (this.layer) { this.layer.width = 1; this.layer.height = 1; } this.sig = ''; }
+  release() { if (this.layer) { this.layer.width = 1; this.layer.height = 1; } this.sig = ''; this.box = null; }
 
   paint(c, T, beach, ground, nq, lettersOnly) {
-    const dark = this.tinted(ground, nq, 'dark'), lit = this.tinted(ground, nq, 'lit');
+    const moon = lettersOnly && ground !== 'snow' && nq > 0.5;
+    const dark = this.tinted(ground, nq, 'dark', moon), lit = this.tinted(ground, nq, 'lit', moon);
     const litA = 0.75 * (1 - 0.55 * nq), u = beach.u || 1;
     const list = beach.prints;
     for (const pass of [0, 1]) {   // 0 = 턱(밝게, 오른쪽 아래로 비켜) · 1 = 그늘

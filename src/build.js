@@ -8,8 +8,9 @@
 //  그림: assets/catch-sheet.webp 의 10~15 칸 (fishing.js 와 같은 장). 없으면 코드 그림.
 //  기록은 이 기기에만 (localStorage 'builds').
 
-import { standCell } from './sheet.js?v=v30.52.0-8e405d0';
-import { MAPS } from './maps.js?v=v30.52.0-8e405d0';
+import { standCell } from './sheet.js?v=v30.53.0-44090ec';
+import { MAPS } from './maps.js?v=v30.53.0-44090ec';
+import { keep } from './fresh.js?v=v30.53.0-44090ec';
 
 export const BUILDS = [
   { id: 'flag', min: 15, cell: 10, ko: '돌탑', note: '다시 닿을 때마다 작은 돌을 얹는 자리.', x: 0.17, h: 0.095 },
@@ -52,18 +53,19 @@ export const buildFor = (b, map) => (VARIANTS[map]?.[b.id] ? { ...b, ...VARIANTS
 export class Builds {
   constructor(load, save) {
     this.save = save;
-    let s = {};
-    try { s = JSON.parse(load() || '{}'); } catch (e) { s = {}; }
+    this.disk = keep(load, 'builds', s => this.read(s));
+  }
+  read(s) {
     this.m = {}; for (const [k, v] of Object.entries(s.m || {})) if (v > 0) this.m[k] = Math.round(v);
     this.fresh = s.fresh || {};   // 새로 다 지은 것 (처음 보일 때 뿅 하고 서는 효과용) { map: id }
   }
-  store() { this.save(JSON.stringify({ m: this.m, fresh: this.fresh })); }
+  store() { this.save(JSON.stringify({ m: this.m, fresh: this.fresh })); this.disk.mark(); }
   minutes(map) { return this.m[map] || 0; }
   level(map) { const m = this.minutes(map); return BUILDS.filter(b => m >= b.min).length; }
   // 공사 더하기 → 새로 다 지은 것 [build]
   add(map, min) {
     if (!map || !(min > 0)) return [];
-    const was = this.level(map); this.m[map] = this.minutes(map) + Math.round(min);
+    this.disk.sync(); const was = this.level(map); this.m[map] = this.minutes(map) + Math.round(min);
     const done = BUILDS.slice(was, this.level(map)).map(b => buildFor(b, map));
     if (done.length) this.fresh[map] = done[done.length - 1].id;
     this.store();
@@ -75,7 +77,7 @@ export class Builds {
     const b = buildFor(BUILDS[i], map), from = i ? BUILDS[i - 1].min : 0;
     return { build: b, left: b.min - m, frac: (m - from) / (b.min - from) };
   }
-  seenFresh(map) { if (this.fresh[map]) { delete this.fresh[map]; this.store(); } }
+  seenFresh(map) { this.disk.sync(); if (this.fresh[map]) { delete this.fresh[map]; this.store(); } }
 }
 
 // 공사 안내 한 줄 ("오두막까지 37분")
@@ -84,12 +86,18 @@ export function nextText(builds, map) {
   return `${n.build.ko}까지 ${n.left}분`;
 }
 
+// 지은 것이 차지한 자리 [{ x, w }] — 배경 소품(place-props.js)이 비켜 서는 데 쓴다
+export function buildSpots(beach, map, level) {
+  const S = Math.min(beach.W, beach.H);
+  return BUILDS.slice(0, level).map(b0 => { const b = buildFor(b0, map); return { x: beach.W * b.x, w: S * b.h * 0.9 }; });
+}
+
 // 섬 위에 그리기 (main.js draw — 물가 물건 다음, 키위 그림자 앞). pop = { id, t0 } 새로 선 것의 뿅 효과
 export function drawBuilds(ctx, beach, map, level, sheets, night = 0, pop = null, visits = 0) {
   if (!level) return;
   const { W, H, t } = beach, S = Math.min(W, H);
   for (let i = 0; i < level; i++) {
-    const b = buildFor(BUILDS[i], map), x = W * b.x, y = beach.grass(x) + S * 0.055, h = S * b.h;   // 숲 가장자리보다 조금 앞(잎 그늘에 꼭대기가 묻히지 않게)
+    const b = buildFor(BUILDS[i], map), x = W * b.x, y = (beach.standAt?.(x) ?? beach.grass(x)) + S * 0.055, h = S * b.h;   // 숲 가장자리보다 조금 앞(잎 그늘에 꼭대기가 묻히지 않게)
     if (!isFinite(x) || !isFinite(y) || !(h > 0)) continue;   // 판을 읽는 중·창 크기를 바꾸는 순간엔 숲 가장자리가 아직 없다
     let k = 1; if (pop && pop.id === b.id) { const a = (t - pop.t0) / 0.6; k = a >= 1 ? 1 : Math.max(0, a) < 0.7 ? Math.max(0.01, a / 0.7 * 1.12) : 1.12 - (a - 0.7) / 0.3 * 0.12; }
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);

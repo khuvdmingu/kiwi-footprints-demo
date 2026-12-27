@@ -30,6 +30,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
    페이지 전체를 manipulation(끌기·핀치만, 더블 터치 확대 없음)으로 둔다 — 핀치 확대·확대 중 옮기기는 그대로.
    글자 더블 터치는 단어 선택 손잡이가 떴다 사라지며 깜빡였다 → 게임 화면 글자는 선택하지 않는다(입력칸은 된다) */
 html, body { touch-action: manipulation; }
+/* 창 위를 옆으로 쓸면 크롬이 「뒤로 가기」로 알아듣고 앞 페이지로 나갔다 (2026-12-27 확인: 고르기 창, 설정, 바구니, 꾸미기, 떠나기, 카드) → 창은 위아래로만 끌린다.
+   옆으로 넘기는 줄(.k-strip)은 제 스크롤이라 그대로 넘어간다 */
+body:not(.zoomed) :is(.k-win, .k-win-body, .k-pop, .k-pop .body, .k-pick-list, .k-modal--center, .k-modal--center .k-dialog, .k-modal--center .card, .k-modal--reading) { touch-action: pan-y pinch-zoom; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* 기울인 시점에서 가장자리가 비어도 어색하지 않게: 위는 숲, 아래는 깊은 바다 */
@@ -104,7 +107,7 @@ body.info-open #say { opacity: 0; pointer-events: none; }
 /* 화면 정리(v18.5): 그림만 남긴다 — 다시 보이기 버튼은 누르거나 움직일 때만 잠깐 희미하게 (글 모드 캡션·열어 본 카드는 그대로) */
 #hideBtn .ui-show, body.clean #hideBtn .ui-hide { display: none; }
 body.clean #hideBtn .ui-show { display: inline; }
-body.clean .corner > :not(#hideBtn), body.clean #say, body.clean #toast, body.clean #focusHud, body.clean .uiWindow, body.clean #basket, body.clean #mixer, body.clean #focusPanel, body.clean #info { display: none !important; }
+body.clean .corner > :not(#hideBtn), body.clean:not(.auto-clean.asking) #say, body.clean:not(.auto-clean.asking) #toast, body.clean #focusHud, body.clean .uiWindow, body.clean #basket, body.clean #mixer, body.clean #focusPanel, body.clean #info { display: none !important; }
 /* v26.2: 정리하고 3초 뒤엔 아예 안 보인다 — 화면(그 근처 포함)을 누르면 3초 동안 다시. html 을 붙여 종이 테마의 .corner 투명도(0.95)보다 앞서게,
    :hover 는 마우스에서만(폰은 누른 자리에 hover 가 남아 버튼이 계속 보였다) */
 html body.clean .corner { opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease); }
@@ -136,7 +139,17 @@ body[data-view="top"] #viewBtn .v-top, body[data-view="diorama"] #viewBtn .v-dio
 #caption .main { font-size: clamp(16px, 4vw, 20px); font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; }
 #caption .sub { margin-top: 2px; font-size: 12.5px; opacity: 0.7; letter-spacing: 0.03em; }
 #caption .sub:empty { display: none; }
-body.typing #caption, body.info-open #caption { opacity: 0; }
+/* 뜻 그림이 있는 풀이(우리말): 그림엽서처럼 그림 아래에 글. 낮은 화면에서는 그림 옆에 글 */
+#caption.pic { width: min(66vw, 248px); padding: 8px 8px 12px; }
+#caption img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--k-r-s); margin-bottom: 8px; filter: brightness(calc(1 - 0.2 * var(--k-night, 0))); }
+#caption img[hidden] { display: none; }
+#caption.pic .main { font-size: var(--k-fs-xl); line-height: 1.35; text-wrap: balance; }
+@media (max-height: 760px) {
+  #caption.pic { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; align-content: center; width: min(88vw, 360px); padding: 8px 12px 8px 8px; text-align: left; }
+  #caption.pic img { grid-row: 1 / 3; margin: 0; align-self: center; }
+  #caption.pic .main { align-self: end; } #caption.pic .sub { align-self: start; }
+}
+body.typing:not(.asking) #caption, body.info-open #caption { opacity: 0; }   /* 질문, 끝말잇기, 초성 맞히기는 치는 동안에도 문제를 볼 수 있게 */
 
 /* 소리 믹서 */
 #mixer { position: fixed; z-index: 25; top: calc(var(--top) + var(--tap) + 8px); right: max(16px, env(safe-area-inset-right));

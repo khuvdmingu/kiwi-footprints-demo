@@ -4,19 +4,230 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="theme-color" content="#24563A" />   <!-- v29.20 상태 표시줄이 남는 기기에선 풍경 맨 위(숲) 색으로 이어지게 -->
-  <title>발자국 한글 · Kiwi Footprints</title>
+  <title>발자국 한글, Kiwi Footprints</title>
   <meta name="description" content="밝은 열대 해변, 날지 못하는 키위들이 천천히 걸어 나와 발자국으로 글씨를 쓰고 파도가 지웁니다. 켜 두고 감상하는 작은 인터랙티브 공간." />
   <!-- v30.37 3D 그래픽(설정 › 화면)이 three.js 를 읽을 때 쓰는 주소 지도. 켜기 전에는 아무것도 받지 않는다 -->
   <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
-  <link rel="stylesheet" href="style.css?v=v30.52.0-8e405d0" />
-  <link rel="stylesheet" href="memos.css?v=v30.52.0-8e405d0" />
-  <link rel="stylesheet" href="theme-paper.css?v=v30.52.0-8e405d0" />
-  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.52.0-8e405d0" />
-  <link rel="stylesheet" href="src/ui/parts.css?v=v30.52.0-8e405d0" />
-  <link rel="stylesheet" href="src/ui/shell.css?v=v30.52.0-8e405d0" />
+  <link rel="stylesheet" href="style.css?v=v30.53.0-44090ec" />
+  <link rel="stylesheet" href="memos.css?v=v30.53.0-44090ec" />
+  <link rel="stylesheet" href="theme-paper.css?v=v30.53.0-44090ec" />
+  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.53.0-44090ec" />
+  <link rel="stylesheet" href="src/ui/parts.css?v=v30.53.0-44090ec" />
+  <link rel="stylesheet" href="src/ui/shell.css?v=v30.53.0-44090ec" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" />
+  <!-- modulepreload: tools/preload.mjs 가 쓴다 -->
+  <link rel="modulepreload" href="src/main.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/credits.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/taps.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sea-life.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/hangul.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/beach.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/kiwi.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sound.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/kiwi-react.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/weather/index.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/plate.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/maps.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/water.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/headwear.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/bodywear.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/acts.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/act-sheet.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/bottles.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/note-archive.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/album.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/breath.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/doze.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/zip.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/voyage.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/voyage-scene.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/voyage-extras.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/chart.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/shell.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/album-view.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/photo-viewer.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/journey-book.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/memos.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/greet.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/memo-ui.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/items.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/leaves.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/zen.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/clouds.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/gulls.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/darters.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/beach3d/game.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sea-glow.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/glitter.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/critters.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/act-cues.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/halloween.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/seasons.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/place-props.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/illus.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/cutscene.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/dock.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/bubbles.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/moments.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/prints.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/atmos.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/content.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/poems.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/day.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ask.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/chain.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/quiz.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/draw.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracing.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/pics.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/postcard.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/later.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/mode-ui.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sweep.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/util.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/focus.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/flock.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/temper.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/index.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/mail.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/guests.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/shadow.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/glass-bottle.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/gifts.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/guest-acts.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/config.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/wardrobe-journal.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/a11y.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/shore.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/fishing.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/render-diagnostics.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tint.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/home-fullscreen.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/index.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tokens.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/act-heads.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/act-wear.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/music.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/maps-stock.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/maps-water.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/plate-facts.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/wear-more.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/fresh.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/wx-kind.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/voyage-water.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/build.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sheet.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/boat-preview.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/ui/kiwi-stage.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/painted/kinds.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/extra.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/drift.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/place-weather.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/bits.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sky/events.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracing-points.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/todak.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/jan.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/hd.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/bs.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/index.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/common.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/josa.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/cc0-v16.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/oga-2026-10.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/fs-2026-10.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/kiwi-voices-2026-10.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/oga-2026-10b.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/voyage-2026-10.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/storm-2026-11.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/fx-2026-11.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/tracks/codex-fx-2026-11.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/plate-facts-list.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/sheet-boxes.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gull.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/crab.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/weka.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hedgehog.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/duck.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fox.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/rabbit.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/deer.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sparrow.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/cat.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/squirrel.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/whiteeye.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/frog.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/egret.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fennec.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hoopoe.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gecko.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gerbil.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/camel.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/raccoon.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/penguin.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seaotter.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seal.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seaturtle.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hermit.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sandpiper.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pelican.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/puffin.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/oystercatcher.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tui.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kea.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fantail.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pukeko.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ruru.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tuatara.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snowyowl.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ptarmigan.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ermine.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/reindeer.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snowmonkey.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/crane.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/swan.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/marten.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pondturtle.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/riverotter.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kingfisher.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/swallow.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wagtail.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/waterdeer.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/chipmunk.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/meerkat.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tortoise.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sandcat.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wind.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/maple.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ginkgo.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/petals.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wave.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/raincloud.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/moon.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snow.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/dandelion.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/octopus.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/albatross.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/cormorant.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kereru.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/takahe.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/badger.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mole.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mandarin.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/woodpecker.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/magpie.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pheasant.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/boarlet.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ibis.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ostrich.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gazelle.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/conch.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mushroom.js?v=v30.53.0-44090ec" />
+  <link rel="modulepreload" href="src/letters/ko/animals/star.js?v=v30.53.0-44090ec" />
+  <!-- /modulepreload -->
   <!-- 홈 화면 설치(PWA) -->
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -56,12 +267,12 @@
   </form>
 
   <div class="corner">
-    <button id="hideBtn" type="button" class="round k-round k-round--restore" aria-pressed="false" aria-label="화면 정리 — 버튼·입력창 숨기기">
+    <button id="hideBtn" type="button" class="round k-round k-round--restore" aria-pressed="false" aria-label="화면 정리: 버튼과 입력창 숨기기">
       <svg viewBox="0 0 24 24" aria-hidden="true"><g class="ui-hide"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /><path d="M4 20 20 4" /></g><g class="ui-show"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /></g></svg>
     </button>
     <div class="grp k-dock" role="group" aria-label="섬 바로 바꾸기">
     <button id="modeBtn" aria-controls="picker" type="button" class="round k-round" aria-haspopup="dialog" aria-expanded="false" aria-label="글 모드 바꾸기" data-mode="free">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-free"><path d="M4.5 19.5l3.8-.9L19 7.9a1.9 1.9 0 0 0 0-2.7l-.2-.2a1.9 1.9 0 0 0-2.7 0L5.4 15.7z" /><path d="M14.6 6.4l3 3" /></g><g class="m-clock"><circle cx="12" cy="12" r="8.3" /><path d="M12 7.6V12l2.9 1.9" /></g><g class="m-quote"><path d="M5.2 5.8h13.6a2.2 2.2 0 0 1 2.2 2.2v6.6a2.2 2.2 0 0 1-2.2 2.2h-6.5l-4.4 3.3v-3.3H5.2A2.2 2.2 0 0 1 3 14.6V8a2.2 2.2 0 0 1 2.2-2.2z" /><path d="M9.2 12.9c1-.4 1.5-1.1 1.5-2.4M13.6 12.9c1-.4 1.5-1.1 1.5-2.4" /></g><g class="m-word"><path d="M12 7.2c-2.1-1.4-5-1.8-8-1.2v11.8c3-.6 5.9-.2 8 1.2 2.1-1.4 5-1.8 8-1.2V6c-3-.6-5.9-.2-8 1.2z" /><path d="M12 7.2V19" /></g><g class="m-cheer"><path d="M12 19.6s-7.2-4.3-7.2-9.7a3.9 3.9 0 0 1 7.2-2.1 3.9 3.9 0 0 1 7.2 2.1c0 5.4-7.2 9.7-7.2 9.7z" /><path d="M9.4 10.6c.3-1 1-1.6 1.9-1.7" /></g><g class="m-watch"><path d="M10 10h4"/><path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3"/><path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"/><path d="M22 16H2"/><path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"/><path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3"/></g><g class="m-wash"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></g></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="m-free"><path d="M4.5 19.5l3.8-.9L19 7.9a1.9 1.9 0 0 0 0-2.7l-.2-.2a1.9 1.9 0 0 0-2.7 0L5.4 15.7z" /><path d="M14.6 6.4l3 3" /></g><g class="m-clock"><circle cx="12" cy="12" r="8.3" /><path d="M12 7.6V12l2.9 1.9" /></g><g class="m-quote"><path d="M5.2 5.8h13.6a2.2 2.2 0 0 1 2.2 2.2v6.6a2.2 2.2 0 0 1-2.2 2.2h-6.5l-4.4 3.3v-3.3H5.2A2.2 2.2 0 0 1 3 14.6V8a2.2 2.2 0 0 1 2.2-2.2z" /><path d="M9.2 12.9c1-.4 1.5-1.1 1.5-2.4M13.6 12.9c1-.4 1.5-1.1 1.5-2.4" /></g><g class="m-word"><path d="M12 7.2c-2.1-1.4-5-1.8-8-1.2v11.8c3-.6 5.9-.2 8 1.2 2.1-1.4 5-1.8 8-1.2V6c-3-.6-5.9-.2-8 1.2z" /><path d="M12 7.2V19" /></g><g class="m-cheer"><path d="M12 19.6s-7.2-4.3-7.2-9.7a3.9 3.9 0 0 1 7.2-2.1 3.9 3.9 0 0 1 7.2 2.1c0 5.4-7.2 9.7-7.2 9.7z" /><path d="M9.4 10.6c.3-1 1-1.6 1.9-1.7" /></g><g class="m-draw"><path d="M3.5 18.2c2.2-6.4 4.8-8 5.9-6.4s-1.7 6.4.8 6.4 3-4.6 5.2-4.6 1.4 3.4 5.1 3.4" /><path d="M13.2 9.4l.7-2.6 4.6-4.1 1.9 2.1-4.6 4.1z" /></g><g class="m-ask"><circle cx="12" cy="12" r="8.6" /><path d="M9.5 9.8a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 1.9" /><path stroke-width="2.4" d="M12 16.7h.01" /></g><g class="m-chain"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></g><g class="m-quiz"><path d="M4.4 7.4h6.8a1.2 1.2 0 0 1 1.2 1.2v6.8a1.2 1.2 0 0 1-1.2 1.2H4.4a1.2 1.2 0 0 1-1.2-1.2V8.6a1.2 1.2 0 0 1 1.2-1.2z" /><path d="M5.9 14l1.9-4 1.9 4" /><path d="M14.2 7.4h5.4a1.2 1.2 0 0 1 1.2 1.2v6.8a1.2 1.2 0 0 1-1.2 1.2h-5.4" /><path d="M15.2 10.2h3.4v3.8" /></g><g class="m-day"><path d="M5.4 5.4h13.2a1.9 1.9 0 0 1 1.9 1.9v11.3a1.9 1.9 0 0 1-1.9 1.9H5.4a1.9 1.9 0 0 1-1.9-1.9V7.3a1.9 1.9 0 0 1 1.9-1.9z" /><path d="M3.5 10.2h17M8.2 3.3v4M15.8 3.3v4" /><path stroke-width="2.4" d="M12 15.2h.01" /></g><g class="m-poem"><path d="M12.67 19a2 2 0 0 0 1.42-.59l6.15-6.17a6 6 0 0 0-8.49-8.49L5.59 9.91A2 2 0 0 0 5 11.33V18a1 1 0 0 0 1 1z" /><path d="M16 8 2.5 21.5M17.5 15H9" /></g><g class="m-native"><path d="M12 4.2c5.2 0 8.8 3.6 8.8 8.3 0 4.3-3.4 7.3-8.8 7.3s-8.8-3-8.8-7.3c0-4.7 3.6-8.3 8.8-8.3z" /><path d="M8.8 9.2h6v6" /></g><g class="m-pic"><path d="M5.2 4.6h13.6A1.8 1.8 0 0 1 20.6 6.4v11.2a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8V6.4a1.8 1.8 0 0 1 1.8-1.8z" /><path d="M16.6 11.4c-1.2 1.6-2.2.8-3.2-.2-2-2-6.6-1.4-6.8 1.6-.1 2 2.2 2.6 4.8 2.6 3 0 5-1.4 5.2-4zM16.6 11.4c.2-1.3.8-1.9 1.6-2.2M16.6 11.4c-.3-1.2-.9-1.8-1.7-2.1" /></g><g class="m-card"><path d="M4.8 5.2h14.4A1.8 1.8 0 0 1 21 7v10a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 17V7a1.8 1.8 0 0 1 1.8-1.8z" /><path d="M14.6 8.2h3.4v3.8h-3.4z" /><path d="M6.4 9h4.8M6.4 12.2h4.8M6.4 15.4h11.6" /></g><g class="m-letter"><path d="M4.8 5.8h14.4A1.8 1.8 0 0 1 21 7.6v8.8a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 16.4V7.6a1.8 1.8 0 0 1 1.8-1.8z" /><path d="M3.7 6.8 12 13.2l8.3-6.4" /></g><g class="m-watch"><path d="M10 10h4"/><path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3"/><path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"/><path d="M22 16H2"/><path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"/><path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3"/></g><g class="m-wash"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></g></svg>
     </button>
     <button id="weatherBtn" aria-controls="picker" type="button" class="round k-round" aria-haspopup="dialog" aria-expanded="false" aria-label="날씨 바꾸기" data-weather="clear">
       <svg viewBox="0 0 24 24" aria-hidden="true"><g class="w-clear"><circle cx="12" cy="12" r="4.3" /><path d="M19 12L20.9 12M16.95 16.95L18.29 18.29M12 19L12 20.9M7.05 16.95L5.71 18.29M5 12L3.1 12M7.05 7.05L5.71 5.71M12 5L12 3.1M16.95 7.05L18.29 5.71" /></g><g class="w-cloudy"><path d="M7 18.5h10a3.5 3.5 0 0 0 .3-6.99 5.2 5.2 0 0 0-10.1-1.1A3.8 3.8 0 0 0 7 18.5z" /></g><g class="w-drizzle"><path d="M7 14.5h10a3.5 3.5 0 0 0 .3-6.99 5.2 5.2 0 0 0-10.1-1.1A3.8 3.8 0 0 0 7 14.5z" /><path stroke-width="2.4" d="M8.6 18.2h.01M15.4 18.2h.01M12 19.4h.01M9.8 21.6h.01M14.2 21.6h.01" /></g><g class="w-rain"><path d="M7 14.5h10a3.5 3.5 0 0 0 .3-6.99 5.2 5.2 0 0 0-10.1-1.1A3.8 3.8 0 0 0 7 14.5z" /><path d="M9 17.4l-1.1 2.8M12.6 17.4l-1.1 2.8M16.2 17.4l-1.1 2.8" /></g><g class="w-storm"><path d="M7 13.5h10a3.5 3.5 0 0 0 .3-6.99 5.2 5.2 0 0 0-10.1-1.1A3.8 3.8 0 0 0 7 13.5z" /><path class="bolt" d="M12.6 14.6l-2.2 3.6h2.6l-1.8 3.6" /></g><g class="w-real"><path d="M12 21s-5.6-5.4-5.6-10a5.6 5.6 0 0 1 11.2 0c0 4.6-5.6 10-5.6 10z" /><circle cx="12" cy="11" r="2.1" /></g><g class="w-snow"><path d="M12 12L12 3.4M12 12L19.45 7.7M12 12L19.45 16.3M12 12L12 20.6M12 12L4.55 16.3M12 12L4.55 7.7M12 6.4L13.9 4.5M12 6.4L10.1 4.5M16.85 9.2L19.45 9.9M16.85 9.2L17.55 6.6M16.85 14.8L17.55 17.4M16.85 14.8L19.45 14.1M12 17.6L10.1 19.5M12 17.6L13.9 19.5M7.15 14.8L4.55 14.1M7.15 14.8L6.45 17.4M7.15 9.2L6.45 6.6M7.15 9.2L4.55 9.9" /></g><g class="w-fog"><path d="M7.4 12.6h9.3a3.1 3.1 0 0 0 .2-6.2 4.7 4.7 0 0 0-9.1-.9 3.6 3.6 0 0 0-.4 7.1z" /><path d="M4 16.2h16M6.5 19.6h11" /></g><g class="w-wind"><path d="M3 9.2h10.2a2.6 2.6 0 1 0-2.6-2.6M3 13.2h14.6a2.9 2.9 0 1 1-2.9 2.9M3 17.2h6" /></g><g class="w-blossom"><path d="M11.6 14.6C10.4 10.7 11.6 7.4 14.1 6.5l1.8 1.6 1.9-1.2c2.4 1.7 1.9 5.9-6.2 7.7z" /><path d="M3 15.8h6M5 19.6h8" /></g></svg>
@@ -78,27 +289,27 @@
         <g class="v-breeze"><path d="M3 8h7M2.5 12h5" /><path d="M10.5 18.5c0-5.6 4.1-8.7 10.2-8.7 0 5.6-3.6 9.8-10.2 8.7zM10.5 18.5l5.2-4.6" /></g>
       </svg>
     </button>
-    <button id="focusBtn" aria-controls="focusPanel" type="button" class="round k-round" aria-label="떠나기 — 섬에서 집중 · 항해" aria-expanded="false" aria-controls="focusPanel">
+    <button id="focusBtn" aria-controls="focusPanel" type="button" class="round k-round" aria-label="떠나기: 섬에서 집중, 항해" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 3.5h10.4M6.8 20.5h10.4" /><path d="M8 3.5c0 4.6 3 5.6 4 8.5-1 2.9-4 3.9-4 8.5M16 3.5c0 4.6-3 5.6-4 8.5 1 2.9 4 3.9 4 8.5" /><path d="M10 18.6c.7-.9 1.3-1.3 2-1.3s1.3.4 2 1.3" /></svg>
     </button>
-    <button id="chartBtn" type="button" class="round k-round" aria-label="해도 — 섬과 항로" aria-expanded="false" aria-controls="chartView">
+    <button id="chartBtn" type="button" class="round k-round" aria-label="해도: 섬과 항로" aria-expanded="false" aria-controls="chartView">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.6l5.2-2.1 6.6 2.1 5.2-2.1v12.9l-5.2 2.1-6.6-2.1-5.2 2.1z" /><path d="M8.7 4.5v12.9M15.3 6.6v12.9" /><path d="M10.6 11.4l2.6 2.6M13.2 11.4l-2.6 2.6" opacity=".6" /></svg>
     </button>
-    <button id="basketBtn" type="button" class="round k-round" aria-label="바구니 — 일지 · 편지 · 모은 것" aria-expanded="false" aria-controls="basket">
+    <button id="basketBtn" type="button" class="round k-round" aria-label="바구니: 일지, 편지, 모은 것" aria-expanded="false" aria-controls="basket">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17" /><path d="M5 10.5l1.4 7.9a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6l1.4-7.9" /><path d="M7.6 10.5a4.4 4.9 0 0 1 8.8 0" /><path d="M5.9 14.5h12.2M10.2 10.5l.4 9.5M13.8 10.5l-.4 9.5" /></svg>
     </button>
-    <button id="menuBtn" aria-controls="menu" type="button" class="round k-round" aria-label="메뉴 — 꾸미기 · 설정 · 소리 · 작품 설명" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
+    <button id="menuBtn" aria-controls="menu" type="button" class="round k-round" aria-label="메뉴: 꾸미기, 설정, 소리, 작품 설명" aria-haspopup="menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.2" d="M5.8 12h.01M12 12h.01M18.2 12h.01" /></svg>
     </button>
   </div>
   <div id="menu" class="k-pop k-menu" role="menu" aria-label="메뉴" hidden>
-    <button id="wardBtn" type="button" role="menuitem" aria-expanded="false" aria-controls="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a1.9 1.9 0 1 1 1.9-1.9c0 1-.9 1.4-1.9 2.2v1.4" /><path d="M12 8.9 3.6 15.4a1.2 1.2 0 0 0 .7 2.1h15.4a1.2 1.2 0 0 0 .7-2.1z" /></svg><span>꾸미기</span><small>키위 옷 · 배</small></button>
-    <button id="setBtn" aria-controls="settings" type="button" role="menuitem" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.93 10.45 L21.17 10.43 L21.17 13.57 L18.93 13.55 L18.00 15.80 L19.59 17.37 L17.37 19.59 L15.80 18.00 L13.55 18.93 L13.57 21.17 L10.43 21.17 L10.45 18.93 L8.20 18.00 L6.63 19.59 L4.41 17.37 L6.00 15.80 L5.07 13.55 L2.83 13.57 L2.83 10.43 L5.07 10.45 L6.00 8.20 L4.41 6.63 L6.63 4.41 L8.20 6.00 L10.45 5.07 L10.43 2.83 L13.57 2.83 L13.55 5.07 L15.80 6.00 L17.37 4.41 L19.59 6.63 L18.00 8.20Z" /><circle cx="12" cy="12" r="3" /></svg><span>설정</span><small>풍경 · 시계·메모 · 화면 · 소리</small></button>
+    <button id="wardBtn" type="button" role="menuitem" aria-expanded="false" aria-controls="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a1.9 1.9 0 1 1 1.9-1.9c0 1-.9 1.4-1.9 2.2v1.4" /><path d="M12 8.9 3.6 15.4a1.2 1.2 0 0 0 .7 2.1h15.4a1.2 1.2 0 0 0 .7-2.1z" /></svg><span>꾸미기</span><small>키위 옷, 배</small></button>
+    <button id="setBtn" aria-controls="settings" type="button" role="menuitem" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.93 10.45 L21.17 10.43 L21.17 13.57 L18.93 13.55 L18.00 15.80 L19.59 17.37 L17.37 19.59 L15.80 18.00 L13.55 18.93 L13.57 21.17 L10.43 21.17 L10.45 18.93 L8.20 18.00 L6.63 19.59 L4.41 17.37 L6.00 15.80 L5.07 13.55 L2.83 13.57 L2.83 10.43 L5.07 10.45 L6.00 8.20 L4.41 6.63 L6.63 4.41 L8.20 6.00 L10.45 5.07 L10.43 2.83 L13.57 2.83 L13.55 5.07 L15.80 6.00 L17.37 4.41 L19.59 6.63 L18.00 8.20Z" /><circle cx="12" cy="12" r="3" /></svg><span>설정</span><small>풍경, 시계와 메모, 화면, 소리</small></button>
     <div class="menuRow" role="none">
-      <button id="soundBtn" aria-controls="wardrobe" type="button" role="menuitem" aria-pressed="true" aria-label="소리 고르기 — 배경 소리 · 키위 소리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.3h2.9l4.6-3.9v13.2l-4.6-3.9H4.6a1.1 1.1 0 0 1-1.1-1.1V10.4a1.1 1.1 0 0 1 1.1-1.1z" /><path class="wave" d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.8 6.3a8.2 8.2 0 0 1 0 11.4" /><path class="mute" d="M16 9.5l4.5 5M20.5 9.5l-4.5 5" /></svg><span>소리</span><small>배경 소리 · 키위 소리</small></button>
+      <button id="soundBtn" aria-controls="wardrobe" type="button" role="menuitem" aria-pressed="true" aria-label="소리 고르기: 배경 소리, 키위 소리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.3h2.9l4.6-3.9v13.2l-4.6-3.9H4.6a1.1 1.1 0 0 1-1.1-1.1V10.4a1.1 1.1 0 0 1 1.1-1.1z" /><path class="wave" d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.8 6.3a8.2 8.2 0 0 1 0 11.4" /><path class="mute" d="M16 9.5l4.5 5M20.5 9.5l-4.5 5" /></svg><span>소리</span><small>배경 소리, 키위 소리</small></button>
       <button id="muteBtn" type="button" class="mute k-toggle" role="menuitemcheckbox" aria-checked="true" aria-label="소리 켜기/끄기">켜짐</button>
     </div>
-    <button id="infoBtn" type="button" role="menuitem" aria-expanded="false" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5.6" /><path stroke-width="2.6" d="M12 7.7h.01" /></svg><span>작품 설명</span><small>버튼 · 손으로 · 모이는 것</small></button>
+    <button id="infoBtn" type="button" role="menuitem" aria-expanded="false" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5.6" /><path stroke-width="2.6" d="M12 7.7h.01" /></svg><span>작품 설명</span><small>버튼, 손으로, 모이는 것</small></button>
     <button id="exitBtn" type="button" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5H6.8A1.8 1.8 0 0 0 5 6.3v11.4a1.8 1.8 0 0 0 1.8 1.8H10" /><path d="M14.5 8l4 4-4 4" /><path d="M18.3 12H9.5" /></svg><span>나가기</span><small>지금까지 한 것은 저장돼 있어요</small></button>
   </div>
   <button id="focusHud" type="button" hidden aria-controls="focusPanel"><span class="t">25:00</span><span class="s">0보</span></button>
@@ -106,8 +317,8 @@
     <section class="pane fpane k-win-body" data-pane="go" aria-label="떠나기">
     <div class="idle">
       <div class="fmode k-choice" role="radiogroup" aria-label="어떻게 떠날까요">
-        <label class="fcard"><input type="radio" name="fmode" value="island" /><b>섬에서 집중</b><small>이 섬에 머물며 · 끝나면 선물 상자</small></label>
-        <label class="fcard"><input type="radio" name="fmode" value="voyage" /><b>항해</b><small>다른 섬으로 · 화면을 꺼도 배는 가요</small></label>
+        <label class="fcard"><input type="radio" name="fmode" value="island" /><b>섬에서 집중</b><small>이 섬에 머물러요. 끝나면 선물 상자</small></label>
+        <label class="fcard"><input type="radio" name="fmode" value="voyage" /><b>항해</b><small>다른 섬으로 가요. 화면은 꺼도 돼요</small></label>
       </div>
       <div id="voyOpts" hidden>
         <div id="voyPaused" class="voyPaused k-box" hidden>
@@ -139,12 +350,12 @@
         <button type="button" data-step="1" aria-label="1분 늘리기">+</button>
       </div>
       <h2 class="sub letterH k-h k-h--gap">오늘의 한 줄 <small>일지에 남아요</small></h2>
-      <textarea id="focusLetter" class="k-field" maxlength="80" rows="2" placeholder="예) 포트폴리오 정리 (안 써도 돼요)" aria-label="오늘의 한 줄 — 끝까지 하면 키위들이 모래에 쓰고 일지로 남겨요"></textarea>
+      <textarea id="focusLetter" class="k-field" maxlength="80" rows="2" placeholder="예) 포트폴리오 정리 (안 써도 돼요)" aria-label="오늘의 한 줄: 끝까지 하면 키위들이 모래에 쓰고 일지로 남겨요"></textarea>
       <p class="k-hint k-hint--accent snap">끝까지 하면(항해는 도착하면) 키위들이 이 한 줄과 날짜를 <b>모래에 쓰고 일지 한 쪽</b>으로 남겨요. 며칠 뒤엔 호박색 병에 담겨 돌아와요. <span>비워 두면 「집중 ○분」이라고 써요. 모래에는 앞 14자까지만 써요.</span></p>
       <button id="firstVoyageStart" type="button" class="k-btn k-btn--block" hidden>1분으로 첫 항해</button>
       <button id="focusStart" type="button" class="primary k-btn k-btn--block k-btn--primary">시작</button>
       <details class="k-more" id="focusMore">
-        <summary>더 보기 <small>집중 중 소리 · 숨 고르기 · 규칙</small></summary>
+        <summary>더 보기 <small>집중 중 소리, 숨 고르기, 규칙</small></summary>
         <h2 class="sub k-h k-h--gap">집중하는 동안 소리</h2>
       <div class="seg three k-opts" role="radiogroup" aria-label="집중하는 동안 소리">
         <label><input type="radio" name="fhush" value="events" /><span>배경만</span></label>
@@ -155,20 +366,20 @@
         <button id="focusBreath" type="button" class="quiet k-btn k-btn--quiet">1분 숨 고르기</button>
         <ul class="k-rules" id="voyRules" hidden>
         <li><b>잠가도</b><span>화면을 끄거나 다른 앱으로 가도 배는 계속 가요</span></li>
-        <li><b>바닷길</b><span>걸음 대신 바닷길로 세요 · 1분에 0.1해리</span></li>
+        <li><b>바닷길</b><span>걸음 대신 바닷길로 세요. 1분에 0.1해리예요</span></li>
         <li><b>일기</b><span>가는 길에 만난 것을 키위가 일지에 그려 남겨요</span></li>
         <li><b>멈춤</b><span>멈춰도 온 바닷길은 남아요. 다음에 이어서 가요</span></li>
-        <li><b>낚싯줄</b><span>배 뒤로 줄을 드리워요 · 오래 갈수록 드문 것이 걸려요</span></li>
+        <li><b>낚싯줄</b><span>배 뒤로 줄을 드리워요. 오래 갈수록 드문 것이 걸려요</span></li>
         <li><b>해도</b><span>간 만큼 지도 안개가 걷히고 작은 섬이 나타나요</span></li>
       </ul>
         <ul class="k-rules" id="islandRules">
-        <li><b>선물</b><span>끝까지 켜 두면 옷·장소가 든 상자가 떠내려와요</span></li>
+        <li><b>선물</b><span>끝까지 켜 두면 옷이나 장소가 든 상자가 떠내려와요</span></li>
         <li><b>10초</b><span>다른 앱으로 가면 10초 안에 돌아와야 해요</span></li>
         <li><b>화면</b><span>집중하는 동안 화면이 꺼지지 않아요. 충전하면서 두세요</span></li>
         <li><b>걸음</b><span>집중하면 1분에 100보, 그냥 켜 두면 1분에 10보</span></li>
       </ul>
       </details>
-      <button id="focusRecLink" type="button" class="k-link">지난 기록 · 달력은 바구니 › 일지</button>
+      <button id="focusRecLink" type="button" class="k-link">지난 기록과 달력은 바구니 › 일지</button>
     </div>
     <div class="busy k-timer" hidden>
       <h2 id="focusBusyH" class="k-h">집중 중</h2>
@@ -184,7 +395,7 @@
   <div id="settings" class="uiWindow k-win" role="dialog" aria-label="설정" hidden>
     <div class="k-win-head"><div class="k-tabs k-tabs--tight" role="tablist" aria-label="설정 묶음">
       <button type="button" role="tab" data-tab="scene" aria-selected="true">풍경</button>
-      <button type="button" role="tab" data-tab="write" aria-selected="false">시계·메모</button>
+      <button type="button" role="tab" data-tab="write" aria-selected="false">시계와 메모</button>
       <button type="button" role="tab" data-tab="screen" aria-selected="false">화면</button>
       <button type="button" role="tab" data-tab="sound" aria-selected="false">소리</button>
       <button type="button" role="tab" data-tab="test" aria-selected="false">테스트</button>
@@ -236,19 +447,21 @@
       <label><input type="radio" name="lively" value="lively" /><span>활발</span></label>
       <label><input type="radio" name="lively" value="rich" /><span>아주 풍부</span></label>
     </div>
-    <p class="k-hint">쉬는 키위가 얼마나 다양하게 움직일지 정해요. 차분은 주로 걸어 다니며 콕콕 쪼아요. 활발할수록 멈춰 서서 기지개·하품·킁킁 같은 몸짓을 자주 하고, 덜 걷는 대신 한자리에 오래 머물러요.</p>
+    <p class="k-hint">쉬는 키위가 얼마나 다양하게 움직일지 정해요. 차분은 주로 걸어 다니며 콕콕 쪼아요. 활발할수록 멈춰 서서 기지개, 하품, 킁킁 같은 몸짓을 자주 하고, 덜 걷는 대신 한자리에 오래 머물러요.</p>
     <h2 class="k-h sep">파도</h2>
     <div class="k-opts k-opts--2" role="radiogroup" aria-label="지우는 파도"><label><input type="radio" name="wave" value="quick" /><span>지금처럼</span></label><label><input type="radio" name="wave" value="gentle" /><span>잔잔하게</span></label></div>
     <p class="k-hint">새 글을 쓸 때 모래를 지우는 파도예요. 잔잔하게는 물이 천천히 밀려와 글씨가 젖으며 서서히 옅어져요.</p>
-    <h2 class="k-h sep">쪽지·편지</h2>
-    <div id="notePaceOpts" class="k-opts k-opts--4" role="radiogroup" aria-label="쪽지·편지 빈도"><label data-test hidden><input type="radio" name="notePace" value="fast" /><span>아주 자주</span></label><label><input type="radio" name="notePace" value="often" /><span>자주</span></label><label><input type="radio" name="notePace" value="normal" /><span>보통</span></label><label><input type="radio" name="notePace" value="rare" /><span>가끔</span></label><label><input type="radio" name="notePace" value="off" /><span>끄기</span></label></div>
+    <h2 class="k-h sep">쪽지와 편지</h2>
+    <div id="notePaceOpts" class="k-opts k-opts--4" role="radiogroup" aria-label="쪽지와 편지 빈도"><label data-test hidden><input type="radio" name="notePace" value="fast" /><span>아주 자주</span></label><label><input type="radio" name="notePace" value="often" /><span>자주</span></label><label><input type="radio" name="notePace" value="normal" /><span>보통</span></label><label><input type="radio" name="notePace" value="rare" /><span>가끔</span></label><label><input type="radio" name="notePace" value="off" /><span>끄기</span></label></div>
     <p class="k-hint">켜 두면 키위가 쪽지를 물고 와 모래 위에 놓고 가요. 자주는 20분, 보통은 한 시간, 가끔은 두세 시간에 한 장쯤이에요. 키위들이 졸 만큼 가만히 두면 그 틈에 손님 동물도 편지를 두고 가요. 열지 않은 쪽지는 모래 위에 다섯 장까지 쌓여요. (테스트 기간의 「아주 자주」는 쪽지 1~2분, 손님 3~5분마다)</p>
     <label class="k-trow"><span>내 글 돌려받기</span><input id="noteMine" type="checkbox" /></label>
     <p class="k-hint">모래에 쓴 글과 집중 전에 적은 한 줄이 이틀 뒤 호박색 병에 담겨 바다로 돌아와요. 화면을 다른 사람과 함께 볼 때는 꺼 두세요.</p>
     </section>
-    <section class="pane k-win-body" data-pane="write" role="tabpanel" aria-label="시계·메모" hidden>
+    <section class="pane k-win-body" data-pane="write" role="tabpanel" aria-label="시계와 메모" hidden>
     <h2 class="k-h">시간 메모</h2>
     <div id="memoHost"></div>
+    <h2 class="k-h sep">기다리는 날</h2>
+    <div id="dayHost"></div>
     <h2 class="k-h sep">시계</h2>
     <div id="clockOpts">
       <label class="row switch k-row"><span>초 표시</span><input id="optSec" type="checkbox" /></label>
@@ -257,7 +470,7 @@
         <label><input type="radio" name="fmt" value="en" /><span>AM/PM</span></label>
         <label><input type="radio" name="fmt" value="24" /><span>24시간</span></label>
       </div>
-      <p class="k-hint">글 모드 버튼으로 시계를 고르면 보여요. 시·분이 바뀌면 바뀐 글자만 다시 써요.</p>
+      <p class="k-hint">글 모드 버튼으로 시계를 고르면 보여요. 시나 분이 바뀌면 바뀐 글자만 다시 써요.</p>
       <label class="row switch k-row"><span>벽시계로 켜 두기</span><input id="optWall" type="checkbox" /></label>
       <p class="k-hint">세워 두고 보는 시계예요. 화면이 꺼지지 않고 버튼은 숨어요(누르면 잠깐 보여요). 밤 10시부터 아침 6시까지는 어둡게 하고, 글씨 자리는 한 시간마다 조금씩 옮겨요. 충전하면서 두세요.</p>
     </div>
@@ -269,20 +482,26 @@
       <label><input type="radio" name="uitheme" value="modern" /><span>모던</span></label>
     </div>
     <p class="k-hint">종이는 바닷가 편지지 같은 창이에요. 낮엔 크림색 종이, 밤엔 남색 종이로 바뀌고 고른 것은 도장처럼 찍혀요. 모던은 깊은 바다색 유리 창이에요. 뒤 풍경이 살짝 비치고, 고른 것은 모래색으로 칠해져요.</p>
+    <h2 class="k-h sep">모서리</h2>
+    <div class="seg two k-opts k-opts--2" role="radiogroup" aria-label="모서리">
+      <label><input type="radio" name="corner" value="square" /><span>사각형</span></label>
+      <label><input type="radio" name="corner" value="round" /><span>둥근형</span></label>
+    </div>
+    <p class="k-hint">사각형은 지금처럼 단정한 모서리예요. 둥근형은 창과 버튼, 칸의 모서리를 크게 굴리고 곡선을 매끄럽게 이어요. 버튼은 알약처럼 둥글어져요. 창 모양(종이, 모던)과 함께 쓸 수 있어요.</p>
     <h2 class="k-h sep">창 투명도</h2>
     <p class="k-now" id="winSeeNow"></p>
     <input type="range" min="0" max="70" step="5" id="winSee" aria-label="창 투명도" />
-    <p class="k-hint">설정·바구니·떠나기 같은 창의 바탕을 비치게 해요. 위쪽 버튼 줄과 칸·칩도 함께 비쳐요. 해가 지면 창이 남색 종이로 천천히 바뀌어 밤에도 글씨가 잘 보여요. 창 모양(모던·종이)마다 따로 기억해요.</p>
+    <p class="k-hint">설정, 바구니, 떠나기 같은 창의 바탕을 비치게 해요. 위쪽 버튼 줄과 칸, 칩도 함께 비쳐요. 해가 지면 창이 남색 종이로 천천히 바뀌어 밤에도 글씨가 잘 보여요. 창 모양(종이, 모던)마다 따로 기억해요.</p>
     <h2 class="k-h sep">입력창</h2>
     <label class="row switch k-row"><span>아래 입력창 보이기</span><input type="checkbox" id="optSay" /></label>
-    <p class="k-hint">끄면 화면 아래 「여기에 문장을 써 보세요」 칸이 사라져요. 글 모드(시계·명언·단어장·응원)는 그대로예요.</p>
+    <p class="k-hint">끄면 화면 아래 「여기에 문장을 써 보세요」 칸이 사라져요. 글 모드(시계, 명언, 단어장, 응원 등)는 그대로예요. 질문, 끝말잇기, 초성 맞히기를 고르면 대답할 칸이 다시 보여요.</p>
     <h2 class="k-h sep">이름</h2>
     <form id="meForm" class="km-add km-me" autocomplete="off"><input type="text" maxlength="8" placeholder="이름이나 별명" aria-label="이름이나 별명" /><button type="submit" class="km-go">저장</button></form>
     <p class="k-hint">처음 켤 때 키위들이 「안녕 ○○」나 「Hello ○○」를 써 줘요. 이름은 이 기기에만 저장돼요.</p>
     <h2 class="k-h sep">화면 정리</h2>
     <button id="cleanBtn" type="button" class="k-wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /><path d="M4 20 20 4" /></svg><span>화면 정리</span><small>그림만 남기기</small></button>
     <label class="row switch k-row"><span>10초 가만히 두면 화면 정리</span><input type="checkbox" id="optAutoClean" /></label>
-    <p class="k-hint">버튼과 창·입력창을 숨기고 그림만 남겨요. 스위치를 켜 두면 10초 동안 아무것도 누르지 않을 때 저절로 정리돼요(글을 쓰거나 카드를 보는 중엔 안 해요). 다시 보려면 화면을 누른 뒤 오른쪽 위 눈 버튼을 누르세요.</p>
+    <p class="k-hint">버튼과 창, 입력창을 숨기고 그림만 남겨요. 스위치를 켜 두면 10초 동안 아무것도 누르지 않을 때 저절로 정리돼요(글을 쓰거나 카드를 보는 중엔 안 해요). 다시 보려면 화면을 누른 뒤 오른쪽 위 눈 버튼을 누르세요.</p>
     <h2 class="k-h sep">그래픽</h2>
     <label class="row switch k-row"><span>3D 그래픽 (해변 물)</span><input type="checkbox" id="optGfx3d" /></label>
     <label class="row switch k-row"><span>새 물 (시험)</span><input type="checkbox" id="optGfxSim" /></label>
@@ -291,19 +510,19 @@
       <summary>지원 장소 <small>12곳</small></summary>
       <p class="k-hint">바닷가, 가을 호숫가, 빙하 호숫가, 고산 호숫가, 자작나무 호숫가, 연꽃 연못, 수국 연못, 사막 오아시스, 벚꽃 강변, 한강 버드나무 둔치, 뉴질랜드 숲, 화산 온천</p>
     </details>
-    <p class="k-hint">끄면 기본 그림, 켜면 해변의 모래와 물을 3D 로 그려요. 얕은 물 아래 모래가 비치고, 물이 빠진 자리가 젖었다 마르고, 노을과 밤에는 물 위에 빛길이 반짝여요. 키위와 글씨는 그대로예요. 처음 켤 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸리고, 폰에서는 배터리를 더 쓸 수 있어요. 물이 없는 곳과 눈밭은 기본 그림으로 나와요.</p>
+    <p class="k-hint">끄면 기본 그림, 켜면 해변의 모래와 물을 3D로 그려요. 얕은 물 아래 모래가 비치고, 물이 빠진 자리가 젖었다 마르고, 노을과 밤에는 물 위에 빛길이 반짝여요. 키위와 글씨는 그대로예요. 처음 켤 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸리고, 폰에서는 배터리를 더 쓸 수 있어요. 물이 없는 곳과 눈밭은 기본 그림으로 나와요.</p>
     <h2 class="k-h sep">그래픽 시험판 (3D)</h2>
     <div class="gfxLinks" style="display:flex; flex-wrap:wrap; gap:var(--k-s-2)"><a id="gfxVoyage" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=voyage">3D 항해</a><a id="gfxLight" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=lighthouse&amp;hour=23">3D 등대</a></div>
-    <p class="k-hint">three.js 로 새로 그려 보는 항해·등대 화면이에요(v30.36 시험판). 게임 화면은 그대로이고, 시험판 위쪽 「앱으로」를 누르면 돌아와요. 처음 열 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸려요.</p>
+    <p class="k-hint">three.js로 새로 그려 보는 항해와 등대 화면이에요(v30.36 시험판). 게임 화면은 그대로이고, 시험판 위쪽 「앱으로」를 누르면 돌아와요. 처음 열 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸려요.</p>
     </section>
     <section class="pane soundControls k-win-body" data-pane="sound" role="tabpanel" aria-label="소리" hidden>
     <h2 class="k-h">크기</h2>
     <label class="row switch k-row"><span>소리</span><input id="mixOn" type="checkbox" /></label>
     <label class="row k-row"><span>음악</span><input id="mix-music" type="range" min="0" max="100" step="1" /></label>
-    <label class="row k-row"><span>파도·날씨</span><input id="mix-amb" type="range" min="0" max="100" step="1" /></label>
+    <label class="row k-row"><span>파도와 날씨</span><input id="mix-amb" type="range" min="0" max="100" step="1" /></label>
     <label class="row k-row"><span>효과음</span><input id="mix-sfx" type="range" min="0" max="100" step="1" /></label>
     <h2 class="k-h sep">고르기</h2>
-    <button id="toWardSound" type="button" class="k-wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a1.9 1.9 0 1 1 1.9-1.9c0 1-.9 1.4-1.9 2.2v1.4" /><path d="M12 8.9 3.6 15.4a1.2 1.2 0 0 0 .7 2.1h15.4a1.2 1.2 0 0 0 .7-2.1z" /></svg><span>배경 소리 · 키위 소리 고르기</span><small>메뉴 › 소리에서 들어 보고 골라요</small></button>
+    <button id="toWardSound" type="button" class="k-wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a1.9 1.9 0 1 1 1.9-1.9c0 1-.9 1.4-1.9 2.2v1.4" /><path d="M12 8.9 3.6 15.4a1.2 1.2 0 0 0 .7 2.1h15.4a1.2 1.2 0 0 0 .7-2.1z" /></svg><span>배경 소리, 키위 소리 고르기</span><small>메뉴 › 소리에서 들어 보고 골라요</small></button>
     </section>
     <section class="pane k-win-body" data-pane="test" role="tabpanel" aria-label="테스트" hidden id="tunePane">
     <p class="hint top k-hint k-hint--top">테스트 기간에만 보이는 탭이에요. 바꾼 값은 이 기기에만 저장돼요.</p>
@@ -326,45 +545,47 @@
     <div class="k-chips"><button type="button" data-act="guestNow">지금 손님 부르기</button><button type="button" data-act="notesClear">쪽지 치우기</button><button type="button" data-act="lettersReset">편지 처음부터</button></div>
     <h2 class="k-h sep">나의 키위 무리</h2>
     <div class="k-chips"><button type="button" data-act="mateAdd">새 키위 들이기</button><button type="button" data-act="flockReset">무리 비우기</button></div>
-    <h2 class="k-h sep">키위 쪽지 · 성격</h2>
+    <h2 class="k-h sep">키위 쪽지와 성격</h2>
     <div class="k-trow"><span>보낼 성격</span><select id="tNoteP" aria-label="쪽지를 보낼 키위 성격"><option value="any">무작위</option><option value="todak">토닥이</option><option value="jan">차분이</option><option value="hd">허당</option><option value="bs">박사</option></select></div>
     <div class="k-chips"><button type="button" data-act="noteNow">쪽지 지금 띄우기</button><button type="button" data-act="noteShuffle">본 쪽지 다시 섞기</button></div>
     <label class="k-trow"><span>쪽지에 번호 보이기</span><input id="tNoteId" type="checkbox" /></label>
-    <label class="k-trow"><span>쪽지 전체 목록 열기 (미리 보기 — 스포일러)</span><input id="tNoteSpoil" type="checkbox" /></label>
+    <label class="k-trow"><span>쪽지 전체 목록 열기 (미리보기, 스포일러)</span><input id="tNoteSpoil" type="checkbox" /></label>
     <div class="k-trow"><span>받은 쪽지 평가</span><output id="tNoteRateV"></output></div>
     <div class="k-chips"><button type="button" data-act="noteRateCopy">평가 복사</button><button type="button" data-act="noteRateClear">평가 지우기</button></div>
-    <p class="k-hint">테스트 기간엔 키위 쪽지와 손님 편지 카드에 「좋아요 · 별로」가 나와요. 복사해서 보내 주면 별로인 글을 고치거나 뺄게요.</p>
+    <p class="k-hint">테스트 기간엔 키위 쪽지와 손님 편지 카드에 「좋아요」와 「별로」가 나와요. 복사해서 보내 주면 별로인 글을 고치거나 뺄게요.</p>
     <div id="tNoteAll" hidden></div>
-    <h2 class="k-h sep">떠내려오는 것 · 물가</h2>
-    <div class="k-trow"><span>유리병·소라 간격</span><select id="tDrift" aria-label="유리병·소라 간격"><option value="20">20초</option><option value="60">1분</option><option value="120">2분</option><option value="180">3분 (기본)</option><option value="300">5분</option></select></div>
+    <h2 class="k-h sep">떠내려오는 것과 물가</h2>
+    <div class="k-trow"><span>유리병과 소라 간격</span><select id="tDrift" aria-label="유리병과 소라 간격"><option value="20">20초</option><option value="60">1분</option><option value="120">2분</option><option value="180">3분 (기본)</option><option value="300">5분</option></select></div>
     <div class="k-trow"><span>물가 줍기 간격</span><select id="tFind" aria-label="물가 줍기 간격"><option value="20">20초</option><option value="60">1분</option><option value="120">2분</option><option value="180">3분 (기본)</option><option value="300">5분</option></select></div>
-    <div class="k-chips"><button type="button" data-act="driftNow">지금 띄우기</button><button type="button" data-act="findNow">지금 밀려오기</button></div>
-    <h2 class="k-h sep">집중 · 걸음</h2>
+    <div class="k-chips"><button type="button" data-act="driftNow">지금 띄우기</button><button type="button" data-act="findNow">지금 밀려오기</button><button type="button" data-act="laterNow">나에게 쓴 편지 지금 도착</button></div>
+    <h2 class="k-h sep">집중과 걸음</h2>
     <div class="k-chips"><button type="button" data-act="focus1">1분 집중 시작</button><button type="button" data-act="focusDone">집중 바로 끝내기</button><button type="button" data-act="steps">걸음 +1,000보</button></div>
-    <h2 class="k-h sep">키위 · 화면</h2>
+    <h2 class="k-h sep">키위와 화면</h2>
     <div class="k-trow"><span>걷는 속도</span><output id="tSpeedV"></output></div>
     <input id="tSpeed" type="range" min="0.5" max="4" step="0.25" aria-label="키위 걷는 속도" />
-    <label class="k-trow"><span>벽시계 밤 어둡게 미리 보기</span><input id="tDim" type="checkbox" /></label>
+    <label class="k-trow"><span>벽시계 밤 어둡게 미리보기</span><input id="tDim" type="checkbox" /></label>
     <h2 class="k-h sep">동작</h2>
     <div id="tActs" class="k-chips" role="group" aria-label="볼 동작 고르기"></div>
     <div class="k-chips"><button type="button" data-act="actAll">전부</button><button type="button" data-act="actNone">비우기</button><button type="button" data-act="actNow">지금 보기</button><button type="button" data-act="actLoop" id="tActLoop" aria-pressed="false">고른 것만 되풀이</button></div>
     <h2 class="k-h sep">동작 장면</h2>
-    <p class="k-hint">섬 — 진짜 사건을 일으켜 키위 반응을 봐요(창이 닫혀요).</p>
-    <div class="k-chips"><button type="button" data-act="scMeteor">별똥별 · 하늘 보기</button><button type="button" data-act="scTap">누름 · 깜짝</button><button type="button" data-act="scJoy">집중 끝 · 통통</button><button type="button" data-act="scGuest">손님 · 두리번</button><button type="button" data-act="scSleep">잠들기</button><button type="button" data-act="scWake">깨우기 · 기지개</button></div>
-    <p class="k-hint">항해 — 먼저 「항해 시험 시작」, 바다에서 사건을 골라 배 위 키위 동작을 봐요.</p>
-    <div class="k-chips"><button type="button" data-act="voySail">항해 시험 시작 (1분)</button><button type="button" data-act="voySail10">항해 시험 시작 (10분)</button><button type="button" data-act="voyClear">항해 지우기 (멈춘 배 포함)</button><button type="button" data-act="voy:whale">고래 · 손 흔들기</button><button type="button" data-act="voy:meteor">별똥별</button><button type="button" data-act="voy:doze">조는 키위</button><button type="button" data-act="voy:seabird">바닷새</button><button type="button" data-act="voy:lighthouse">등대</button><button type="button" data-act="voy:leaf">잎 우산</button></div>
-    <p class="k-hint">바다 생물 — 항해 중에 눌러요. A = Claude 판, B = Codex 판. 「무작위 무리」는 실제처럼 1~3종을 골라 바로 띄워요(평소엔 무리 사이 25~70초).</p>
+    <p class="k-hint">섬: 진짜 사건을 일으켜 키위 반응을 봐요(창이 닫혀요).</p>
+    <div class="k-chips"><button type="button" data-act="scMeteor">별똥별, 하늘 보기</button><button type="button" data-act="scTap">누름, 깜짝</button><button type="button" data-act="scJoy">집중 끝, 통통</button><button type="button" data-act="scGuest">손님, 두리번</button><button type="button" data-act="scSleep">잠들기</button><button type="button" data-act="scWake">깨우기, 기지개</button></div>
+    <p class="k-hint">세상에 반응하기: 게, 잠자리, 갈매기, 물, 글, 간지럼은 지금 반응, 날씨 셋은 고른 날씨가 저장되고 반응은 빗줄기가 오르내릴 때 나와요(몇 초).</p>
+    <div class="k-chips"><button type="button" data-act="scCrab">게, 움찔</button><button type="button" data-act="scDarter">잠자리, 따라보기</button><button type="button" data-act="scGull">갈매기 울음, 따라 울기</button><button type="button" data-act="scDrink">물 마시기</button><button type="button" data-act="scText">글 보내기, 끄덕</button><button type="button" data-act="scTickle">간지럼</button><button type="button" data-act="scRain">비 시작, 고개 젓기</button><button type="button" data-act="scClear">맑게, 안도의 숨과 햇볕</button><button type="button" data-act="scSnow">눈, 눈송이 받기</button></div>
+    <p class="k-hint">항해: 먼저 「항해 시험 시작」, 바다에서 사건을 골라 배 위 키위 동작을 봐요.</p>
+    <div class="k-chips"><button type="button" data-act="voySail">항해 시험 시작 (1분)</button><button type="button" data-act="voySail10">항해 시험 시작 (10분)</button><button type="button" data-act="voyClear">항해 지우기 (멈춘 배 포함)</button><button type="button" data-act="voy:whale">고래, 손 흔들기</button><button type="button" data-act="voy:meteor">별똥별</button><button type="button" data-act="voy:doze">조는 키위</button><button type="button" data-act="voy:seabird">바닷새</button><button type="button" data-act="voy:lighthouse">등대</button><button type="button" data-act="voy:leaf">잎 우산</button></div>
+    <p class="k-hint">바다 생물: 항해 중에 눌러요. A = Claude 판, B = Codex 판. 「무작위 무리」는 실제처럼 1~3종을 골라 바로 띄워요(평소엔 무리 사이 25~70초).</p>
     <div class="k-chips"><button type="button" data-act="life:random">무작위 무리</button><button type="button" data-act="life:turtle-a">거북 A</button><button type="button" data-act="life:turtle-b">거북 B</button><button type="button" data-act="life:jelly-a">해파리 A</button><button type="button" data-act="life:jelly-b">해파리 B</button><button type="button" data-act="life:dolphins-a">돌고래 A</button><button type="button" data-act="life:dolphins-b">돌고래 B</button><button type="button" data-act="life:whale-a">고래 A</button><button type="button" data-act="life:whale-b">고래 B</button><button type="button" data-act="life:manta-a">만타 A</button><button type="button" data-act="life:manta-b">만타 B</button><button type="button" data-act="life:school-a">물고기 떼 A</button><button type="button" data-act="life:school-b">물고기 떼 B</button><button type="button" data-act="life:plankton-a">플랑크톤 A</button><button type="button" data-act="life:plankton-b">플랑크톤 B</button></div>
-    <p class="k-hint">「지금 보기」는 고른 동작을 쉬고 있는 키위들에게 하나씩 나눠 바로 시켜요(창이 닫혀요). 「고른 것만 되풀이」를 켜면 멈출 때마다(90%) 고른 동작만 해요. 평소 빈도는 설정 「키위 몸짓」. 옷 입은 키위·글씨 쓰는 키위는 동작하지 않아요.</p>
+    <p class="k-hint">「지금 보기」는 고른 동작을 쉬고 있는 키위들에게 하나씩 나눠 바로 시켜요(창이 닫혀요). 「고른 것만 되풀이」를 켜면 멈출 때마다(90%) 고른 동작만 해요. 평소 빈도는 설정 「키위 몸짓」. 글씨를 쓰는 키위는 동작하지 않아요.</p>
     <h2 class="k-h sep">번인 방지</h2>
-    <div class="k-trow"><span>안 건드리면 키위 잠듦 · 버튼 숨김</span><output id="tSleepV"></output></div>
+    <div class="k-trow"><span>안 건드리면 키위 잠듦, 버튼 숨김</span><output id="tSleepV"></output></div>
     <input id="tSleep" type="range" min="5" max="300" step="5" aria-label="안 건드리면 키위가 잠들고 버튼이 숨는 시간(초)" />
     <div class="k-trow"><span>그림이 한 바퀴 도는 시간</span><select id="tOrbit" aria-label="그림이 한 바퀴 도는 시간"><option value="0">끔</option><option value="0.25">15초 (확인용)</option><option value="1">1분</option><option value="6">6분</option><option value="12">12분 (기본)</option></select></div>
-    <p class="k-hint">오래 켜 둬도 화면에 자국이 남지 않게 — 그림 전체가 4px 안에서 아주 천천히 돌고, 안 건드리면 버튼·입력창이 사라지고 집중 알약은 흐려져요(10분마다 자리 이동).</p>
+    <p class="k-hint">오래 켜 둬도 화면에 자국이 남지 않게, 그림 전체가 4px 안에서 아주 천천히 돌고, 안 건드리면 버튼과 입력창이 사라지고 집중 알약은 흐려져요(10분마다 자리 이동).</p>
     <h2 class="k-h sep">기록</h2>
     <div class="k-chips"><button type="button" data-act="defaults">조절값 기본으로</button><button type="button" data-act="wipe" class="warn">테스트 기록 지우기</button></div>
-    <p class="k-hint"><a href="seed.html" style="color:inherit">더미 데이터 채우기 페이지</a> — 집중 달력·일지·무리·손님·병·도감을 가짜 기록으로 채워 보기 (게임 창을 닫고 채운 뒤 돌아와요, 되돌리기 있음)</p>
-    <p class="k-hint">기록 지우기는 무리 · 손님 방명록 · 편지 · 집중 기록을 지워요. 모은 아이템과 설정은 그대로예요.</p>
+    <p class="k-hint"><a href="seed.html" style="color:inherit">더미 데이터 채우기 페이지</a>: 집중 달력, 일지, 무리, 손님, 병, 도감을 가짜 기록으로 채워 보기 (게임 창을 닫고 채운 뒤 돌아와요, 되돌리기 있음)</p>
+    <p class="k-hint">기록 지우기는 무리, 손님 방명록, 편지, 집중 기록을 지워요. 모은 아이템과 설정은 그대로예요.</p>
     </section>
   </div>
   <div id="basket" class="uiWindow basket k-win" role="dialog" aria-label="바구니" hidden>
@@ -399,6 +620,9 @@
     <h2 id="letterTitle" class="k-h sep">유리병 편지</h2>
     <div id="letterList" class="k-list"></div>
     <p class="k-hint">물 위로 떠내려온 유리병 속 편지예요. 내가 모래에 쓴 글은 며칠 뒤 호박색 병에 담겨 돌아와요.</p>
+    <h2 class="k-h sep">나중의 나에게</h2>
+    <div id="laterHost"></div>
+    <p class="k-hint">고른 날이 되면 병에 담겨 물가로 와요. 그날 화면을 켜지 않았으면 다음에 켰을 때 도착해요. 이 기기에만 저장돼요.</p>
     <h2 class="k-h sep" id="noteTitle">받은 쪽지</h2>
     <div id="noteFilter" class="k-chips" hidden></div>
     <div id="noteView" class="k-seg" role="group" aria-label="받은 쪽지 보기" hidden><button type="button" data-v="recent" aria-pressed="true">최근</button><button type="button" data-v="cal" aria-pressed="false">달력</button></div>
@@ -414,18 +638,18 @@
     </section>
     <section class="pane k-win-body" data-pane="dex" role="tabpanel" aria-label="모은 것" hidden>
     <h2 id="findTitle" class="k-h">주운 것</h2>
-    <p class="k-hint k-hint--top">칸 아래 칩 — <b>×3</b> 가진 개수 · <b>옷</b> 키위 옷 재료 · <b>섬</b> 섬 짓기 재료 · <b>해도</b> 안개 걷기 · <i class="k-ico-gift"></i> 손님에게 줄 수 있어요</p>
+    <p class="k-hint k-hint--top">칸 아래 칩: <b>×3</b> 가진 개수, <b>옷</b> 키위 옷 재료, <b>섬</b> 섬 짓기 재료, <b>해도</b> 안개 걷기, <i class="k-ico-gift"></i> 손님에게 줄 수 있어요</p>
     <div id="findGrid" class="k-grid k-grid--cards k-grid--compact"></div>
-    <p class="k-hint">켜 두면 몇 분에 한 번 물가에 밀려와요(어떤 건 밤 · 비 · 해 질 녘 · 눈밭에서만). 모아 두면 <b>키위 옷</b>을 지을 수 있고, 편지를 남긴 손님에게 <b>답장 선물</b>로 놓아 둘 수도 있어요 <span class="k-ico-gift" aria-hidden="true"></span>— 손님이 무엇을 좋아할지는 줘 봐야 알아요.</p>
+    <p class="k-hint">켜 두면 몇 분에 한 번 물가에 밀려와요(어떤 건 밤이나 비 오는 날, 해 질 녘, 눈밭에서만). 모아 두면 <b>키위 옷</b>을 지을 수 있고, 편지를 남긴 손님에게 <b>답장 선물</b>로 놓아 둘 수도 있어요 <span class="k-ico-gift" aria-hidden="true"></span>— 손님이 무엇을 좋아할지는 줘 봐야 알아요.</p>
     <h2 id="catchTitle" class="k-h sep">낚은 것</h2>
     <div id="catchGrid" class="k-grid k-grid--cards k-grid--compact"></div>
-    <p class="k-hint">항해할 때 배 뒤 낚싯줄에 걸려 와요. 유목 · 밧줄 · 판자는 섬 짓기를 앞당기고, 지도 조각은 해도 안개를 걷어요. 걸려 온 것도 손님에게 답장 선물로 줄 수 있어요.</p>
+    <p class="k-hint">항해할 때 배 뒤 낚싯줄에 걸려 와요. 유목, 밧줄, 판자는 섬 짓기를 앞당기고, 지도 조각은 해도 안개를 걷어요. 걸려 온 것도 손님에게 답장 선물로 줄 수 있어요.</p>
     </section>
   </div>
   <!-- 꾸미기: 눌러서 바로 입혀 보고·들어 보고, 저장해야 남는다 (src/ui/shell.js) -->
   <div id="wardrobe" class="uiWindow wardrobe k-win" role="dialog" aria-label="꾸미기" hidden>
-    <div class="k-win-head"><div class="wdHead k-title"><h2 id="wdTitle">꾸미기</h2><p id="wdSub">눌러서 바로 입혀 봐요 · 저장해야 남아요</p></div>
-    <!-- v29.12 한 창을 두 얼굴로: 꾸미기 = 키위 · 배·돛 / 소리 = 배경 소리 · 키위 소리 (메뉴에서 따로 연다, src/ui/shell.js) -->
+    <div class="k-win-head"><div class="wdHead k-title"><h2 id="wdTitle">꾸미기</h2><p id="wdSub">눌러서 바로 입혀 봐요. 저장해야 남아요</p></div>
+    <!-- v29.12 한 창을 두 얼굴로: 꾸미기 = 키위 · 배·돛 / 소리 = 배경 소리, 키위 소리 (메뉴에서 따로 연다, src/ui/shell.js) -->
     <div class="k-tabs" role="tablist" aria-label="꾸미기 묶음">
       <button type="button" role="tab" data-tab="kiwi" data-mode="dress" aria-selected="true">키위</button>
       <button type="button" role="tab" data-tab="boat" data-mode="dress" aria-selected="false">배</button>
@@ -437,7 +661,7 @@
     <section class="pane k-win-body" data-pane="kiwi" role="tabpanel" aria-label="키위">
     <h2 id="wearTitle" class="k-h">옷</h2>
     <div id="wearGrid" class="k-grid"></div>
-    <p class="k-hint">눌러서 입히고 벗겨요. 위 무대에서 바로 보이고, 섬의 키위들도 갈아입어요.</p>
+    <p class="k-hint">눌러서 입히고 벗겨요. 무대에서 바로 보이고, 섬의 키위들도 갈아입어요.</p>
     <h2 id="craftTitle" class="k-h sep">만들 수 있는 옷</h2>
     <div id="craftList" class="k-rows"></div>
     <p class="k-hint">물가에서 주운 것을 모아 키위 옷을 만들어요. 재료가 다 모이면 「만들기」가 켜져요.</p>
@@ -471,7 +695,7 @@
     <p id="stepHint" class="k-hint k-hint--top">키위가 글씨를 밟을 때 칼림바 대신 그 바닥의 악기로 울려요.</p>
     <div id="stepPacks" class="k-picks"></div>
     <h3 class="k-h sep">찾았을 때</h3>
-    <p class="k-hint k-hint--top">병·상자를 열거나 물가에서 주울 때 나는 소리예요. 누르면 위 키위가 콕 찍어 들려줘요.</p>
+    <p class="k-hint k-hint--top">병이나 상자를 열거나 물가에서 주울 때 나는 소리예요. 누르면 위 키위가 콕 찍어 들려줘요.</p>
     <div id="findPacks" class="k-picks"></div>
     <p class="k-hint k-hint--foot">이 창이 열려 있는 동안엔 음악과 배경 소리가 멈추고 키위 소리만 들려요. 누르면 위 키위가 걸으며 들려줘요.</p>
     </section>
@@ -480,15 +704,15 @@
   <!-- 해도: 장소의 유일한 입구. 열린 섬이 늘수록 지도가 넓어진다 (src/voyage-extras.js) -->
   <div id="chartView" role="dialog" aria-label="해도" hidden>
     <div class="cvHead"><div class="cvTitle"><h2 class="cvName">해도</h2><span id="chartCount" class="cvCount"></span></div><button id="chartClose" type="button" class="k-btn k-pill cvClose" aria-label="해도 닫기">닫기</button></div>
-    <div id="chartBox" class="chartBox"><canvas id="chartCv" aria-label="해도 — 다녀온 항로와 찾은 섬"></canvas></div>
+    <div id="chartBox" class="chartBox"><canvas id="chartCv" aria-label="해도: 다녀온 항로와 찾은 섬"></canvas></div>
     <div id="isleCard" class="isleCard k-card" role="group" aria-labelledby="isleName" hidden><b class="nm" id="isleName"></b><p class="tx k-hint"></p><div class="btns k-actions"><button type="button" class="go primary k-btn k-btn--primary"></button><button type="button" class="jump k-btn" hidden>바로 가기</button><button type="button" class="x k-btn">닫기</button></div></div>
     <button id="chartStyleBtn" type="button" class="cvStyleBtn" data-to="map" aria-label="옛 해도로 보기"><span class="thumb" aria-hidden="true"></span><span class="nm">옛 해도</span></button>
     <div class="cvFoot k-card">
       <div id="chartStats" class="k-stats cvStats" aria-hidden="true"></div>
       <p class="k-hint" id="chartNote"></p>
-      <p class="cvHint k-hint">끌어서 둘러보고 두 손가락으로 확대·축소해요. 확대하면 섬 이름이 뜨고, 섬을 누르면 자세히 보여요.</p>
+      <p class="cvHint k-hint">끌어서 둘러보고 두 손가락으로 확대하거나 축소해요. 확대하면 섬 이름이 뜨고, 섬을 누르면 자세히 보여요.</p>
       <button id="chartRoutesBtn" type="button" class="k-btn cvRoutes" aria-pressed="false" hidden>지난 항로 보기</button>
-      <details class="more k-more" id="chartMore"><summary>목록 <small>섬에서 지은 것 · 찾은 작은 섬 · 바다 위의 곳</small></summary><h3 id="buildTitle" class="k-label">섬에서 지은 것</h3><div id="buildList" class="builds"></div><h3 class="k-label">찾은 작은 섬 · 바다 위의 곳</h3><div id="chartList" class="chartList k-entries"></div></details>
+      <details class="more k-more" id="chartMore"><summary>목록 <small>섬에서 지은 것, 찾은 작은 섬, 바다 위의 곳</small></summary><h3 id="buildTitle" class="k-label">섬에서 지은 것</h3><div id="buildList" class="builds"></div><h3 class="k-label">찾은 작은 섬, 바다 위의 곳</h3><div id="chartList" class="chartList k-entries"></div></details>
     </div>
   </div>
   <!-- v28.18 부두 장면 (출항 · 도착) — 누르면 건너뛴다 (src/cutscene.js) -->
@@ -518,7 +742,7 @@
   <div id="picker" class="k-pop k-picker" role="dialog" hidden></div>
   <div id="toast" class="k-toast" role="status" aria-live="polite"></div>
   <button id="breathOffer" type="button" hidden><img src="assets/flower.webp" alt="" /><span><b>1분 숨 고르기</b><span class="why"></span></span></button>
-  <div id="caption" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+  <div id="caption" aria-live="polite"><img alt="" hidden width="640" height="480"><div class="main"></div><div class="sub"></div></div>
 
   <div id="info" class="k-modal--reading" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
     <div class="panel k-prose">
@@ -527,12 +751,12 @@
       <p>문장을 쓰면 숲에 숨어 있던 키위들이 걸어 나와 획을 하나씩 맡아 발자국으로 한글을 씁니다. 점은 부리로 콕. 다음 문장을 쓰면 파도가(장소에 따라 개울이나 갈퀴 줄이) 앞 글씨를 지우고, 키위들이 다시 씁니다.</p>
       <h2>위쪽 버튼</h2>
       <ul class="keys">
-        <li><i data-icon="modeBtn"></i><b>글 모드</b><span>직접 쓰기 · 시계 · 명언 · 단어장 · 응원</span></li>
-        <li><i data-icon="weatherBtn"></i><b>날씨</b><span>맑음 · 흐림 · 보슬비 · 비 · 천둥번개 · 눈 · 안개 · 바람 · 꽃잎 바람(장소마다 낙엽 · 물보라 등). 설정 › 풍경에서 「실제 날씨」를 고르면 고른 도시의 날씨를 따라가요</span></li>
-        <li><i data-icon="focusBtn"></i><b>떠나기</b><span>섬에서 집중(끝까지 하면 선물 상자) · 항해(다른 섬으로 가요. 섬은 항해로만 옮겨요)</span></li>
-        <li><i data-icon="chartBtn"></i><b>해도</b><span>섬과 항로 · 열린 섬이 늘수록 지도가 넓어져요 · 섬을 눌러 항해</span></li>
-        <li><i data-icon="basketBtn"></i><b>바구니</b><span>일지(걸음 · 드문 순간 · 연·월·일로 묶어 보기 · 달력) · 편지(손님 · 유리병) · 모은 것(주운 것 · 낚은 것)</span></li>
-        <li><i data-icon="menuBtn"></i><b>메뉴</b><span>꾸미기(옷 · 배) · 소리(배경 소리 · 키위 소리) · 설정(풍경 · 시계·메모 · 화면 · 소리) · 작품 설명</span></li>
+        <li><i data-icon="modeBtn"></i><b>글 모드</b><span>내가 쓰기(직접 쓰기, 따라 그리기, 질문, 끝말잇기, 초성 맞히기, 편지), 저절로 쓰기(시계, 날짜, 명언, 시, 단어장, 응원, 우리말, 그림), 구경</span></li>
+        <li><i data-icon="weatherBtn"></i><b>날씨</b><span>맑음, 흐림, 보슬비, 비, 천둥번개, 눈, 안개, 바람, 꽃잎 바람(장소마다 낙엽, 물보라 등). 설정 › 풍경에서 「실제 날씨」를 고르면 고른 도시의 날씨를 따라가요</span></li>
+        <li><i data-icon="focusBtn"></i><b>떠나기</b><span>섬에서 집중(끝까지 하면 선물 상자), 항해(다른 섬으로 가요. 섬은 항해로만 옮겨요)</span></li>
+        <li><i data-icon="chartBtn"></i><b>해도</b><span>섬과 항로예요. 열린 섬이 늘수록 지도가 넓어져요. 섬을 눌러 항해해요</span></li>
+        <li><i data-icon="basketBtn"></i><b>바구니</b><span>일지(걸음, 드문 순간, 연/월/일로 묶어 보기, 달력), 편지(손님, 유리병), 모은 것(주운 것, 낚은 것)</span></li>
+        <li><i data-icon="menuBtn"></i><b>메뉴</b><span>꾸미기(옷, 배), 소리(배경 소리, 키위 소리), 설정(풍경, 시계와 메모, 화면, 소리), 작품 설명</span></li>
       </ul>
       <h2>손으로</h2>
       <ul class="plain">
@@ -542,31 +766,31 @@
       </ul>
       <h2>모이는 것</h2>
       <ul class="plain">
-        <li>물 위로 유리병(편지)과 소라(곡·소리)가 떠내려와요. 물가에 닿으면 눌러서 열어요</li>
-        <li>집중을 끝까지 하면 상자(키위 옷·새 장소)가 오고, 키위들이 내 한 줄과 날짜를 모래에 써서 일지 한 쪽으로 남겨요</li>
+        <li>물 위로 유리병(편지)과 소라(곡, 소리)가 떠내려와요. 물가에 닿으면 눌러서 열어요</li>
+        <li>집중을 끝까지 하면 상자(키위 옷, 새 장소)가 오고, 키위들이 내 한 줄과 날짜를 모래에 써서 일지 한 쪽으로 남겨요</li>
         <li>모래에 쓴 글은 며칠 뒤 호박색 병에 담겨 바다로 돌아와요. 키위들은 가끔 쪽지를 물고 와 모래 위에 놓고 가요</li>
         <li>비가 그친 낮엔 바다 위에 무지개가 잠깐, 맑은 밤엔 아주 가끔 별똥별이 지나가요</li>
         <li>한동안 화면을 안 건드리면 키위들이 하나둘 잠들어요. 움직이면 깨어나 다가와요</li>
         <li>집중이 끝나거나 오래 보고 있으면 키위들이 「1분 숨 고르기」를 권해요. 둥글게 서서 원을 넓혔다 좁히며 같이 숨 쉬어요</li>
-        <li>몇 분에 한 번 물가에 조개·바다 유리가 밀려와요. 모으면 키위 옷으로 바꿀 수 있어요</li>
+        <li>몇 분에 한 번 물가에 조개나 바다 유리가 밀려와요. 모으면 키위 옷으로 바꿀 수 있어요</li>
         <li>들른 날마다 이름 있는 키위가 한 마리씩 무리에 들어와요. 누르면 이름이 떠요</li>
         <li>자리를 비운 사이 그 장소에 사는 동물이 다녀가요. 발자국과 편지를 남기고 가요</li>
         <li>집중한 날은 바구니 › 일지 달력에 발자국 도장이 찍혀요</li>
         <li>모은 것은 바구니에서 다시 보고, 옷을 입히거나 고르는 건 메뉴 › 꾸미기에서 해요</li>
       </ul>
-      <p class="small">빛은 실제 시각을 따라 새벽 · 낮 · 노을 · 밤으로 바뀌고, 밤엔 반딧불이가 떠요.</p>
+      <p class="small">빛은 실제 시각을 따라 새벽, 낮, 노을, 밤으로 바뀌고, 밤엔 반딧불이가 떠요.</p>
       <p class="small">실제 날씨(켰을 때만): <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>의 날씨 정보(CC BY 4.0)를 써요. 보내는 것은 고른 도시의 좌표뿐이고, 받은 날씨는 이 기기에만 남아요.</p>
-      <p class="credits">키위 스핀오프 v30 · 2026-11-01<span id="audio-credits"></span></p>
+      <p class="credits">키위 스핀오프 v30, 2026-11-01<span id="audio-credits"></span></p>
       <button type="button" data-close>닫기</button>
     </div>
   </div>
 
   <div id="boot" aria-hidden="true"></div>
   <noscript><p class="noscript">이 작품은 JavaScript가 필요합니다.</p></noscript>
-  <script type="module" src="src/main.js?v=v30.52.0-8e405d0"></script>
-  <script type="module" src="src/credits.js?v=v30.52.0-8e405d0"></script>
+  <script type="module" src="src/main.js?v=v30.53.0-44090ec"></script>
+  <script type="module" src="src/credits.js?v=v30.53.0-44090ec"></script>
   <!-- 테스트 탭 누름 세기(src/taps.js) -->
-  <script type="module" src="src/taps.js?v=v30.52.0-8e405d0"></script>
+  <script type="module" src="src/taps.js?v=v30.53.0-44090ec"></script>
   <script>
   // 홈 화면 설치(PWA) — 서비스 워커(sw.js)를 켠다.
   //  개발 중(localhost)에는 저장본이 고친 코드를 가리므로 꺼 두고, ?sw=1 일 때만 켠다. ?sw=0 이면 이 앱의 워커와 저장본을 지운다.

@@ -209,6 +209,19 @@ export class Sim {
       move: mat(MOVE(H), { uS: { value: null }, uV: { value: null }, uDt: U.uDt, uTalAir: { value: SIM.talAir }, uTalWet: { value: SIM.talWet }, uKt: { value: SIM.kt } }),
     };
     this.ops = []; this.erosion = 1; this.reset();
+    this.warmed = this.warm();   // 다 됐는지 기다릴 수 있게 (새 물이 첫 장면 전에 기다린다 — 2026-12-24)
+  }
+  // 모든 단계 셰이더를 미리 번역해 둔다 (2026-12-09 최적화 1-2) — 물을 건드리는 단계(tool)는 병이 떠내려와 처음 건드릴 때에야 쓰여
+  //  그 순간 번역을 기다리느라 75~90ms 멈췄다. 그리지는 않고 번역만 한다. 단계들이 그리는 칸(렌더 타깃)을 걸어 둔 채 번역해야
+  //  three 가 실제로 쓸 때와 같은 셰이더(같은 출력 색공간)로 만든다
+  warm() {
+    if (!this.r.compileAsync) return;
+    const s = new THREE.Scene(), prev = this.r.getRenderTarget();
+    for (const m of Object.values(this.m)) s.add(new THREE.Mesh(this.quad.geometry, m));
+    this.r.setRenderTarget(this.S[1]);
+    let job; try { job = this.r.compileAsync(s, this.cam).catch(() => {}); } catch (e) { /* 못 하면 처음 쓸 때 번역한다 (예전과 같음) */ }
+    this.r.setRenderTarget(prev);
+    return job;
   }
   get state() { return this.S[0].texture; }
   get vel() { return this.V[0].texture; }

@@ -6,9 +6,11 @@
 //  사건(voyage.js 의 kind)을 받으면 12초쯤 그 장면을 보여 준다. snapshot() 은 같은 장면을 사진 한 장으로 다시 그린다
 //  (화면을 꺼 두었던 사이의 사건도 일기 사진을 남길 수 있게).
 
-import { CREW_ACTS, CREW_MORE } from './acts.js?v=v30.52.0-8e405d0';
-import { SeaGL, drawSea2D } from './voyage-water.js?v=v30.52.0-8e405d0';
-import { isWet } from './wx-kind.js?v=v30.52.0-8e405d0';   // v30.1 천둥번개도 비
+import { CREW_ACTS, CREW_MORE } from './acts.js?v=v30.53.0-44090ec';
+import { loadActSheet, sheetIm, sheetsReady, drawCell } from './act-sheet.js?v=v30.53.0-44090ec';
+import { SeaGL, drawSea2D } from './voyage-water.js?v=v30.53.0-44090ec';
+import { unpackImage } from './plate.js?v=v30.53.0-44090ec';
+import { isWet } from './wx-kind.js?v=v30.53.0-44090ec';   // v30.1 천둥번개도 비
 
 export const SPEED = 0.05;   // 배가 가는 빠르기: 1초에 화면 짧은 변의 5% (물·잔물결·지나가는 것이 모두 이 빠르기로 흐른다)
 const WATER_SCALE = 0.75;     // 물은 화면보다 성기게 그린다 (배터리·발열 — 물결은 흐려도 티가 안 난다)
@@ -78,20 +80,32 @@ export function voyageLight(hour = 12) {
 
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 // v28.20 항해 중 배 옆을 흘러가는 작은 섬 (위에서 본 그림, 재고 stock/voyage pass-islands → tools/cut-cells.mjs)
-const PASS_ISLANDS = ['pass-volcano.webp?v=v30.52.0-8e405d0', 'pass-arch.webp?v=v30.52.0-8e405d0', 'pass-turtle.webp?v=v30.52.0-8e405d0', 'pass-lighthouse.webp?v=v30.52.0-8e405d0', 'pass-atoll.webp?v=v30.52.0-8e405d0', 'pass-wreck.webp?v=v30.52.0-8e405d0'];
+const PASS_ISLANDS = ['pass-volcano.webp?v=v30.53.0-44090ec', 'pass-arch.webp?v=v30.53.0-44090ec', 'pass-turtle.webp?v=v30.53.0-44090ec', 'pass-lighthouse.webp?v=v30.53.0-44090ec', 'pass-atoll.webp?v=v30.53.0-44090ec', 'pass-wreck.webp?v=v30.53.0-44090ec'];
 // v30.20 눈 섬(장소 성격 snow — 눈밭·고산·피오르·빙하)으로 가거나 거기서 떠난 항해에만 빙산·유빙 (재고 stock/voyage sea-sights-2 → tools/cut-cells.mjs)
 //  같은 판의 비구름·해무는 날씨 아이콘·바람 기호처럼 보여 위에서 본 항해 화면과 어긋나 뺐다. 거북·해파리는 바다 생물(sea-life.js)에 이미 있다
-export const PASS_ICY = ['sight-iceberg.webp?v=v30.52.0-8e405d0', 'sight-floe.webp?v=v30.52.0-8e405d0'];
+export const PASS_ICY = ['sight-iceberg.webp?v=v30.53.0-44090ec', 'sight-floe.webp?v=v30.53.0-44090ec'];
 // 따뜻한 바다 섬 — 얼음 뱃길(빙산·유빙)에선 안 지나간다 (야자 환초가 빙산 옆에 떠 있으면 어색하다, 사용자 2026-11-22)
-const WARM_PASS = new Set(['pass-atoll.webp?v=v30.52.0-8e405d0', 'pass-turtle.webp?v=v30.52.0-8e405d0']);
+const WARM_PASS = new Set(['pass-atoll.webp?v=v30.53.0-44090ec', 'pass-turtle.webp?v=v30.53.0-44090ec']);
+
+// 큰 그림에서 쓰는 칸만 다른 스레드에서 떠 둔다 (2026-12-27). <img> 를 캔버스에 처음 그리면 그 자리에서 시트째(10~33MB) 풀고 올리느라
+//  출항, 사건, 일기 사진마다 화면이 0.1~0.4초 멈췄다. 같은 크기로 떠내므로 그림은 같고, 못 뜨는 기기는 예전처럼 시트에서 그린다
+export async function cutOut(im, boxes) {
+  if (!im || typeof createImageBitmap !== 'function') return;
+  const all = await unpackImage(im, { premultiplyAlpha: 'default', colorSpaceConversion: 'default' }); if (!all) return;
+  try { for (const b of boxes) b.im = await createImageBitmap(all, b.x, b.y, b.w, b.h); } catch (e) { /* 시트에서 그린다 */ } finally { all.close(); }
+}
+export const closeCuts = boxes => { for (const b of boxes || []) { b.im?.close?.(); b.im = null; } };
+// 칸 b 를 그린다 (떠 둔 것이 있으면 그것으로)
+const drawBox = (c, im, b, x, y, w, h) => (b.im ? c.drawImage(b.im, 0, 0, b.w, b.h, x, y, w, h) : c.drawImage(im, b.x, b.y, b.w, b.h, x, y, w, h));
 
 export class VoyageScene {
   constructor(canvas) {
     this.cv = canvas; this.cx = canvas.getContext('2d');
     this.ready = false; this.t = 0; this.play = null; this.W = 0; this.H = 0; this.dpr = 1;
     // 물은 자기 캔버스에 화면으로 바로 그린다(배 장면 캔버스 바로 아래). 매 프레임 2D 로 복사하면 일부 브라우저에서
-    // 새·옛 프레임이 띠처럼 섞이거나 검은 칸이 보였다 → 복사는 일기 사진을 찍을 때만 (사진용 물은 따로 하나)
-    this.water = new SeaGL(); this.travel = 0; this.photoWater = null;
+    // 새·옛 프레임이 띠처럼 섞이거나 검은 칸이 보였다 → 복사는 일기 사진을 찍을 때만
+    //  (2026-12-27: 사진도 이 물로 그리고 화면 것을 도로 그린다. 사진용 연결을 따로 만들면 셰이더 번역과 4k 두 장을 한 번 더 했다)
+    this.water = new SeaGL(); this.travel = 0;
     this.sunsets = new Map(); this.dawns = new Map(); this.auroras = new Map();
     const w = this.water.cv; w.id = 'voyageSea'; w.style.visibility = 'hidden';
     w.setAttribute('aria-hidden', 'true'); canvas.parentNode.insertBefore(w, canvas);
@@ -102,7 +116,7 @@ export class VoyageScene {
     this.base = base;
     this.water.start?.();   // 그림을 받는 동안 물 셰이더 번역을 같이 시작한다 (2026-11-22)
     const gen = this.gen = (this.gen || 0) + 1;
-    const [sea, tall, sheet, kiwi, sleep, umb, seaN, tallN, crewSheet, hull, sail] = await Promise.all(['sea.webp?v=v30.52.0-8e405d0', 'sea-tall.webp?v=v30.52.0-8e405d0', 'voyage-sprites.webp?v=v30.52.0-8e405d0', 'kiwi.webp?v=v30.52.0-8e405d0', 'kiwi-sleep.webp?v=v30.52.0-8e405d0', 'umbrellas.webp?v=v30.52.0-8e405d0', 'sea-night.webp?v=v30.52.0-8e405d0', 'sea-tall-night.webp?v=v30.52.0-8e405d0', 'voyage-crew.webp?v=v30.52.0-8e405d0', 'voyage-boat.webp?v=v30.52.0-8e405d0', 'voyage-sail.webp?v=v30.52.0-8e405d0'].map(f => img(base + f).catch(() => null)));
+    const [sea, tall, sheet, kiwi, sleep, umb, seaN, tallN, crewSheet, hull, sail] = await Promise.all(['sea.webp?v=v30.53.0-44090ec', 'sea-tall.webp?v=v30.53.0-44090ec', 'voyage-sprites.webp?v=v30.53.0-44090ec', 'kiwi.webp?v=v30.53.0-44090ec', 'kiwi-sleep.webp?v=v30.53.0-44090ec', 'umbrellas.webp?v=v30.53.0-44090ec', 'sea-night.webp?v=v30.53.0-44090ec', 'sea-tall-night.webp?v=v30.53.0-44090ec', 'voyage-crew.webp?v=v30.53.0-44090ec', 'voyage-boat.webp?v=v30.53.0-44090ec', 'voyage-sail.webp?v=v30.53.0-44090ec'].map(f => img(base + f).catch(() => null)));
     if (gen !== this.gen) return false;
     if (!sea || !sheet) throw new Error('voyage art');
     Object.assign(this, { sea, tall: tall || sea, sheet, kiwi, sleep, umb, seaN, tallN: tallN || seaN, crewSheet });
@@ -111,11 +125,14 @@ export class VoyageScene {
     if (this.crewCells) this.crewRef = this.crewCells.right.h;   // 배율 기준: 옆을 보고 앉은 키위의 높이
     // v27.5 자세별 동작 묶음 — 없어도 되는 그림이라 뒤에서 읽고, 못 읽으면 정지 자세 그대로
     this.crewActs = {};
-    for (const [pose, a] of Object.entries(CREW_ACTS)) img(base + a.file).then(im => { if (gen === this.gen) this.crewActs[pose] = im; }).catch(() => {});
+    for (const [pose, a] of Object.entries(CREW_ACTS)) loadActSheet(base + a.file).then(im => { if (gen === this.gen) this.crewActs[pose] = im; }).catch(() => {});
     this.crewMore = {};   // v28.12 배 위 동작 더 — 파일 이름으로
-    for (const list of Object.values(CREW_MORE)) for (const m of list) for (const v of m.alt ? [m, m.alt] : [m]) img(base + v.file).then(im => { if (gen === this.gen) this.crewMore[v.file] = im; }).catch(() => {});
+    for (const list of Object.values(CREW_MORE)) for (const m of list) for (const v of m.alt ? [m, m.alt] : [m]) loadActSheet(base + v.file).then(im => { if (gen === this.gen) this.crewMore[v.file] = im; }).catch(() => {});
     // 넓은 배 + 따로 흔들리는 잎 돛 (둘 다 있어야 쓴다 — 아니면 예전 한 장짜리 배)
     if (hull && sail) Object.assign(this, { hull, sail, hullBox: boxesOf(hull, 'hull', ['h'], 1, 1).h, sailBox: boxesOf(sail, 'sail', ['s'], 1, 1).s });
+    const cuts = this.cuts = [...Object.values(this.cells), ...Object.values(this.crewCells || {}), ...(this.hullBox ? [this.hullBox, this.sailBox] : [])];
+    await Promise.all([cutOut(sheet, Object.values(this.cells)), cutOut(crewSheet, Object.values(this.crewCells || {})), ...(this.hullBox ? [cutOut(hull, [this.hullBox]), cutOut(sail, [this.sailBox])] : [])]);
+    if (gen !== this.gen) { closeCuts(cuts); return false; }
     this.alt = null; this.setBoat(this.boatId);
     this.sailAlt = null; this.setSail(this.sailId);
     // v28.20 지나가는 섬 6 (재고 stock/voyage pass-islands) — 뒤에서 읽고, 오기 전엔 안 지나간다
@@ -134,7 +151,7 @@ export class VoyageScene {
     if (!b || !b.h || !this.base) { this.alt = null; return; }
     if (this.alt?.id === id) return;
     const gen = this.gen;
-    img(this.base + 'boat-' + id + '.webp?v=v30.52.0-8e405d0').then(im => {
+    img(this.base + 'boat-' + id + '.webp?v=v30.53.0-44090ec').then(im => {
       if (gen !== this.gen || this.boatId !== id) return;
       this.alt = { ...b, im, box: boxesOf(im, 'boat-' + id, ['b'], 1, 1).b };
     }).catch(() => {});
@@ -145,7 +162,7 @@ export class VoyageScene {
     if (!id || id === 'leaf' || id === 'none' || !this.base) { this.sailAlt = null; return; }
     if (this.sailAlt?.id === id) return;
     const gen = this.gen;
-    img(this.base + 'sail-' + id + '.webp?v=v30.52.0-8e405d0').then(im => {
+    img(this.base + 'sail-' + id + '.webp?v=v30.53.0-44090ec').then(im => {
       if (gen !== this.gen || this.sailId !== id) return;
       this.sailAlt = { id, im, box: boxesOf(im, 'sail-' + id, ['s'], 1, 1).s };
     }).catch(() => {});
@@ -154,9 +171,11 @@ export class VoyageScene {
   //  다음 항해 때 load() 로 다시 읽는다(기기 캐시에서). 노을 그림의 실패 기록도 이때 지워 다음 항해에 다시 시도한다
   unload() {
     this.gen = (this.gen || 0) + 1; this.ready = false;
-    for (const k of ['sea', 'tall', 'sheet', 'kiwi', 'sleep', 'umb', 'seaN', 'tallN', 'crewSheet', 'hull', 'sail', 'cells', 'crewCells', 'crewRef', 'crewActs', 'hullBox', 'sailBox', 'alt', 'sailAlt', 'crewMore']) this[k] = null;
+    for (const s of [...Object.values(this.crewActs || {}), ...Object.values(this.crewMore || {})]) s?.free?.();   // 풀어 둔 동작 묶음도 바로 놓는다 (act-sheet.js)
+    for (const k of ['sea', 'tall', 'sheet', 'kiwi', 'sleep', 'umb', 'seaN', 'tallN', 'crewSheet', 'hull', 'sail', 'cells', 'crewCells', 'crewRef', 'crewActs', 'hullBox', 'sailBox', 'alt', 'sailAlt', 'crewMore', 'seaNow']) this[k] = null;
     this.sunsets.clear(); this.dawns?.clear();
-    this.water.release(); this.photoWater?.release();
+    closeCuts(this.cuts); this.cuts = null;
+    this.water.release();
     this.cv.width = 1; this.cv.height = 1; this.W = 0; this.H = 0;
     this.play = null;
   }
@@ -172,7 +191,7 @@ export class VoyageScene {
   sunsetArt(tall) {
     if (!this.sunsets.has(tall)) {
       const entry = { image: null };
-      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-sunset.webp?v=v30.52.0-8e405d0' : 'sea-sunset.webp?v=v30.52.0-8e405d0')).then(image => (entry.image = image)).catch(() => null);
+      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-sunset.webp?v=v30.53.0-44090ec' : 'sea-sunset.webp?v=v30.53.0-44090ec')).then(image => (entry.image = image)).catch(() => null);
       this.sunsets.set(tall, entry);
     }
     return this.sunsets.get(tall).promise;
@@ -181,7 +200,7 @@ export class VoyageScene {
   dawnArt(tall) {
     if (!this.dawns.has(tall)) {
       const entry = { image: null };
-      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-dawn.webp?v=v30.52.0-8e405d0' : 'sea-dawn.webp?v=v30.52.0-8e405d0')).then(image => (entry.image = image)).catch(() => null);
+      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-dawn.webp?v=v30.53.0-44090ec' : 'sea-dawn.webp?v=v30.53.0-44090ec')).then(image => (entry.image = image)).catch(() => null);
       this.dawns.set(tall, entry);
     }
     return this.dawns.get(tall).promise;
@@ -191,10 +210,24 @@ export class VoyageScene {
   auroraArt(tall) {
     if (!this.auroras.has(tall)) {
       const entry = { image: null };
-      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-aurora.webp?v=v30.52.0-8e405d0' : 'sea-aurora.webp?v=v30.52.0-8e405d0')).then(image => (entry.image = image)).catch(() => null);
+      entry.promise = img((this.base || 'assets/') + (tall ? 'sea-tall-aurora.webp?v=v30.53.0-44090ec' : 'sea-aurora.webp?v=v30.53.0-44090ec')).then(image => (entry.image = image)).catch(() => null);
       this.auroras.set(tall, entry);
     }
     return this.auroras.get(tall).promise;
+  }
+  // 이 시각에 쓸 하늘빛 그림(노을, 새벽, 오로라)이 올 때까지
+  async skyArt(st, tall) {
+    if (voyageLight(st.hour).sunset > 0) await this.sunsetArt(tall);
+    if (voyageLight(st.hour).dawn > 0) await this.dawnArt(tall);
+    if (this.auroraNow(st)) await this.auroraArt(tall);
+  }
+  // 바다 화면을 열기 전에 물을 준비한다: 셰이더 번역을 기다리고, 지금 쓸 바다 판 두 장을 올리고, 안 보이는 작은 크기로 한 번 그려 본다 (2026-12-27)
+  async warm(st, tall) {
+    const gen = this.gen, still = () => this.ready && gen === this.gen;
+    if (!still() || !(await this.water.built()) || !still()) return;
+    await this.skyArt(st, tall); if (!still()) return;
+    const s = this.seaOf(tall, st);
+    if (await this.water.prepare([s.first, s.next]) && still()) this.water.render(s.first, 8, 8, { time: 0, travel: 0, boat: [4, 4], boatSize: [1, 2], night: s.n, nightImg: s.next, imageMix: s.imageMix, sunset: 0, keep: true });
   }
   auroraNow(st) { return st.aurora !== false && this.auroraOn && (st.weather || 'clear') === 'clear' && voyageLight(st.hour).night > 0.2; }
 
@@ -214,12 +247,14 @@ export class VoyageScene {
   // 사건 한가운데를 사진 한 장으로 (화면에 안 보였던 사건도)
   async snapshot(kind, st, w = 1600, h = 900) {
     if (!this.ready) return null;
-    if (voyageLight(st.hour).sunset > 0) await this.sunsetArt(h > w);
-    if (voyageLight(st.hour).dawn > 0) await this.dawnArt(h > w);
-    if (this.auroraNow(st)) await this.auroraArt(h > w);
+    await this.skyArt(st, h > w);
+    if (await this.water.built?.()) { const s = this.seaOf(h > w, st); await this.water.prepare([s.first, s.next]); }
+    if (!this.ready) return null;
+    const T = 37, play = kind && kind !== 'quiet' ? { kind, t: PLAY_SECS * 0.42 } : null;
+    await sheetsReady(this.crewSheets(st, play, T)); if (!this.ready) return null;   // 배 위 키위의 동작 그림이 풀린 뒤에 찍는다
     // 사진은 배 가까이: 더 넓게 그린 뒤 배와 사건이 들어오는 가운데만 잘라 낸다
     const Z = 0.62, BW = Math.round(w / Z), BH = Math.round(h / Z), big = document.createElement('canvas'); big.width = BW; big.height = BH;
-    this.paint(big.getContext('2d'), BW, BH, 37, st, kind && kind !== 'quiet' ? { kind, t: PLAY_SECS * 0.42 } : null);
+    this.paint(big.getContext('2d'), BW, BH, T, st, play);
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const y0 = Math.max(0, Math.min(BH - h, Math.round(BH * 0.56 - h * 0.5)));
     cv.getContext('2d').drawImage(big, Math.round((BW - w) / 2), y0, w, h, 0, 0, w, h);
@@ -268,8 +303,9 @@ export class VoyageScene {
     this.sprite(c, 'island', x, y, size, 1);
   }
 
-  paint(c, W, H, t, st, play, screen = false) {
-    const tallView = H > W, sea = tallView ? this.tall : this.sea, u = Math.min(W, H);
+  // 이 시각의 바다 판 두 장과 섞는 비율
+  seaOf(tallView, st) {
+    const sea = tallView ? this.tall : this.sea;
     const aurora = this.auroraNow(st) ? this.auroras.get(tallView)?.image : null, seaN = aurora || (tallView ? this.tallN : this.seaN);   // v28.20 오로라 항해면 밤 판 대신
     const light = voyageLight(st.hour), n = light.night, sunset = this.sunsets.get(tallView)?.image, dawnImg = this.dawns?.get(tallView)?.image;
     const warm = sunset ? light.sunset : 0, pink = dawnImg && light.dawn ? light.dawn : 0;
@@ -278,6 +314,11 @@ export class VoyageScene {
     const first = tintMix > 0 && n > 0 ? tint : sea;
     const next = tintMix > 0 && n === 0 ? tint : seaN || first;
     const imageMix = tintMix > 0 && n === 0 ? tintMix : n;
+    return { first, next, imageMix, n, warm, pink, seaN };
+  }
+  paint(c, W, H, t, st, play, screen = false) {
+    const tallView = H > W, u = Math.min(W, H);
+    let { first, next, imageMix, n, warm, pink, seaN } = this.seaOf(tallView, st);
     const bx = W / 2 + Math.sin(t * 0.37) * u * 0.006, by = H * (tallView ? 0.6 : 0.58) + Math.sin(t * 1.3) * u * 0.004, bh = u * (tallView ? 0.42 : 0.4);
     const wide = !!this.hullBox, alt = wide ? this.alt : null;
     const bh0 = wide ? bh * 0.78 : bh, refW = wide ? bh0 * this.hullBox.w / this.hullBox.h : 0;   // 나무 보트 크기 — 키위 크기·돛 크기의 기준
@@ -285,15 +326,20 @@ export class VoyageScene {
     const bwGuess = alt ? bhh * alt.box.w / alt.box.h : wide ? refW : this.cells.boat ? bh * this.cells.boat.w / this.cells.boat.h : bh * 0.45;
     // 바다: 물 셰이더가 배 뒤로 흘려 보낸다. 그래픽 호환 경로도 같은 시간/거리로 계속 흐른다.
     const q = this.waterScale ?? WATER_SCALE, gw = Math.max(2, Math.round(W * q)), gh = Math.max(2, Math.round(H * q));
-    const sea3 = screen ? this.water : (this.photoWater ||= new SeaGL());
+    const sea3 = this.water;
     sea3.ensure?.();   // GPU 연결·셰이더 준비를 여기서 마친다 (2026-11-22 — 켤 때 만들지 않는다)
-    const gl = sea3.ok && sea3.render(first, gw, gh, { time: t, travel: travelOf(this, t), boat: [bx * q, by * q], boatSize: [bwGuess * q, bhh * q], night: n, nightImg: next, imageMix, sunset: warm + pink * 0.45 });   // 새벽 거품·반짝임은 노을보다 옅게 데움
+    // 시간대가 넘어가 판이 바뀌는 순간: 새 판을 뒤에서 올리는 동안(1초 안쪽)은 앞의 두 장과 그 비율로 이어 그린다. 넘어가는 순간에는 앞뒤가 같은 그림이라 티가 나지 않는다 (2026-12-27)
+    if (screen && sea3.ok && sea3.want) {
+      if (sea3.want([first, next])) this.seaNow = { tallView, first, next, imageMix };
+      else if (this.seaNow?.tallView === tallView && sea3.has([this.seaNow.first, this.seaNow.next])) ({ first, next, imageMix } = this.seaNow);
+    }
+    const gl = sea3.ok && sea3.render(first, gw, gh, { time: t, travel: travelOf(this, t), boat: [bx * q, by * q], boatSize: [bwGuess * q, bhh * q], night: n, nightImg: next, imageMix, sunset: warm + pink * 0.45, keep: !screen });   // 새벽 거품·반짝임은 노을보다 옅게 데움
     if (screen) {
       this.water.cv.style.visibility = gl ? 'visible' : 'hidden';
       this.cv.dataset.renderer = gl ? 'webgl2' : '2d';
     }
     if (gl && screen) { gl.style.width = W + 'px'; gl.style.height = H + 'px'; c.clearRect(0, 0, W, H); }   // 화면: 물은 아래 캔버스, 여기는 투명
-    else if (gl) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(gl, 0, 0, W, H); }   // 사진: 한 번 복사
+    else if (gl) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(gl, 0, 0, W, H); sea3.back?.(); }   // 사진: 한 번 복사
     else {
       drawSea2D(c, first, W, H, { time: t, travel: travelOf(this, t), nightImg: next, imageMix, night: n, boat: [bx, by], boatSize: [bwGuess, bhh] });
     }
@@ -333,7 +379,7 @@ export class VoyageScene {
     const b = this.cells[name]; if (!b || a <= 0) return 0;
     const w = h * b.w / b.h;
     c.save(); c.globalAlpha *= Math.min(1, a); c.translate(x, y); if (flip) c.scale(-1, 1);
-    c.drawImage(this.sheet, b.x, b.y, b.w, b.h, -w / 2, -h / 2, w, h); c.restore();
+    drawBox(c, this.sheet, b, -w / 2, -h / 2, w, h); c.restore();
     return w;
   }
   // 잎 돛: 진짜 돛처럼 — 꼭지를 돛대에 매고 잎맥을 붐 삼아 배 뒤쪽 옆으로 펼친다(순풍에 붐을 내민 모양).
@@ -348,7 +394,7 @@ export class VoyageScene {
     if (wide) {
       // 순서: 배 → 돛 → 키위 (돛이 흔들려도 키위 얼굴은 늘 보인다)
       if (alt) { const b = alt.box; c.drawImage(alt.im, b.x, b.y, b.w, b.h, -bwGuess / 2, -bhh / 2, bwGuess, bhh); }
-      else { const hb = this.hullBox; c.drawImage(this.hull, hb.x, hb.y, hb.w, hb.h, -bwGuess / 2, -bhh / 2, bwGuess, bhh); }
+      else { const hb = this.hullBox; drawBox(c, this.hull, hb, -bwGuess / 2, -bhh / 2, bwGuess, bhh); }
       // 돛은 늘 나무 보트 크기로, 돛대 자리만 그 배의 뱃머리에
       this.sailSway(c, refW, bh0, st, t, -bhh * (alt?.mast ?? MAST_Y), bwGuess);
       this.crew(c, refW, bhh, st, play, t, alt?.seats);
@@ -372,7 +418,7 @@ export class VoyageScene {
     c.save(); c.translate(mx, my); c.rotate(a);
     c.scale(belly, 1);   // 비스듬히 본 천 — 바람에 부푼 만큼 넓어 보인다
     c.translate(lw * 0.18, 0);   // 잎이 붐(잎맥)의 바람 아래쪽으로 불룩하게
-    c.drawImage(sailIm, sb.x, sb.y, sb.w, sb.h, -lw * SAIL_STEM_X, -lh * 0.02, lw, lh);
+    drawBox(c, sailIm, sb, -lw * SAIL_STEM_X, -lh * 0.02, lw, lh);
     c.restore();
     // 돛대 (잎 위로 살짝 보이게)
     c.fillStyle = '#6b4a2e'; c.beginPath(); c.arc(mx, my, bw * 0.045, 0, Math.PI * 2); c.fill();
@@ -387,37 +433,53 @@ export class VoyageScene {
     return [s[0] * refW, s[1] * bhh + refW * 0.43 * 0.42];
   }
   seatCount() { return this.hullBox ? (this.alt?.seats || WIDE_SEATS).length : 3; }
+  crewCount(st) { return Math.max(1, Math.min(this.seatCount(), st.crew || 3)); }   // 큰 배는 자리 수만큼 (최대 10)
+  // i 번째 키위가 t 초에 하는 자세와 동작: f = 그릴 칸(-1 이면 앉은 그림), ai = 그 동작 묶음, soon = 1초 안에 쓸 묶음
+  crewAct(i, n, st, play, t, when) {
+    const side = st.side ?? 1, k = play?.kind;
+    let pose = i === 0 ? 'up' : (Math.sin(t * 0.21 + i * 2.3) > 0.55 ? (i % 2 ? 'left' : 'right') : 'up');
+    if (k === 'whale') pose = i === 1 ? 'wave' : side > 0 ? 'right' : 'left';
+    else if (k === 'seabird' || k === 'lighthouse') pose = (k === 'seabird' ? -side : side) > 0 ? 'right' : 'left';
+    else if (k === 'meteor') pose = 'sky';
+    else if (k === 'doze' && i === n - 1) pose = 'sleep';
+    // 그 자세의 동작이 있으면 rest 초 쉬었다 한 번 (키위마다 1.7초씩 엇갈려) — 동작 중엔 통통 뛰기를 멈춘다
+    //  (v28.12) 사건이 없을 땐 그 자세의 다른 동작(CREW_MORE)과 7초 칸마다 번갈아 — 키위마다 다른 것을 고른다
+    const A0 = CREW_ACTS[pose], ai0 = A0 && this.crewActs?.[pose], opts = ai0 ? [[A0, ai0]] : [];
+    if (!k) for (const m of CREW_MORE[pose] || []) { const im = this.crewMore?.[m.file]; if (im && (!m.when || when[m.when])) opts.push([m, im]); }
+    let f = -1, A = A0, ai = ai0, soon = null;
+    if (opts.length === 1) { const len = A.n / A.fps, cyc = len + (A.rest ?? 2.5), ph = (t + i * 1.7) % cyc; if (ph < len) f = Math.min(A.n - 1, Math.floor(ph * A.fps)); else if (cyc - ph < 1) soon = ai; }
+    else if (opts.length) {
+      const tt = t + i * 1.7, slot = Math.floor(tt / 7);
+      const pick = s => { const o = opts[(s * 5 + i * 3) % opts.length], im = o[0].alt && (s + i) % 2 ? this.crewMore?.[o[0].alt.file] : null; return im ? [o[0].alt, im] : o; };   // v28.14 같은 동작의 다른 판
+      [A, ai] = pick(slot);
+      const ph = tt % 7, len = A.n / A.fps; if (ph < len) f = Math.min(A.n - 1, Math.floor(ph * A.fps));
+      if (ph > 6) soon = pick(slot + 1)[1];
+    }
+    return { pose, f, A, ai, soon };
+  }
+  // 이 순간을 그리는 데 드는 동작 묶음 (snapshot 이 먼저 풀어 둔다)
+  crewSheets(st, play, t) {
+    if (st.crew === 0 || !this.crewCells) return [];
+    const n = this.crewCount(st), when = crewWhen(this, st);
+    return Array.from({ length: n }, (_, i) => this.crewAct(i, n, st, play, t, when)).filter(x => x.f >= 0).map(x => x.ai);
+  }
   crew(c, bw, bh, st, play, t, seats = WIDE_SEATS) {
     if (st.crew === 0) return;   // 바닷가에 댄 빈 배 (dock.js — 다 내렸거나 아직 아무도 안 탔다)
-    const n = Math.max(1, Math.min(this.hullBox ? (seats || WIDE_SEATS).length : 3, st.crew || 3));   // 큰 배는 자리 수만큼 (최대 10)
+    const n = this.crewCount(st);
     if (!this.crewCells) return this.crewOld(c, bw, bh, st, play, t, n);
     // 배에 탄 키위 (voyage-crew.webp): 평소엔 앞을 보다가 가끔 두리번, 사건이 오면 그쪽을 본다
-    const side = st.side ?? 1, k = play?.kind, kh = this.hullBox ? bw * 0.43 : bh * 0.22, when = crewWhen(this, st);
+    const kh = this.hullBox ? bw * 0.43 : bh * 0.22, when = crewWhen(this, st);
     for (let i = 0; i < n; i++) {
-      let pose = i === 0 ? 'up' : (Math.sin(t * 0.21 + i * 2.3) > 0.55 ? (i % 2 ? 'left' : 'right') : 'up');
-      if (k === 'whale') pose = i === 1 ? 'wave' : side > 0 ? 'right' : 'left';
-      else if (k === 'seabird' || k === 'lighthouse') pose = (k === 'seabird' ? -side : side) > 0 ? 'right' : 'left';
-      else if (k === 'meteor') pose = 'sky';
-      else if (k === 'doze' && i === n - 1) pose = 'sleep';
+      let { pose, f, A, ai, soon } = this.crewAct(i, n, st, play, t, when);
+      if (soon) sheetIm(soon);   // 시작 1초 전에 풀어 둔다
       // 여섯 자세는 원본에서 같은 크기로 그려졌다 → 같은 배율로, 몸 아래 가운데를 앉는 자리에 맞춘다 (부리·날개 때문에 크기가 달라 보이지 않게)
       const b = this.crewCells[pose] || this.crewCells.up, k2 = kh / this.crewRef, w = b.w * k2, h = b.h * k2, ax = CREW_AX[pose] ?? 0.5;
       const [x, y] = this.hullBox ? (seats || WIDE_SEATS)[i].map((v, j) => v * (j ? bh : bw)) : [-bw * 0.13 + (i % 2 ? bw * 0.06 : 0), -bh * 0.25 + i * bh * 0.2];
-      // 그 자세의 동작이 있으면 rest 초 쉬었다 한 번 (키위마다 1.7초씩 엇갈려) — 동작 중엔 통통 뛰기를 멈춘다
-      //  (v28.12) 사건이 없을 땐 그 자세의 다른 동작(CREW_MORE)과 7초 칸마다 번갈아 — 키위마다 다른 것을 고른다
-      const A0 = CREW_ACTS[pose], ai0 = A0 && this.crewActs?.[pose], opts = ai0 ? [[A0, ai0]] : [];
-      if (!k) for (const m of CREW_MORE[pose] || []) { const im = this.crewMore?.[m.file]; if (im && (!m.when || when[m.when])) opts.push([m, im]); }
-      let f = -1, A = A0, ai = ai0;
-      if (opts.length === 1) { const len = A.n / A.fps, ph = (t + i * 1.7) % (len + (A.rest ?? 2.5)); if (ph < len) f = Math.min(A.n - 1, Math.floor(ph * A.fps)); }
-      else if (opts.length) {
-        const tt = t + i * 1.7, slot = Math.floor(tt / 7);
-        [A, ai] = opts[(slot * 5 + i * 3) % opts.length];
-        if (A.alt && (slot + i) % 2) { const im = this.crewMore?.[A.alt.file]; if (im) [A, ai] = [A.alt, im]; }   // v28.14 같은 동작의 다른 판
-        const ph = tt % 7, len = A.n / A.fps; if (ph < len) f = Math.min(A.n - 1, Math.floor(ph * A.fps));
-      }
+      if (f >= 0 && !sheetIm(ai)) f = -1;   // 아직 못 풀었으면 앉은 그림
       const hop = pose === 'sleep' || f >= 0 ? 0 : Math.max(0, Math.sin(t * 1.7 + i * 2.1)) * kh * 0.035;
       const dx = x - w * ax, dy = y + kh * 0.42 - h - hop;
-      if (f >= 0) c.drawImage(ai, (f % A.cols) * A.fw, Math.floor(f / A.cols) * A.fh, A.fw, A.fh, dx + A.ox * k2, dy + A.oy * k2, A.w * k2, A.h * k2);
-      else c.drawImage(this.crewSheet, b.x, b.y, b.w, b.h, dx, dy, w, h);
+      if (f >= 0) drawCell(c, ai, (f % A.cols) * A.fw, Math.floor(f / A.cols) * A.fh, A.fw, A.fh, dx + A.ox * k2, dy + A.oy * k2, A.w * k2, A.h * k2);
+      else drawBox(c, this.crewSheet, b, dx, dy, w, h);
       if (pose === 'sleep') { c.fillStyle = 'rgba(255,255,255,0.9)'; c.font = `600 ${Math.round(kh * 0.32)}px sans-serif`; const z = (t * 0.6) % 1; c.globalAlpha = 1 - z; c.fillText('z', x + w * 0.35, y - h * 0.5 - z * kh * 0.6); c.globalAlpha = 1; }
     }
     this.leafOver(c, bw, bh, play);

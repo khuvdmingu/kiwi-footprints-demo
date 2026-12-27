@@ -7,9 +7,10 @@
 //  · 지우개(v18): 물가선 edge(x) 는 "발자국을 지우는 경계선"이다. 물이 아닌 장소(eraser 'rake' — 젠 가든)에서는
 //    같은 줄이 잔물결·밀물 없이 가만히 있고, 지우기는 zen.js 가 발자국에 직접 표시한다(p.erase — 다시 긋는 갈퀴 줄)
 
-import { clamp, easeOut, easeInOut } from './util.js?v=v30.52.0-8e405d0';
-import { PAL, PHOTO_PRINT, NIGHT_PRINT } from './tokens.js?v=v30.52.0-8e405d0';
-import { addGuestFoot } from './guests.js?v=v30.52.0-8e405d0';
+import { clamp, easeOut, easeInOut } from './util.js?v=v30.53.0-44090ec';
+import { PAL, PHOTO_PRINT, NIGHT_PRINT } from './tokens.js?v=v30.53.0-44090ec';
+import { addGuestFoot } from './guests.js?v=v30.53.0-44090ec';
+import { scuffMarks, scuffAlpha } from './sweep.js?v=v30.53.0-44090ec';
 
 // v29.24 파도 빠르기 두 벌 (사용자: 확 사라지면 감성이 덜하다 — 지금 것은 남기고 잔잔한 것도)
 //  quick = 지금처럼(오르기·머물기·빠지기 초, 젖은 글씨가 옅어지는 빠르기) · gentle = 천천히 밀려와 글씨가 젖으며 서서히 옅어진다
@@ -88,6 +89,14 @@ export class Beach {
   }
   // 숲 가장자리 (그림에서 읽은 줄)
   grass(x) { return this.lerpC(this.grassC, x); }
+  // 숲 가장자리에 세우는 것(지은 것, 계절 장식, 소품)이 설 줄. 보통은 grass(x) 그대로다
+  //  가장자리를 못 읽어 그 자리만 줄이 숲 속으로 솟은 곳(피오르, 사바나)에서는 물건이 나무 위에 떠 보였다 → 둘레에서 고른 줄을 쓴다 (2026-12-26)
+  standAt(x) {
+    const y = this.grass(x), v = [];
+    for (let i = -4; i <= 4; i++) { const g = this.grass(Math.max(0, Math.min(this.W, x + this.W * 0.055 * i))); if (isFinite(g)) v.push(g); }
+    v.sort((a, b) => a - b); const m = v[6];
+    return m - y > this.H * 0.05 ? m : y;
+  }
 
   wet128() { return this.wet; }
 
@@ -101,8 +110,10 @@ export class Beach {
   }
   // 초 발자국: 키위가 아니라 모래가 매초 스스로 눌린다 (born 이 미래면 그때 찍힌다)
   addSec(x, y, a, f, born) { this.prints.push({ x, y, a, f, kind: 'sec', born, alpha: 0, wash: false, die: 0 }); }
-  // 글자 하나 지우기: 모래가 스르르 덮는다 (0.9초)
-  erase(tags) { for (const p of this.prints) if (p.tag != null && tags.has(p.tag) && !p.erase) p.erase = this.t; }
+  // 글자 하나 지우기: 모래가 스르르 덮는다 (0.9초). before 가 있으면 그 시각 전에 찍힌 것만 (발로 지우기 뒤 남은 자국 — 새로 쓴 획은 두고)
+  erase(tags, before = Infinity) { for (const p of this.prints) if (p.tag != null && tags.has(p.tag) && !p.erase && p.scuff == null && p.born < before) p.erase = this.t; }   // 문질린 자국은 제 속도로 옅어진다
+  // 발로 지우기(sweep.js): 키위 발이 닿은 글자 발자국에 문지른 시각을 적는다 → update 가 옅은 「문질린 자국」으로 바꿔 서서히 지운다
+  scuff(marks, x, y, r) { return scuffMarks(marks, x, y, r, this.t); }
   get printCount() { return this.prints.filter(p => p.kind === 'deep' && !p.wash).length; }
 
   update(dt, water = null) {
@@ -121,6 +132,7 @@ export class Beach {
     for (const p of this.prints) {
       if (!p.wash && p.y > this.edge(p.x) - 1) p.wash = true;
       if (p.erase) p.alpha = Math.min(p.alpha, clamp(1 - (this.t - p.erase) / 0.9, 0, 1));
+      if (p.scuff != null) p.alpha = Math.min(p.alpha, scuffAlpha(this.t, p.scuff));
       if (p.wash) p.alpha -= dt * this.wave.fade;
       else if (p.kind === 'faint') p.alpha = FAINT * clamp(1 - (this.t - p.born) / FAINT_LIFE, 0, 1);
       else if (p.kind === 'hole' && p.tag == null) p.alpha = clamp(1 - (this.t - p.born - HOLE_LIFE) / HOLE_FADE, 0, 1);

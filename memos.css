@@ -50,7 +50,7 @@
 .km-name-hi { font-size: var(--k-fs-m); font-weight: 600; letter-spacing: 0.02em; color: #a0763f; }
 .km-name-q { margin-top: -4px; font-size: 19px; line-height: 1.3; }
 .km-name .km-hint { margin: 0 8px 4px; font-size: var(--k-fs-m); opacity: 0.72; }
-.km-name input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1px solid #e0cfae; background: #fffaf0; color: #3a2c1c; font: 600 var(--k-fs-xl)/1 var(--font); text-align: center; }
+.km-name input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #e0cfae; background: #fffaf0; color: #3a2c1c; font: 600 var(--k-fs-xl)/1 var(--font); text-align: center; }
 .km-name input:focus-visible { outline: 2px solid #e8972e; outline-offset: 1px; }
 .km-name input::placeholder { color: rgba(58, 44, 28, 0.4); font-weight: 500; }
 .km-row { display: flex; gap: 8px; justify-content: flex-end; }

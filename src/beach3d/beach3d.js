@@ -14,20 +14,21 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { loadPlate } from '../plate.js?v=v30.52.0-8e405d0';
-import { MAPS } from '../maps.js?v=v30.52.0-8e405d0';
-import { skyAt } from '../gfx3d/sky.js?v=v30.52.0-8e405d0';
-import { artAt } from '../atmos.js?v=v30.52.0-8e405d0';   // 시간대 그림 가중치 — 2D 게임과 같은 식
-import { M, edgeD, terrainH, packEdge } from './model.js?v=v30.52.0-8e405d0';
-import { KIWI, makeActor, stepActor } from './layers/actors.js?v=v30.52.0-8e405d0';
-import { WEATHERS, approach } from './layers/weather.js?v=v30.52.0-8e405d0';
-import { waterFor, mergeWater } from './water-gfx.js?v=v30.52.0-8e405d0';
-import { makeWaveSlopes, WAVE_TEX } from './water/normals.js?v=v30.52.0-8e405d0';
-import { ALL_ON, LAYER_INDEX } from './water/layers.js?v=v30.52.0-8e405d0';   // 물을 겹으로 나눠 켜고 끈다   // 잔물결 그림 (이음새 없이 반복)
-import { terrainFor, mergeTerrain, rockEdgePoints } from './terrain-gfx.js?v=v30.52.0-8e405d0';   // 지형 모듈: 맵마다 다른 돌·모래 성질   // 워터 그래픽 모듈: 맵마다 다른 물 성질
-import { MAX_PARTICLES, makeParticles, stepParticles, particleAlpha, burst } from './layers/particles.js?v=v30.52.0-8e405d0';
-import { sandArea, layoutPrints, washed } from './layers/prints.js?v=v30.52.0-8e405d0';
-import { PARTICLE_VERT, PARTICLE_FRAG, QUAD_VERT, SAND_FRAG, SIM_FRAG, WATER_FRAG, RELIEF_VERT, RELIEF_FRAG } from './shaders.js?v=v30.52.0-8e405d0';
+import { loadPlate } from '../plate.js?v=v30.53.0-44090ec';
+import { MAPS } from '../maps.js?v=v30.53.0-44090ec';
+import { skyAt } from '../gfx3d/sky.js?v=v30.53.0-44090ec';
+import { artAt } from '../atmos.js?v=v30.53.0-44090ec';   // 시간대 그림 가중치 — 2D 게임과 같은 식
+import { ROCK25 } from '../painted/kinds.js?v=v30.53.0-44090ec';
+import { M, edgeD, terrainH, packEdge } from './model.js?v=v30.53.0-44090ec';
+import { KIWI, makeActor, stepActor } from './layers/actors.js?v=v30.53.0-44090ec';
+import { WEATHERS, approach } from './layers/weather.js?v=v30.53.0-44090ec';
+import { waterFor, mergeWater } from './water-gfx.js?v=v30.53.0-44090ec';
+import { makeWaveSlopes, WAVE_TEX } from './water/normals.js?v=v30.53.0-44090ec';
+import { ALL_ON, LAYER_INDEX } from './water/layers.js?v=v30.53.0-44090ec';   // 물을 겹으로 나눠 켜고 끈다   // 잔물결 그림 (이음새 없이 반복)
+import { terrainFor, mergeTerrain, rockEdgePoints } from './terrain-gfx.js?v=v30.53.0-44090ec';   // 지형 모듈: 맵마다 다른 돌·모래 성질   // 워터 그래픽 모듈: 맵마다 다른 물 성질
+import { MAX_PARTICLES, makeParticles, stepParticles, particleAlpha, burst } from './layers/particles.js?v=v30.53.0-44090ec';
+import { sandArea, layoutPrints, washed } from './layers/prints.js?v=v30.53.0-44090ec';
+import { PARTICLE_VERT, PARTICLE_FRAG, QUAD_VERT, SAND_FRAG, SIM_FRAG, WATER_FRAG, RELIEF_VERT, RELIEF_FRAG } from './shaders.js?v=v30.53.0-44090ec';
 
 const PLANE_W = 32;                    // 입체 판의 폭 (월드 단위)
 const FOV = 30;
@@ -65,7 +66,7 @@ export class Beach3D {
     //  세로 화면이면 세로 그림(tall)을 쓴다 — 2D 게임과 같은 규칙. 열 때의 화면 방향으로 정한다(돌리면 다시 열어야 함)
     const m = MAPS[this.mapId] || MAPS.beach, tall = this.tall = !!m.tall && (this.H || 0) > (this.W || 1), name = tall ? m.tall : m.wide;
     // 그림 분석(물가선·숲 줄)은 2D 와 같은 plate.js 를 쓴다
-    const plate = this.plate = this.givenPlate || await loadPlate(this.base, name, { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[tall ? 'tall' : 'wide'], moss: !!m.moss, art: m.art !== false, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve });
+    const plate = this.plate = this.givenPlate || await loadPlate(this.base, name, { stones: !!m.stones, shoreFrom: m.shoreFrom, ground: m.ground, tone: !!m.tone, shoreFix: m.shoreFix?.[tall ? 'tall' : 'wide'], moss: !!m.moss, ledge: m.waveHide, art: m.art !== false, rockFill: !!m.rockFill, rockArt: m.rockArt !== false, curve: !!m.curve });
     const pw = this.pw = plate.pw, ph = this.ph = plate.ph;
     this.u = ph / 800;   // u 한 칸 (그림 px)
     this.name = plate.name || name;
@@ -89,7 +90,7 @@ export class Beach3D {
     const soft = mkCv(224), sg = soft.getContext('2d'); sg.imageSmoothingEnabled = true; sg.drawImage(tiny, 0, 0, soft.width, soft.height);
     const rockTex = new THREE.CanvasTexture(rc), rockSoftTex = this.rockSoftTex = new THREE.CanvasTexture(soft);
     // 2.5D 물속 돌 판 (<판>-rock25.webp, 2026-11-24 — tools/rock25.py): 돌 자리를 또렷하게 + 높이. 없으면 예전 가림막만
-    const rock25 = this.rock25Tex = plate.rockArt ? await this.loadTex(this.name + '-rock25.webp?v=v30.52.0-8e405d0').catch(() => null) : null;
+    const rock25 = this.rock25Tex = plate.rockArt && ROCK25.has(this.name) ? await this.loadTex(this.name + '-rock25.webp?v=v30.53.0-44090ec').catch(() => null) : null;
     const none25 = this.none25 = new THREE.DataTexture(new Uint8Array(4), 1, 1); none25.needsUpdate = true;
     // 돌 자리를 JS 로도 묻는다 (누르기 · 물방울이 튀는 자리): 작은 격자의 밝기
     const grid = mkCv(256), gg = grid.getContext('2d', { willReadFrequently: true }); gg.drawImage(rc, 0, 0, grid.width, grid.height);
@@ -206,7 +207,7 @@ export class Beach3D {
   // 시간대 그림은 필요해질 때 한 번만 읽는다. 읽는 동안은 낮 그림으로 그린다(가중치가 0 근처일 때 읽기 시작하므로 티가 안 난다)
   need(kind) {
     if (this.tex[kind] || this.loading[kind]) return;
-    this.loading[kind] = Promise.all([this.loadTex(`${this.name}-dry${ART[kind]}.webp?v=v30.52.0-8e405d0`), this.loadTex(`${this.name}-sea${ART[kind]}.webp?v=v30.52.0-8e405d0`)])
+    this.loading[kind] = Promise.all([this.loadTex(`${this.name}-dry${ART[kind]}.webp?v=v30.53.0-44090ec`), this.loadTex(`${this.name}-sea${ART[kind]}.webp?v=v30.53.0-44090ec`)])
       .then(([dry, sea]) => { this.tex[kind] = { dry, sea }; }, () => { this.tex[kind] = this.tex.day; })
       .then(() => { delete this.loading[kind]; if (this.ready) this.applyArt(); });
   }
@@ -295,7 +296,7 @@ export class Beach3D {
   // 키위: 모래 위를 돌아다니는 판. 늘 카메라를 본다 — 위에서 보면 바닥에 누운 그림처럼, 기울이면 서 있는 것처럼 (움직임은 layers/actors.js)
   async makeActors(n = 4) {
     this.actorGroup = new THREE.Group(); this.actorGroup.visible = this.actorsOn !== false; this.scene.add(this.actorGroup);
-    let tex; try { tex = await this.loadTex('kiwi.webp?v=v30.52.0-8e405d0'); } catch (e) { this.actors = []; return; }
+    let tex; try { tex = await this.loadTex('kiwi.webp?v=v30.53.0-44090ec'); } catch (e) { this.actors = []; return; }
     this.kiwiTex = tex;
     const k = PLANE_W / this.pw, h = KIWI.SIZE * this.u * k, w = h * tex.image.naturalWidth / tex.image.naturalHeight;
     const body = new THREE.PlaneGeometry(w, h); body.translate(0, h * 0.3, 0);   // 발밑이 기준점

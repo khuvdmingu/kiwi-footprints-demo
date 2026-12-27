@@ -44,3 +44,10 @@ export class Path {
     return { x: lerp(x0, x1, t), y: lerp(y0, y1, t), a: Math.atan2(y1 - y0, x1 - x0) };
   }
 }
+
+// 둥근 네모(roundRect)가 없는 브라우저(iOS 15 사파리)에는 같은 모양을 채워 넣는다. 없으면 이름표나 병을 그릴 때마다 화면 그리기가 끊겨 키위가 보이지 않았다 (2026-12-28)
+export function roundRect(x, y, w, h, r = 0) {
+  r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+}
+for (const K of [globalThis.CanvasRenderingContext2D, globalThis.Path2D]) if (K && !K.prototype.roundRect) K.prototype.roundRect = roundRect;

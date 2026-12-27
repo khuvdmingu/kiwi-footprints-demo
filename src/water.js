@@ -12,6 +12,7 @@
 //  해안선 값은 beach.edge(x) 를 그대로 받는다(줄 텍스처) → 발자국을 지우는 줄과 그림 속 물가가 정확히 같다.
 
 // v30.12 큰 파도 물 막 기본 물빛 (예전 셰이더에 박혀 있던 값 그대로) — [물가 쪽, 안쪽, 비친 모래에 곱함]
+import { unpackImages, nextFrame } from './plate.js?v=v30.53.0-44090ec';
 export const FILM_TEAL = [[.5, .85, .8], [.3, .73, .75], [.66, .93, .95]];
 const N = 128;   // 해안선 줄 칸 수 (셰이더 상수 배열로 넘긴다)
 
@@ -30,6 +31,7 @@ uniform vec2 uRes, uPS;
 uniform vec3 uMap;
 uniform float uDpr, uT, uU, uSnow, uNight, uSurge, uRain;
 uniform float uSunG, uMoonG;   // v30.32 윤슬 세기 0~1 (노을 금빛 · 밤 달빛) — 날씨·장소까지 곱해서 받는다
+uniform float uHide;   // 큰 파도 때 물 밑에 비치지 않게 할 물가 턱의 높이 (u 단위, 0 = 그대로 비침)
 uniform vec3 uFilmA, uFilmB, uFilmM;   // v30.12 큰 파도 물 막 물빛 (물가 쪽 · 안쪽 · 비친 모래에 곱함) — 장소별 maps film, 없으면 청록
 uniform float uLand;        // 1 = 물 없는 장소(젠 가든 v18): 판만 그린다 — 지우는 그림은 2D 층(zen.js)이 맡는다
 out vec4 o;
@@ -43,6 +45,9 @@ vec4 lineAt(float x) {
   return mix(uL[i], uL[j], f - float(i));
 }
 vec2 uvOf(vec2 p) { return ((p - uMap.yz) / uMap.x) / uPS; }
+// 바다 판의 맨 아래: 그림이 끝나거나 두 줄이 까만 판(빙하·우림·사바나·논)이 있다. 물결에 밀려 넘어간 자리는 거울처럼 접어 읽는다 —
+//  비틀기 전에만 접으면 검은 조각이 드러나고, 접지 않으면 끝 줄이 세로로 늘어난다 (2026-12-24)
+vec2 seaUv(vec2 p) { vec2 uv = uvOf(p); float b = 1. - 8. / uPS.y; return uv.y > b ? vec2(uv.x, 2. * b - uv.y) : uv; }
 // 판 읽기: 해 질 녘부터 밤 그림을 섞는다 (낮에는 uNA = 0 이라 밤 그림을 읽지 않는다)
 vec3 tP(vec2 uv, float l) { vec3 c = textureLod(uPlate, uv, l).rgb; if (uWA > 0.) c = mix(c, textureLod(uPlateW, uv, max(0., l + uWS)).rgb, uWA); if (uNA > 0.) c = mix(c, textureLod(uPlateN, uv, max(0., l + uNS)).rgb, uNA); return c; }
 vec3 tD(vec2 uv, float l) { vec3 c = textureLod(uDry, uv, l).rgb; if (uWA > 0.) c = mix(c, textureLod(uDryW, uv, max(0., l + uWS)).rgb, uWA); if (uNA > 0.) c = mix(c, textureLod(uDryN, uv, max(0., l + uNS)).rgb, uNA); return c; }
@@ -133,15 +138,13 @@ void main() {
     float Z = max(3. * up, 220. * u), y1 = p.y - e - D0, big = smoothstep(20. * u, 90. * u, up);
     float yS = depth < D0 ? p.y + shift2 : (y1 < Z ? s2 + D0 + y1 * (Z - up) / Z : p.y + rest + min(shift, 0.));
     float yI = depth < D0 ? p.y + shift2 : p.y + rest + min(shift, 0.);
-    float pb = uMap.z + uPS.y * uMap.x - 2.;
-    if (yS > pb) yS = 2. * pb - yS;
     vec2 sp = vec2(p.x, mix(yS, yI, step(.5, big)));
     vec2 q = sp / u;
     float a1 = (1. + 3.5 * smoothstep(0., 260. * u, depth)) * u;
     vec2 dis = vec2(sin(q.y * .045 + uT * .75 + 1.5 * sin(q.x * .012 + uT * .3)),
                     cos(q.x * .03 - uT * .6 + 1.2 * sin(q.y * .02 - uT * .25))) * a1;
     if (depth > 60. * u) dis += (vec2(fbm(q * .008 + vec2(uT * .05, 0.)), fbm(q * .008 + vec2(5.2, uT * .04))) - .5) * 14. * u * smoothstep(60. * u, 420. * u, depth);
-    vec3 sea = big > 0. && big < 1. ? mix(tS(uvOf(vec2(p.x, yS) + dis), uLod), tS(uvOf(vec2(p.x, yI) + dis), uLod), big) : tS(uvOf(sp + dis), uLod);
+    vec3 sea = big > 0. && big < 1. ? mix(tS(seaUv(vec2(p.x, yS) + dis), uLod), tS(seaUv(vec2(p.x, yI) + dis), uLod), big) : tS(seaUv(sp + dis), uLod);
     // 얕은 물 막: 그 줄의 물빛을 흐리게 펴고, 비친 모래·되돌아 흐르는 물결을 얹는다
     // 물 막은 물가 띠 안에서 차오르고 원래 바다 안쪽에서 빠진다 → 띠와 바다 사이의 "한 줄을 늘인" 자리는 늘 물 막에 가려진다
     float sheet = smoothstep(e + D0 - 60. * u, e + D0, p.y) * (1. - smoothstep(s + D0, s + D0 + 50. * u, p.y)) * big;   // 물 막은 큰 파도 때만
@@ -150,19 +153,26 @@ void main() {
       // 얕은 물 아래 모래가 일렁여 비친다: 큰 덩어리 노이즈로 휘게(도메인 워핑) 해서 반복 무늬가 안 보이게
       vec2 wq = q * .012;
       vec2 warp = vec2(fbm(wq + vec2(0., -uT * .18)), fbm(wq + vec2(4.3, -uT * .14))) - .5;
-      vec3 under = tD(uvOf(p + warp * 22. * u), uLod);
+      vec2 gp = p + warp * 22. * u;
+      if (uHide > 0.) gp.y -= 1.5 * max(0., gp.y - (s - uHide * u));   // 돌 축대나 풀 둑이 있는 물가: 턱 자리에는 바로 위 바닥을 거울처럼 접고 두 배로 늘여 비춘다 (옛 물가 선이 물속에 남아 보였다)
+      vec3 under = tD(uvOf(gp), uLod);
       float k = clamp((p.y - e - D0) / max(1., up), 0., 1.);
-      // 밤: 같은 자리 바다 그림이 밤 판으로 바뀐 비율(흐리게 읽어 무늬 없이)을 물 막 색에도 곱한다.
-      //  비친 모래(tD)는 이미 밤 판을 따르는데 물 막 색만 낮 청록 그대로라, 밤에 큰 파도가 오면 물 막이 밝은 띠로 빛났다 (2026-11-22)
-      //  노을·새벽(W 판)은 비율을 곱하면 청록 × 주황 = 올리브 초록이 되어 예전 색 그대로 둔다 — 밤 몫만 떼어 낸다
-      vec3 tone = vec3(1.);
-      if (uNA > 0.) {
-        vec2 tu = uvOf(sp); float L = uLod + 5.;
-        vec3 base = textureLod(uSea, tu, L).rgb; if (uWA > 0.) base = mix(base, textureLod(uSeaW, tu, max(0., L + uWS)).rgb, uWA);
-        tone = clamp(tS(tu, L) / max(base, vec3(.04)), 0., 1.2);
+      // 노을, 밤, 새벽: 물 막도 그 시간의 바다 그림을 따른다. 색은 물가를 따라 네 곳에서 흐리게 읽어 평균한 바다색 하나, 밝기는 낮 바다보다 밝아지거나 어두워진 만큼 (2026-12-25)
+      //  앞에는 노을에 낮 청록이 그대로 남아 주황 바다 위에 청록 판이 얹혔고, 밤에는 색 칸마다 비율을 곱해 파랑이 거의 없는 물(사바나, 단풍 못)이 새파랗게 떴다
+      vec3 tone = vec3(1.), fA = uFilmA, fB = uFilmB, fM = uFilmM;
+      float w = 1. - (1. - uWA) * (1. - uNA);
+      if (w > 0.) {
+        const vec3 LUM = vec3(.3, .59, .11);
+        // 물가 거품 띠를 지난 바다 (물가 바로 옆은 노을에 모래색이 비친다). 줄마다 따로 읽으면 물가선이 꺾인 곳에서 색이 세로로 끊긴다(고산 호숫가 세로)
+        vec3 now = vec3(0.), day = vec3(0.); float L = uLod + 7.;
+        for (int i = 0; i < 4; i++) { float x = uRes.x * (.14 + .24 * float(i)); vec2 tu = seaUv(vec2(x, lineAt(x).g * uRes.y + D0 + 170. * u)); now += tS(tu, L) * .25; day += textureLod(uSea, tu, L).rgb * .25; }
+        float a = max(dot(now, LUM), .02), b = max(dot(day, LUM), .04);
+        w = max(uNA, w * smoothstep(-.05, .45, (now.r - now.b) / a));   // 노을에도 푸른 바다(바닷가, 벚꽃 강변)는 낮 청록이 어울린다. 바다까지 물드는 곳만 따라간다
+        tone = mix(vec3(1.), min(now / a * min(a / b, 1.15), vec3(1.25)), w);
+        fA = mix(fA, vec3(dot(fA, LUM)), w); fB = mix(fB, vec3(dot(fB, LUM)), w); fM = mix(fM, vec3(dot(fM, LUM)), w);   // 막 자체의 색은 빼고 밝기만 남긴다
       }
-      vec3 teal = mix(uFilmA, uFilmB, k) * tone;
-      vec3 film = mix(under * uFilmM + vec3(.03, .09, .11) * tone, teal, .45 + .25 * k);
+      vec3 teal = mix(fA, fB, k) * tone;
+      vec3 film = mix(under * fM + vec3(.03, .09, .11) * tone, teal, .45 + .25 * k);
       float lum = fbm(wq * 2.3 + warp * 1.6 + vec2(0., -uT * .3));
       film += (lum - .5) * .07 * tone;                                                 // 물빛 얼룩 (부드럽게)
       film = mix(film, tone, smoothstep(.66, .8, lum) * .14 * (1. - k));                // 드문드문 흩어지는 거품
@@ -242,12 +252,17 @@ export function warmWaterGL(canvas) {
     if (warmed.has(canvas)) return;
     const gl = canvas.getContext('webgl2', GL_OPTS);
     if (!gl) return;
-    gl.getExtension?.('KHR_parallel_shader_compile');   // 되는 기기는 번역을 다른 스레드에서
+    const par = gl.getExtension?.('KHR_parallel_shader_compile');   // 되는 기기는 번역을 다른 스레드에서
     const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = mk(gl.VERTEX_SHADER, VS), fs = mk(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram();
     gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-    warmed.set(canvas, { gl, vs, fs, pr });
+    warmed.set(canvas, { gl, vs, fs, pr, par });
   } catch (e) { /* 생성자가 처음부터 다시 만든다 */ }
+}
+// 미리 시작한 번역이 끝났나 — 기다리지 않고 묻는다. 물을 수 없는 기기는 true (예전처럼 생성자가 기다린다) (2026-12-27)
+export function warmDone(canvas) {
+  const w = warmed.get(canvas); if (!w?.par || w.gl.isContextLost()) return true;
+  return w.gl.getProgramParameter(w.pr, w.par.COMPLETION_STATUS_KHR) !== false;
 }
 
 export class WaterGL {
@@ -273,7 +288,7 @@ export class WaterGL {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.U = {};
-    for (const n of ['uPlate', 'uDry', 'uL', 'uLod', 'uSea', 'uRock', 'uPlateN', 'uDryN', 'uSeaN', 'uNA', 'uPlateW', 'uDryW', 'uSeaW', 'uWA', 'uNS', 'uWS', 'uRes', 'uPS', 'uMap', 'uDpr', 'uT', 'uU', 'uSnow', 'uNight', 'uSurge', 'uRain', 'uSunG', 'uMoonG', 'uLand', 'uFilmA', 'uFilmB', 'uFilmM']) this.U[n] = gl.getUniformLocation(pr, n);
+    for (const n of ['uPlate', 'uDry', 'uL', 'uLod', 'uSea', 'uRock', 'uPlateN', 'uDryN', 'uSeaN', 'uNA', 'uPlateW', 'uDryW', 'uSeaW', 'uWA', 'uNS', 'uWS', 'uRes', 'uPS', 'uMap', 'uDpr', 'uT', 'uU', 'uSnow', 'uNight', 'uSurge', 'uRain', 'uSunG', 'uMoonG', 'uLand', 'uFilmA', 'uFilmB', 'uFilmM', 'uHide']) this.U[n] = gl.getUniformLocation(pr, n);
     this.line = new Float32Array(N * 4);
     gl.uniform1i(this.U.uPlate, 0); gl.uniform1i(this.U.uDry, 1); gl.uniform1i(this.U.uSea, 3); gl.uniform1i(this.U.uRock, 4);
     gl.uniform1i(this.U.uPlateN, 5); gl.uniform1i(this.U.uDryN, 6); gl.uniform1i(this.U.uSeaN, 7);
@@ -303,7 +318,9 @@ export class WaterGL {
     this.drop('N'); this.drop('W');
     this.plate = plate;
     const up = (unit, src) => this.tex(unit, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src), true);
-    this.texs = { img: up(0, plate.img), dry: up(1, plate.dry), sea: up(3, plate.sea), rock: up(4, plate.rockMask) };
+    const of = im => plate.of?.(im) || im;   // 미리 풀어 둔 비트맵이 있으면 그것을 — 픽셀은 같고 멈춤이 짧다 (2026-12-24)
+    this.texs = { img: up(0, of(plate.img)), dry: up(1, of(plate.dry)), sea: up(3, of(plate.sea)), rock: up(4, plate.rockMask) };
+    plate.free?.();
     this.bindSet('N'); this.bindSet('W');
     this.checkFrame = true;
     gl.uniform2f(this.U.uPS, plate.pw, plate.ph);
@@ -320,20 +337,35 @@ export class WaterGL {
 
   // 시간대 그림 올리기 · 내리기 (v16.5~): 칸 N(밤) · W(노을/새벽).
   //  화면에 필요한 만큼만 줄여 올린다 (휴대폰 세로면 약 70% → GPU 메모리 절반) — 판 한 픽셀이 화면 몇 픽셀인지 × 1.25
-  setSet(slot, plate, kind) {
+  setSet(slot, plate, kind) { for (const _ of this.putSet(slot, plate, kind)); }
+  // 같은 일을 한 프레임에 한 장씩 (2026-12-24 — 노을과 밤에 들어설 때 세 장이 한 프레임에 몰려 0.2초 넘게 멈췄다).
+  //  푸는 것은 다른 스레드에서. still() 이 거짓이 되면(장소나 시각이 바뀜) 올리던 것을 버린다. 다 올렸으면 true
+  async setSetSoft(slot, plate, kind, still) {
+    const s = plate.sets?.[kind]; if (!s) return false;
+    const bits = await unpackImages([s.img, s.dry, s.sea]);
+    try {
+      if (!still()) return false;
+      for (const _ of this.putSet(slot, plate, kind, bits)) { await nextFrame(); if (!still()) return false; }
+      return this.has(slot, kind);
+    } finally { bits.close(); }
+  }
+  *putSet(slot, plate, kind, bits = null) {
     const gl = this.gl, set = plate.sets && plate.sets[kind];
     if (plate !== this.plate || !set || (this.slots[slot] && this.slots[slot].kind === kind)) return;
     this.drop(slot);
     const f = Math.min(1, 1.25 * (this.plate.map ? this.plate.map.s : 1) * this.dpr);
-    const shrink = src => { if (f >= 0.999) return src; const c = document.createElement('canvas'); c.width = Math.round(src.naturalWidth * f); c.height = Math.round(src.naturalHeight * f); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); return c; };
+    const shrink = src => { if (f >= 0.999) return src; const c = document.createElement('canvas'); c.width = Math.round((src.naturalWidth || src.width) * f); c.height = Math.round((src.naturalHeight || src.height) * f); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); return c; };
     const base = slot === 'N' ? 5 : 8;
     const up = (unit, src) => this.tex(unit, () => {
-      const image = shrink(src);
+      const from = bits?.of(src) || src, image = shrink(from);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); }
-      finally { if (image !== src) { image.width = 0; image.height = 0; } }   // 업로드용 캔버스를 바로 반환
+      finally { if (image !== from) { image.width = 0; image.height = 0; } }   // 업로드용 캔버스를 바로 반환
     }, true);
-    this.slots[slot] = { kind, shift: Math.log2(f), texs: [up(base, set.img), up(base + 1, set.dry), up(base + 2, set.sea)] };
-    this.checkFrame = true;
+    const texs = []; let done = false;
+    try {
+      for (const src of [set.img, set.dry, set.sea]) { texs.push(up(base + texs.length, src)); if (texs.length < 3) yield; }
+      this.slots[slot] = { kind, shift: Math.log2(f), texs }; done = true;
+    } finally { if (!done) { for (const t of texs) gl.deleteTexture(t); if (!this.slots[slot]) this.bindSet(slot); } this.checkFrame = true; }
   }
   drop(slot) {
     const s = this.slots[slot];
@@ -372,7 +404,7 @@ export class WaterGL {
     gl.uniform4fv(this.U.uL, this.line);
   }
 
-  draw(beach, { snow = 0, night = 0, rain = 0, art = 0, warm = 0, land = false, film = null, glitter = null } = {}) {
+  draw(beach, { snow = 0, night = 0, rain = 0, art = 0, warm = 0, land = false, film = null, hide = 0, glitter = null } = {}) {
     const gl = this.gl, { W, H } = this, P = this.plate, m = P.map;
     const step = W / (N - 1), wc = beach.wet.length;
     // O7 (2026-10-19): 물 없는 장소(uLand)의 셰이더는 판·눈만 그리고 해안선 줄(uL)을 읽지 않는다 → 줄 계산·업로드를 건너뛴다.
@@ -389,7 +421,7 @@ export class WaterGL {
     gl.uniform1f(this.U.uNight, night);
     gl.uniform1f(this.U.uRain, rain);
     gl.uniform1f(this.U.uSunG, glitter ? glitter.sun || 0 : 0); gl.uniform1f(this.U.uMoonG, glitter ? glitter.moon || 0 : 0);   // v30.32 윤슬
-    const F = film || FILM_TEAL; gl.uniform3f(this.U.uFilmA, ...F[0]); gl.uniform3f(this.U.uFilmB, ...F[1]); gl.uniform3f(this.U.uFilmM, ...F[2]);
+    const F = film || FILM_TEAL; gl.uniform3f(this.U.uFilmA, ...F[0]); gl.uniform3f(this.U.uFilmB, ...F[1]); gl.uniform3f(this.U.uFilmM, ...F[2]); gl.uniform1f(this.U.uHide, hide);
     const sN = this.slots.N, sW = this.slots.W;   // (N 은 해안선 칸 수 상수라 다른 이름)
     gl.uniform1f(this.U.uNA, sN ? art : 0); gl.uniform1f(this.U.uNS, sN ? sN.shift : 0);
     gl.uniform1f(this.U.uWA, sW ? warm : 0); gl.uniform1f(this.U.uWS, sW ? sW.shift : 0);
@@ -413,7 +445,7 @@ export class FlatWater {
     this.cv = canvas; this.g = canvas.getContext('2d'); this.slots = {}; this.flat = true;
     if (!this.g) throw new Error('2D 캔버스 없음');
   }
-  setPlate(plate) { if (this.plate !== plate) { this.plate = plate; this.drawn = null; } }
+  setPlate(plate) { if (this.plate !== plate) { this.plate = plate; this.drawn = null; } plate.free?.(); }
   setSet() {}
   drop() {}
   has() { return false; }

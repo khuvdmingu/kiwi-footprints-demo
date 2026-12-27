@@ -7,10 +7,11 @@
 //   · extras.drawIsland(ctx, beach, mapId, night) — 섬 장면에 지은 것을 그린다
 //  규칙·저장은 chart.js · fishing.js · build.js 에, 화면 칸(바구니 › 해도 · 장소·소리 · 도감, 집중 창 안내)은 index.html 에.
 
-import { Chart, ISLET, SPOT, BIG, STOCK_ISLE_SHEETS, tally, drawChart, drawIsle, drawChartLabel, drawChartNames, drawVoyageMark, voyagePoint, mutedSea, nightTone, nightSparkles, moonGlow, mapDim, NIGHT_OUT, routeLine, josa, SHEET as CHART_SHEET, CHART_B, BIG_ART } from './chart.js?v=v30.52.0-8e405d0';
-import { Catches, CATCHES, CATCH, rollCatch, catchLine, drawCatch, drawLine, MATERIAL_MIN, RARITY, SHEET as CATCH_SHEET } from './fishing.js?v=v30.52.0-8e405d0';
-import { Builds, BUILDS, buildFor, drawBuilds, nextText } from './build.js?v=v30.52.0-8e405d0';
-import { loadSheet } from './sheet.js?v=v30.52.0-8e405d0';
+import { nextFrame } from './plate.js?v=v30.53.0-44090ec';
+import { Chart, ISLET, SPOT, BIG, STOCK_ISLE_SHEETS, tally, drawChart, drawIsle, drawChartLabel, drawChartNames, drawVoyageMark, voyagePoint, mutedSea, nightTone, nightSparkles, moonGlow, mapDim, NIGHT_OUT, routeLine, josa, SHEET as CHART_SHEET, CHART_B, BIG_ART } from './chart.js?v=v30.53.0-44090ec';
+import { Catches, CATCHES, CATCH, rollCatch, catchLine, drawCatch, drawLine, MATERIAL_MIN, RARITY, SHEET as CATCH_SHEET } from './fishing.js?v=v30.53.0-44090ec';
+import { Builds, BUILDS, buildFor, buildSpots, drawBuilds, nextText } from './build.js?v=v30.53.0-44090ec';
+import { loadSheet } from './sheet.js?v=v30.53.0-44090ec';
 
 // 그림 격자가 assets/ 에 들어오면 true 로 (없을 때 404 를 내지 않게 — 그동안은 코드 그림)
 export const ART = { chart: true, catch: true, extra: true, kit: true, isles: true };   // isles: 재고 24곳 섬 그림 격자 chart-isles-a/b.webp (v29.4.1 Codex 그림)   // 2026-10-21 Higgsfield 격자 2장 (docs/GRAPHICS-PROMPTS.md v28)
@@ -22,28 +23,38 @@ export function mountExtras(env) {
   const builds = new Builds(() => saved('builds'), v => save('builds', v));
   const base = new URL('../assets/', import.meta.url).href;
   const sheets = { chart: null, catch: null, extra: null, kit: null, chartB: null, paper: null };
-  const load = (k, f) => { if (ART[k]) loadSheet(base + f).then(s => { if (s) { sheets[k] = s; paintAll(); } }); };
-  load('chart', CHART_SHEET); load('catch', CATCH_SHEET); load('extra', 'extra-sheet.webp?v=v30.52.0-8e405d0'); load('kit', 'build-sheet-2.webp?v=v30.52.0-8e405d0');   // v28.20 벚꽃 강변·오아시스 건물   // v28.3 보충 격자 (작은 섬 4 · 바다 위의 곳 4 · 장소별 건물 8)
-  // v28.19 해도 그림 B — 양피지 + 새 아이콘 (못 읽으면 지금 그림 그대로)
-  loadSheet(base + CHART_B.sheet).then(s => { if (s) { sheets.chartB = s; paintAll(); } });
-  // v29.4.5: 양피지 종이(틀 있는 그림)는 해도 창에서 안 쓴다 — 바탕이 화면 끝까지
+  // 그림이 한 장 올 때마다 해도, 낚은 것, 짓기를 통째로 다시 그렸다(켤 때 스무 번 남짓) → 한 프레임에 온 것은 모아서 한 번만 (2026-12-27)
+  let soon = false;
+  const paintSoon = () => { if (soon) return; soon = true; nextFrame().then(() => { soon = false; paintAll(); }); };
+  const load = (k, f) => { if (ART[k]) loadSheet(base + f).then(s => { if (s) { sheets[k] = s; paintSoon(); } }); };
+  load('catch', CATCH_SHEET); load('extra', 'extra-sheet.webp?v=v30.53.0-44090ec'); load('kit', 'build-sheet-2.webp?v=v30.53.0-44090ec');   // v28.20 벚꽃 강변·오아시스 건물   // v28.3 보충 격자 (작은 섬 4 · 바다 위의 곳 4 · 장소별 건물 8)
+  // 해도에서만 쓰는 그림(1.8MB)은 해도를 처음 열 때, 안 열어도 첫 화면이 걷힌 뒤에 받는다 (main.js afterVeil).
+  //  켤 때 섬 그림과 함께 부르면 느린 망에서 첫 화면이 그만큼 늦었다 (2026-12-27)
+  let chartAsked = false;
+  function chartArt() {
+    if (chartAsked) return; chartAsked = true;
+    load('chart', CHART_SHEET);
+    // v28.19 해도 그림 B — 양피지 + 새 아이콘 (못 읽으면 지금 그림 그대로)
+    loadSheet(base + CHART_B.sheet).then(s => { if (s) { sheets.chartB = s; paintSoon(); } });
+    // v29.4.5: 양피지 종이(틀 있는 그림)는 해도 창에서 안 쓴다 — 바탕이 화면 끝까지
+    // v29.4.8 해도 바다 = Codex 가 섬 그림과 같은 붓질로 그린 물 한 장 (stock/chart-sea) — 해도 전체에 한 장으로 편다
+    //  2026-11-22 (사용자 「해도 바깥 경계가 선이 너무 잘 보인다」): 이 그림은 끝과 끝이 이어지는 한 장(stock/chart-sea/sea-b.png)이라 해도 밖에 그대로 이어 붙인다
+    { const im = new Image(); im.fetchPriority = 'low'; im.onload = () => { sheets.sea = im; paintSoon(); }; im.src = base + 'chart-sea.webp?v=v30.53.0-44090ec'; }
+    if (ART.isles) STOCK_ISLE_SHEETS.forEach((f, i) => loadSheet(base + f).then(s => { if (s) { sheets.isles[i] = s; paintSoon(); } }));
+    for (const [id, f] of Object.entries(BIG_ART)) { const im = new Image(); im.fetchPriority = 'low'; im.onload = () => { sheets.bigArt[id] = im; paintSoon(); }; im.src = base + f; }
+  }
   sheets.isles = [];   // v29.4 재고 24곳 섬 그림 격자 두 장
-  // v29.4.8 해도 바다 = Codex 가 섬 그림과 같은 붓질로 그린 물 한 장 (stock/chart-sea) — 해도 전체에 한 장으로 편다
-  //  2026-11-22 (사용자 「해도 바깥 경계가 선이 너무 잘 보인다」): 이 그림은 끝과 끝이 이어지는 한 장(stock/chart-sea/sea-b.png)이라 해도 밖에 그대로 이어 붙인다
-  { const im = new Image(); im.onload = () => { sheets.sea = im; paintAll(); }; im.src = base + 'chart-sea.webp?v=v30.52.0-8e405d0'; }
-  if (ART.isles) STOCK_ISLE_SHEETS.forEach((f, i) => loadSheet(base + f).then(s => { if (s) { sheets.isles[i] = s; paintAll(); } }));
-  const stump = new Image();
-  stump.onload = () => { sheets.stump = stump; };
-  stump.src = base + 'harbor-stump.webp?v=v30.52.0-8e405d0';
   sheets.bigArt = {};   // v28.20 격자 칸이 없는 큰 섬 (벚꽃 강변·오아시스)
-  for (const [id, f] of Object.entries(BIG_ART)) { const im = new Image(); im.onload = () => { sheets.bigArt[id] = im; paintAll(); }; im.src = base + f; }
+  const stump = new Image(); stump.fetchPriority = 'low';
+  stump.onload = () => { sheets.stump = stump; };
+  stump.src = base + 'harbor-stump.webp?v=v30.53.0-44090ec';
   // 같은 판의 다른 그림 묶음 (2026-11-22) — 밤(-night: 달밤으로 다시 칠함, 사용자 「밤일 때 섬들만 낮이라 어색하다」) ·
   //  옛 해도(-map: 잉크·수채 옛 지도 그림, 사용자 「해도 버전 / 지금 같은 그림 버전을 눌러서 다르게 보이게」).
   //  Codex 가 같은 판을 다시 그리고 낮 판의 투명 모양으로 오려 낸 것(stock/chart-night · stock/chart-map). 쓸 때 처음 읽고, 다 오기 전엔 낮 판
   let chartStyle = saved('chartStyle') === 'map' ? 'map' : 'real';
   const artSet = (sfx, sea) => {
     const s = { asked: false, chart: null, chartB: null, isles: [], bigArt: {}, sea: null };
-    const file = f => f.replace(/\.webp$/, `-${sfx}.webp?v=v30.52.0-8e405d0`);
+    const file = f => f.replace(/\.webp$/, `-${sfx}.webp?v=v30.53.0-44090ec`);
     s.ready = () => !!(s.chart && s.chartB && STOCK_ISLE_SHEETS.every((_, i) => s.isles[i]) && Object.keys(BIG_ART).every(id => s.bigArt[id]) && (!sea || s.sea));
     s.load = () => {
       if (s.asked) return; s.asked = true;
@@ -56,7 +67,7 @@ export function mountExtras(env) {
     };
     return s;
   };
-  const nightArt = artSet('night'), mapArt = artSet('map', 'chart-sea-map.webp?v=v30.52.0-8e405d0');
+  const nightArt = artSet('night'), mapArt = artSet('map', 'chart-sea-map.webp?v=v30.53.0-44090ec');
   // 지금 그릴 그림: 옛 해도면 옛 해도 판(밤엔 종이째 어둡게) · 그림이면 밤엔 밤 판 · 아직 안 왔으면 낮 판
   const artNow = () => {
     const nt = isNight(), map = chartStyle === 'map';
@@ -83,7 +94,7 @@ export function mountExtras(env) {
     if (got) { lines.push(catchLine(item, trip.id)); if (item.bonus) chart.addBonus(item.bonus); }
     const found = chart.discover(sailedMs, { ...trip, from });
     for (const f of found) lines.push(f.kind === 'islet'
-      ? { ko: `지도에 없던 작은 섬을 봤다. 해도에 「${chart.name(f.id)}」${josa(chart.name(f.id), '이라고', '라고')} 적어 뒀어. 눌러서 바꿀 수 있어.`, en: 'We saw a little island that is not on the map. It is on the chart now — tap it to rename.' }
+      ? { ko: `지도에 없던 작은 섬을 봤다. 해도에 「${chart.name(f.id)}」${josa(chart.name(f.id), '이라고', '라고')} 적어 뒀다. 눌러서 바꿀 수 있다.`, en: 'We saw a little island that is not on the map. It is on the chart now — tap it to rename.' }
       : { ko: `처음 보는 바다를 지났다. ${SPOT[f.id].ko}${josa(SPOT[f.id].ko, '이었다', '였다')}.`, en: '' });
     return { lines, catch: got ? item.id : null, found: found.map(f => f.id) };
   }
@@ -91,8 +102,8 @@ export function mountExtras(env) {
   function arrived(e) {
     if (!e) return;
     const item = e.catch && CATCH[e.catch];
-    if (item) say(`낚싯줄에 ${item.ko}${josa(item.ko, '이', '가')} 걸려 왔어요${item.material ? ` · 섬 짓기 ${MATERIAL_MIN}분어치` : ''}${item.bonus ? ' · 해도 안개가 조금 걷혔어요' : ''}`);
-    for (const id of e.found || []) say(ISLET[id] ? '해도에 새 섬이 나타났어요 — 해도에서 이름을 지어 주세요' : `해도에 「${SPOT[id].ko}」가 생겼어요`, 3600);
+    if (item) say(`낚싯줄에 ${item.ko}${josa(item.ko, '이', '가')} 걸려 왔어요${item.material ? `. 섬 짓기에 ${MATERIAL_MIN}분어치 보태졌어요` : ''}${item.bonus ? '. 해도 안개가 조금 걷혔어요' : ''}`);
+    for (const id of e.found || []) say(ISLET[id] ? '해도에 새 섬이 나타났어요. 해도에서 이름을 지어 주세요' : `해도에 「${SPOT[id].ko}」${josa(SPOT[id].ko, '이', '가')} 생겼어요`, 3600);
     const done = builds.add(e.to, e.min + (item?.material ? MATERIAL_MIN : 0));
     tellBuilt(e.to, done);
     paintAll();
@@ -101,7 +112,7 @@ export function mountExtras(env) {
   function tellBuilt(map, done) {
     for (const b of done) say(`${placeName(map)}에 ${b.ko}${josa(b.ko, '이', '가')} 생겼어요`, 3200);
     if (done.length) env.sound?.moreFx(done.some(b => b.id === 'fire') ? 'fire' : 'build', 0.6);   // v30.22 망치 톡톡 · 모닥불은 성냥
-    if (!done.length) { const n = builds.next(map); if (n && n.left <= 30) say(`${placeName(map)} · ${nextText(builds, map)}`, 2600); }
+    if (!done.length) { const n = builds.next(map); if (n && n.left <= 30) say(`${placeName(map)}, ${nextText(builds, map)}`, 2600); }
   }
   // ── 섬 장면 ──
   let countedLog, countedLast, visitCounts = {};
@@ -113,6 +124,8 @@ export function mountExtras(env) {
     }
     return visitCounts[id] || 0;
   }
+  const islandLevel = map => Math.max(builds.level(map), visitsTo(map) > 0 ? 1 : 0);
+  const islandSpots = (beach, map) => buildSpots(beach, map, islandLevel(map));
   function drawIsland(ctx, beach, map, night) {
     const visits = visitsTo(map), lv = Math.max(builds.level(map), visits > 0 ? 1 : 0);
     if (!lv) return;
@@ -209,7 +222,7 @@ export function mountExtras(env) {
   }
   // 지금 항해 (내비게이션) — 해도 한 장 위에 매번 얹는다 (가볍다: 선 두 줄·배 하나)
   const seaTrip = () => { const r = voyage.trip; return r && BIG[r.to] ? { from: r.from || 'beach', to: r.to, frac: voyage.frac() } : null; };
-  const navText = () => { const r = voyage.trip; if (!r) return ''; const m = Math.ceil(voyage.left() / 60000); return `${placeName(r.to)}까지 ${m}분${voyage.active ? '' : ' · 멈춤'}`; };
+  const navText = () => { const r = voyage.trip; if (!r) return ''; const m = Math.ceil(voyage.left() / 60000); return `${placeName(r.to)}까지 ${m}분${voyage.active ? '' : ', 멈춤'}`; };
   const overlay = (c, g) => {
     c.save(); c.translate(g.ox, g.oy);
     const s = seaTrip(); if (s) drawVoyageMark(c, g.S / K, { ...s, spread: K, t: performance.now() / 1000, sheet: artNow().art.chart, text: navText(), night: isNight(), visits: visitsTo(s.to) });
@@ -260,6 +273,7 @@ export function mountExtras(env) {
   function paintChart() {
     measureChrome();
     const box = $('chartBox'); if (!$('chartCv') || !box || box.closest('[hidden]')) return;
+    chartArt();
     const want = fitView();
     let last = null; try { last = JSON.parse(saved(VIEW_KEY) || 'null'); } catch (e) { last = null; }
     if (!view) view = last && isFinite(last.z) ? last : want;
@@ -285,7 +299,7 @@ export function mountExtras(env) {
     const opened = Object.keys(BIG).filter(id => mapOpen(id)).length;
     $('chartCount').textContent = `열린 섬 ${opened} / ${Object.keys(BIG).length}`;
     const n = chart.next(voyage.sailedMs), tot = chart.total(voyage.sailedMs);
-    const note = `지금까지 ${tot.toFixed(1)}해리 · 찾은 섬 ${chart.islets.length} · 바다 위의 곳 ${chart.spots.length}` + (n ? ` · 다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리` : ' · 지도를 다 그렸어요');
+    const note = `지금까지 ${tot.toFixed(1)}해리, 찾은 섬 ${chart.islets.length}, 바다 위의 곳 ${chart.spots.length}` + (n ? `, 다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리` : '. 지도를 다 그렸어요');
     // 2026-11-22 (사용자 「해도 아래 UI 사용성이 떨어진다」): 긴 한 문장 → 숫자 칸 셋(부품 k-stats) + 다음 섬까지 한 줄,
     //  항해 기록이 없을 땐 흐린 「지난 항로 보기」 대신 단추를 숨긴다. 읽기 도구는 지금처럼 한 문장(아래 aria-label)
     const stats = $('chartStats');
@@ -298,7 +312,7 @@ export function mountExtras(env) {
     }
     $('chartNote').textContent = stats ? (n ? `다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리 더 가면 지도에 나타나요` : '지도를 다 그렸어요') : note;
     $('chartRoutesBtn').hidden = !voyage.log.length;
-    $('chartCv').setAttribute('aria-label', `해도 — ${note}`);
+    $('chartCv').setAttribute('aria-label', `해도: ${note}`);
     const list = $('chartList'); list.textContent = '';
     for (const i of chart.islets) {
       const row = document.createElement('div'); row.className = 'chartRow';
@@ -306,16 +320,16 @@ export function mountExtras(env) {
       const sub = document.createElement('span'); sub.textContent = i.note;
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quiet'; btn.textContent = '이름 바꾸기';
       btn.addEventListener('click', () => {
-        const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = chart.name(i.id); inp.placeholder = chart.autoName(i.id); inp.setAttribute('aria-label', '섬 이름');
-        const ok = () => { chart.rename(i.id, inp.value); paintChart(); };
-        inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') ok(); if (ev.key === 'Escape') paintChart(); ev.stopPropagation(); });
-        inp.addEventListener('blur', ok);
+        const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.dataset.esc = 'own'; inp.value = chart.name(i.id); inp.placeholder = chart.autoName(i.id); inp.setAttribute('aria-label', '섬 이름');
+        let done = false; const ok = keep => { if (done) return; done = true; if (keep) chart.rename(i.id, inp.value); paintChart(); };   // 칸을 치울 때도 blur 가 와서, 그만두어도 이름이 바뀌었다
+        inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') ok(true); if (ev.key === 'Escape') ok(false); ev.stopPropagation(); });
+        inp.addEventListener('blur', () => ok(true));
         btn.replaceWith(inp); inp.focus();
       });
       row.append(nm, btn, sub); list.append(row);
     }
     for (const s of chart.spots) { const row = document.createElement('div'); row.className = 'chartRow spot'; const nm = document.createElement('b'); nm.textContent = s.ko; const sub = document.createElement('span'); sub.textContent = s.note; row.append(nm, sub); list.append(row); }
-    const vn = $('voyChartNote'); if (vn) vn.textContent = n ? `해도: ${tot.toFixed(1)}해리 왔어요 · 다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리` : `해도: ${tot.toFixed(1)}해리 · 지도를 다 그렸어요`;
+    const vn = $('voyChartNote'); if (vn) vn.textContent = n ? `해도: ${tot.toFixed(1)}해리 왔어요. 다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리` : `해도: ${tot.toFixed(1)}해리. 지도를 다 그렸어요`;
   }
   function paintCatch() {
     const grid = $('catchGrid'); if (!grid) return;
@@ -324,14 +338,14 @@ export function mountExtras(env) {
     for (const c of CATCHES) {
       const b = document.createElement('button'); b.type = 'button';
       const have = unlockAll || catches.has(c.id), n = catches.count(c.id);
-      if (!have) { b.className = 'locked'; b.textContent = '?'; b.setAttribute('aria-label', `아직 안 걸림 · ${RARITY[c.r]}`); b.title = RARITY[c.r]; b.addEventListener('click', () => toast(`? · ${RARITY[c.r]}`, 2000)); }
+      if (!have) { b.className = 'locked'; b.textContent = '?'; b.setAttribute('aria-label', `아직 안 걸림, ${RARITY[c.r]}`); b.title = RARITY[c.r]; b.addEventListener('click', () => toast(`아직 안 걸렸어요 (${RARITY[c.r]})`, 2000)); }
       else {
         const cv = document.createElement('canvas'), px = 112; cv.width = cv.height = px; cv.className = 'catchIcon';
         drawCatch(cv.getContext('2d'), sheets.catch, c, px / 2, px / 2, px * 0.9); b.append(cv);
         const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.ko; b.append(nm);
         b.append(env.itemChip(n, c.material ? '섬' : c.bonus ? '해도' : '', n > 0));   // v29.19 칸 아래 칩 (주운 것·손님 칸과 같은 모양)
         b.classList.toggle('rare', c.r >= 2);
-        b.setAttribute('aria-label', `${c.ko} · ${RARITY[c.r]} · ${n}개`); b.title = `${c.ko} · ${RARITY[c.r]}`;
+        b.setAttribute('aria-label', `${c.ko}, ${RARITY[c.r]}, ${n}개`); b.title = `${c.ko}, ${RARITY[c.r]}`;
         b.addEventListener('click', () => env.showItem(`c:${c.id}`));   // v29.8 쓰임 · 손님에게 주기 카드
       }
       grid.append(b);
@@ -352,7 +366,7 @@ export function mountExtras(env) {
       icons.setAttribute('aria-label', `${BUILDS.length}개 중 ${lv}개 지음`);
       const bar = document.createElement('i'); bar.className = 'buildBar'; bar.style.setProperty('--f', n ? n.frac.toFixed(3) : '1');
       const tx = document.createElement('span'); tx.className = 'buildText';
-      tx.textContent = (lv ? BUILDS.slice(0, lv).map(b => buildFor(b, map).ko).join(' · ') + ' — ' : '') + nextText(builds, map);
+      tx.textContent = (lv ? BUILDS.slice(0, lv).map(b => buildFor(b, map).ko).join(', ') + ' — ' : '') + nextText(builds, map);
       row.append(nm, icons, bar, tx); return row;
     }
   }
@@ -466,23 +480,23 @@ export function mountExtras(env) {
       const open = mapOpen(id), visits = voyage.log.filter(v => v.to === id).length, lv = builds.level(id);
       nm.textContent = open ? placeName(id) : '안개 너머 섬';
       if (!open) tx.textContent = env.lockText?.(id) || '아직 안개에 싸여 있어요';
-      else if (id === home()) tx.textContent = ['지금 여기 있어요', visits ? visits + '번 닿았어요' : '', lv ? '지은 것 ' + lv : ''].filter(Boolean).join(' · ');
+      else if (id === home()) tx.textContent = ['지금 여기 있어요', visits ? visits + '번 닿았어요' : '', lv ? '지은 것 ' + lv : ''].filter(Boolean).join(', ');
       else {
-        tx.textContent = (visits ? `${visits}번 닿았어요` : '아직 안 가 본 섬') + (lv ? ` · 지은 것 ${lv}` : '');
+        tx.textContent = (visits ? `${visits}번 닿았어요` : '아직 안 가 본 섬') + (lv ? `, 지은 것 ${lv}` : '');
         go.hidden = false;
         if (voyage.active) { go.textContent = '항해 중이에요'; go.disabled = true; }
-        else if (voyage.paused) { go.textContent = '멈춘 배가 있어요 — 이어 가기 · 그만두기'; go.onclick = () => env.planVoyage?.(voyage.paused.to); }
+        else if (voyage.paused) { go.textContent = '멈춘 배가 있어요. 이어 가거나 그만두기'; go.onclick = () => env.planVoyage?.(voyage.paused.to); }
         else { go.textContent = '항해로 가기'; go.onclick = () => env.planVoyage?.(id); }
         // 바로 가기 (2026-11-02, 사용자 「섬으로 가는 게 힘드니까 점프로 한번에」): 연 섬이면 항해 없이 바로 — 바다 위에 배가 있을 땐 안 됨
         if (jump && !voyage.atSea) { jump.hidden = false; jump.onclick = () => env.jump?.(id); }
       }
     } else if (kind === 'islet') {
       const task = String(chart.found[id]?.task || '').trim();
-      nm.textContent = chart.name(id); tx.textContent = ISLET[id].note + (task ? ` · 「${task.slice(0, 24)}」 하던 항해에서 찾았어요` : '');
+      nm.textContent = chart.name(id); tx.textContent = ISLET[id].note + (task ? ` 「${task.slice(0, 24)}」 하던 항해에서 찾았어요` : '');
       // 눌러서 이름 바꾸기 — 카드 안에서 바로 (비우면 기본 이름으로)
       go.hidden = false; go.textContent = '이름 바꾸기';
       go.onclick = () => {
-        const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.className = 'nmEdit'; inp.value = chart.name(id); inp.placeholder = chart.autoName(id); inp.setAttribute('aria-label', '섬 이름');
+        const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.dataset.esc = 'own'; inp.className = 'nmEdit'; inp.value = chart.name(id); inp.placeholder = chart.autoName(id); inp.setAttribute('aria-label', '섬 이름');
         let done = false; const ok = keep => { if (done) return; done = true; if (keep) chart.rename(id, inp.value); inp.replaceWith(nm); paintChart(); if (!card.hidden) showIsle({ id, kind }); };
         inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') ok(true); if (ev.key === 'Escape') ok(false); ev.stopPropagation(); });
         inp.addEventListener('blur', () => ok(true));
@@ -508,5 +522,5 @@ export function mountExtras(env) {
   const catchIcon = (id, px = 112) => { const cv = document.createElement('canvas'); cv.width = cv.height = px; cv.className = 'catchIcon'; drawCatch(cv.getContext('2d'), sheets.catch, CATCH[id], px / 2, px / 2, px * 0.9); return cv; };
   // 장소 섬 그림 (항해의 떠나온 섬·닿을 섬 — 2026-11-22). 그림이 아직 없으면 false
   const isle = (ctx, id, x, y, size) => drawIsle(ctx, id, x, y, size, { bigArt: sheets.bigArt, sheet: sheets.chart, isles: sheets.isles });
-  return { chart, catches, builds, extra, arrived, focusDone, drawIsland, paintAll, paintChart, catchIcon, isle };
+  return { chart, catches, builds, extra, arrived, focusDone, drawIsland, islandSpots, paintAll, paintChart, chartArt, catchIcon, isle };
 }

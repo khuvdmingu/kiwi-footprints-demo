@@ -1,18 +1,18 @@
 // 항해의 합성 함수만 재사용한다. 바다 판·WebGL·동작 묶음은 읽지 않는 정지 미리보기.
-import { BOATS, SAILS, VoyageScene, boxesOf } from '../voyage-scene.js?v=v30.52.0-8e405d0';
-import { drawLine } from '../fishing.js?v=v30.52.0-8e405d0';
+import { BOATS, SAILS, VoyageScene, boxesOf, cutOut, closeCuts } from '../voyage-scene.js?v=v30.53.0-44090ec';
+import { drawLine } from '../fishing.js?v=v30.53.0-44090ec';
 const loadImage = src => new Promise((resolve, reject) => {
   const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('preview art')); im.src = src;
 });
-const SEA = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: new URL('../../assets/stage-sea.webp?v=v30.52.0-8e405d0', import.meta.url).href });
+const SEA = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: new URL('../../assets/stage-sea.webp?v=v30.53.0-44090ec', import.meta.url).href });
 export const previewFiles = (boat, sail) => [
-  'voyage-boat.webp?v=v30.52.0-8e405d0', boat === 'dinghy' ? 'voyage-boat.webp?v=v30.52.0-8e405d0' : 'boat-' + boat + '.webp?v=v30.52.0-8e405d0',
-  sail === 'leaf' || sail === 'none' ? 'voyage-sail.webp?v=v30.52.0-8e405d0' : 'sail-' + sail + '.webp?v=v30.52.0-8e405d0', 'voyage-crew.webp?v=v30.52.0-8e405d0',
+  'voyage-boat.webp?v=v30.53.0-44090ec', boat === 'dinghy' ? 'voyage-boat.webp?v=v30.53.0-44090ec' : 'boat-' + boat + '.webp?v=v30.53.0-44090ec',
+  sail === 'leaf' || sail === 'none' ? 'voyage-sail.webp?v=v30.53.0-44090ec' : 'sail-' + sail + '.webp?v=v30.53.0-44090ec', 'voyage-crew.webp?v=v30.53.0-44090ec',
 ];
 
 export class BoatPreview {
   constructor(canvas, note, { load = loadImage, base = new URL('../../assets/', import.meta.url).href } = {}) {
-    this.canvas = canvas; this.note = note; this.load = load; this.base = base; this.gen = 0; this.cache = new Map(); this.signature = '';
+    this.canvas = canvas; this.note = note; this.load = load; this.base = base; this.gen = 0; this.cache = new Map(); this.crew = null; this.signature = '';
   }
   async paint(boatId = 'dinghy', sailId = 'leaf', crew = 3, line = true) {
     const boat = BOATS.find(b => b.id === boatId), sail = SAILS.find(s => s.id === sailId);
@@ -31,7 +31,13 @@ export class BoatPreview {
       if (gen !== this.gen) return false;
       const scene = Object.create(VoyageScene.prototype);
       const hullBox = boxesOf(hull, 'hull', ['h'], 1, 1).h;
-      const crewCells = boxesOf(crewSheet, 'crew', ['up', 'left', 'right', 'sleep', 'sky', 'wave']);
+      // 키위 시트(3000x2015)는 쓰는 칸만 다른 스레드에서 한 번 떠 둔다. 그 자리에서 풀면 「배」 탭을 처음 열 때 멈췄다 (2026-12-27)
+      if (this.crew?.im !== crewSheet) {
+        closeCuts(this.crew?.boxes); const cells = boxesOf(crewSheet, 'crew', ['up', 'left', 'right', 'sleep', 'sky', 'wave']), boxes = Object.values(cells);
+        this.crew = { im: crewSheet, cells, boxes, ready: cutOut(crewSheet, boxes) };
+      }
+      const held = this.crew, crewCells = held.cells;
+      await held.ready; if (gen !== this.gen) { if (this.crew !== held) closeCuts(held.boxes); return false; }
       Object.assign(scene, { sailId, hull, hullBox, sail: sailImage, sailBox: boxesOf(sailImage, 'sail', ['s'], 1, 1).s,
         crewSheet, crewCells, crewRef: crewCells.right.h,
         alt: boatId === 'dinghy' ? null : { ...boat, im: selected, box: boxesOf(selected, 'boat-' + boatId, ['b'], 1, 1).b } });
@@ -46,13 +52,13 @@ export class BoatPreview {
       const boatHeight = cv.height * 0.82 / (boat.h || 0.78);
       scene.drawBoat(c, cv.width * 0.5, cv.height * 0.52, boatHeight, { crew, weather: 'clear' });   // v29.15 가운데 (예전 0.42 — 왼쪽으로 치우쳐 보였다)
       if (line) drawLine(c, { bx: cv.width * 0.5, by: cv.height * 0.52, bw: boatHeight * 0.42, bh: boatHeight, u: cv.height, t: 0 });   // 낚싯줄을 드리웠으면 고물 쪽 줄과 찌
-      cv.setAttribute('aria-label', `${boat.name} · ${sail.name}${line ? ' · 낚싯줄' : ''} · 키위 ${Math.min(crew, boat.seats?.length || 3)}마리 정지 미리보기`);
-      this.note.textContent = `${boat.name} · ${sail.name} · 낚싯줄 ${line ? '드리움' : '걷음'}`;
+      cv.setAttribute('aria-label', `${boat.name}, ${sail.name}${line ? ', 낚싯줄' : ''}, 키위 ${Math.min(crew, boat.seats?.length || 3)}마리 정지 미리보기`);
+      this.note.textContent = `${boat.name}, ${sail.name}, 낚싯줄 ${line ? '드리움' : '걷음'}`;
       return true;
     } catch {
-      if (gen === this.gen) { this.signature = ''; this.note.textContent = '미리보기를 불러오지 못했어요 · 항목을 다시 골라 주세요'; }
+      if (gen === this.gen) { this.signature = ''; this.note.textContent = '미리보기를 불러오지 못했어요. 항목을 다시 골라 주세요'; }
       return false;
     } finally { if (gen === this.gen) cv.setAttribute('aria-busy', 'false'); }
   }
-  release() { this.gen++; this.signature = ''; this.cache.clear(); this.canvas.width = this.canvas.height = 1; this.canvas.setAttribute('aria-busy', 'false'); }
+  release() { this.gen++; this.signature = ''; this.cache.clear(); closeCuts(this.crew?.boxes); this.crew = null; this.canvas.width = this.canvas.height = 1; this.canvas.setAttribute('aria-busy', 'false'); }
 }

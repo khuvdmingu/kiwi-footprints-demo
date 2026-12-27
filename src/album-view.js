@@ -5,7 +5,7 @@
 //  · 공유: 폰의 공유 창(Web Share)으로 다른 앱에 파일을 넘긴다. 서버로 보내는 것 없음. 공유 창이 없는 브라우저는 내려받기.
 //  groupShots 는 DOM 없이 돌아서 node 시험에서 그대로 쓴다.
 
-import { photoDate, PHOTO_MONTHS } from './album.js?v=v30.52.0-8e405d0';
+import { photoDate, PHOTO_MONTHS } from './album.js?v=v30.53.0-44090ec';
 
 export const RECENT = 6;
 
@@ -46,7 +46,7 @@ export function groupBy(list, by, now = Date.now()) {
 // 묶음 머리의 작은 글씨: 「5쪽 · 2시간 5분」
 export function groupNote(g) {
   const h = Math.floor(g.min / 60), m = g.min % 60;
-  return [`${g.shots.length}쪽`, g.min ? (h ? `${h}시간` + (m ? ` ${m}분` : '') : `${m}분`) : ''].filter(Boolean).join(' · ');
+  return [`${g.shots.length}쪽`, g.min ? (h ? `${h}시간` + (m ? ` ${m}분` : '') : `${m}분`) : ''].filter(Boolean).join(', ');
 }
 
 // 공유 카드: 사진 + 아래 띠(이유 · 날짜 · 몇 분 집중 · 발자국 한글) → Promise<Blob(JPEG)>
@@ -64,7 +64,7 @@ export async function shareCard(shot, font = 'sans-serif') {
   g.font = `600 54px ${font}`;
   g.fillText(fit(g, shot.reason || '집중', pw - 10), pad + 6, y0 + 92);
   g.fillStyle = '#8a6a48'; g.font = `400 36px ${font}`;
-  const meta = [photoDate(shot.at), shot.min ? `${shot.min}분 집중` : ''].filter(Boolean).join(' · ');
+  const meta = [photoDate(shot.at), shot.min ? `${shot.min}분 집중` : ''].filter(Boolean).join(', ');
   g.fillText(meta, pad + 6, y0 + 150);
   g.textAlign = 'right'; g.fillStyle = '#b39a7a'; g.font = `500 30px ${font}`;
   g.fillText('발자국 한글', W - pad - 6, y0 + 150);

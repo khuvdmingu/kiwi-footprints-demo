@@ -5,6 +5,7 @@
 //  배에 붙은 것: 뒤로 벌어지는 V 자 물살, 고물 뒤 흰 물보라, 뱃머리 물결. 이건 배를 따라오지만 물살 결은 물과 함께 흐른다.
 //  밤(night 0~1)엔 밤바다 판(sea-night)으로 바꾸고, 달빛 물길 · 은빛 반짝임 · 물에 떠 흐르는 야광 점 · 배가 휘저은 물의 야광 플랑크톤 · 뱃머리 등불 빛 웅덩이를 더한다.
 //  WebGL2 가 없거나 연결을 잃어도 drawSea2D 로 흐름을 이어 간다.
+import { breathe, nextFrame, unpackImage } from './plate.js?v=v30.53.0-44090ec';
 
 // 같은 바다 그림을 아래로 흘려 보낸다. 가장자리는 거울 반복해 빈틈/끝 점프를 막는다.
 // 별도 큰 캔버스나 픽셀 읽기 없이 화면당 그림 2~3장과 작은 물결만 그린다.
@@ -144,6 +145,7 @@ export class SeaGL {
   constructor() {
     this.cv = document.createElement('canvas');
     this.gl = null; this.ok = false; this.tex = new Map(); this.pending = null;
+    this.hold = null; this.shown = null; this.epoch = 0;   // 미리 올리는 중인 그림 · 화면에 마지막으로 그린 값 · 놓아준 횟수
   }
   // GPU 연결을 만들고 셰이더 번역을 시작만 한다 — 결과(성공 여부)는 묻지 않아서, 그동안 기다리지 않는다
   start() {
@@ -152,9 +154,9 @@ export class SeaGL {
     // 여기서 던지면 항해 그림 읽기(VoyageScene.load)까지 실패한다 → 연결을 못 만들면 2D 물로 (예전과 같은 결과)
     try { this.gl = this.cv.getContext('webgl2', { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true }); } catch (e) { this.gl = null; }
     if (!this.gl) return;
-    this.gl.getExtension?.('KHR_parallel_shader_compile');   // 되는 기기는 번역을 다른 스레드에서 (그림 결과는 같다)
+    this.par = this.gl.getExtension?.('KHR_parallel_shader_compile');   // 되는 기기는 번역을 다른 스레드에서 (그림 결과는 같다)
     // GPU 가 화면을 잃으면(오래 숨김·메모리 부족) 움직이는 2D 로 내려갔다가, 돌아오면 다시 만든다.
-    this.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.pending = null; this.tex = new Map(); });
+    this.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; this.pending = null; this.tex = new Map(); this.hold = null; });
     this.cv.addEventListener('webglcontextrestored', () => this.init());
     this.init();
   }
@@ -163,6 +165,14 @@ export class SeaGL {
     this.start();
     if (this.pending) this.finish();
     return this.ok;
+  }
+  // 번역이 끝날 때까지 화면을 세우지 않고 프레임마다 묻는다 (2026-12-27: 느린 기기에서 첫 바다 그리기가 1.4초 멈췄다).
+  //  물을 수 없는 기기이거나 너무 오래 걸리면 예전처럼 그 자리에서 기다린다
+  async built(tries = 240) {
+    this.start();
+    const busy = () => this.pending && this.par && !this.gl.isContextLost() && this.gl.getProgramParameter(this.pending.pr, this.par.COMPLETION_STATUS_KHR) === false;
+    while (busy() && tries-- > 0) await nextFrame();
+    return this.ensure();
   }
   init() {
     const gl = this.gl; if (!gl || gl.isContextLost()) return;
@@ -194,14 +204,16 @@ export class SeaGL {
     const gl = this.gl;
     if (gl && !gl.isContextLost()) for (const t of this.tex.values()) gl.deleteTexture(t);
     this.tex.clear();
+    this.hold = this.shown = null; this.epoch = (this.epoch || 0) + 1;
     this.cv.width = 1; this.cv.height = 1;
   }
   // 바다 판을 거울 반복 텍스처로 (흘려도 이음매가 안 보이게)
-  texture(img) {
+  //  from: 다른 스레드에서 미리 푼 같은 그림 (prepare). 없으면 이 자리에서 푼다
+  texture(img, from = img) {
     if (this.tex.has(img)) return this.tex.get(img);
     const gl = this.gl, t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -209,20 +221,49 @@ export class SeaGL {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
     this.tex.set(img, t); return t;
   }
+  // 바다 판을 다른 스레드에서 풀어 한 장씩 올려 둔다 (2026-12-27: 4k 두 장을 첫 프레임에 풀고 올리느라 느린 기기에서 0.9초 멈췄다)
+  async prepare(imgs) {
+    const epoch = this.epoch, hold = this.hold = new Set(imgs.filter(Boolean));
+    for (const im of hold) {
+      if (this.tex.has(im)) continue;
+      const b = await unpackImage(im);
+      if (this.epoch === epoch && this.ok && !this.gl.isContextLost() && !this.tex.has(im)) this.texture(im, b || im);
+      b?.close();
+      await breathe();
+      if (this.epoch !== epoch || this.hold !== hold) return false;
+    }
+    return true;
+  }
+  // 이 그림들로 지금 그릴 수 있나. 아니면 뒤에서 올리기 시작한다 — 그동안 부르는 쪽은 앞의 그림으로 이어 그린다
+  want(imgs) {
+    if (this.now || this.has(imgs)) { this.hold = null; return true; }
+    if (!this.hold || !imgs.every(im => this.hold.has(im))) this.prepare(imgs).catch(() => { this.now = true; });   // 미리 올리기가 안 되는 기기: 예전처럼 그리는 자리에서
+    return false;
+  }
+  has(imgs) { return imgs.every(im => this.tex.has(im)); }
+  // 같은 캔버스로 사진을 그린 뒤, 화면에 보이던 물을 도로 그려 둔다 (사진용 연결을 따로 만들지 않는다)
+  back() {
+    const s = this.shown;
+    if (s && this.has([s[0], s[3].nightImg || s[0]])) this.render(s[0], s[1], s[2], { ...s[3], keep: true });
+  }
   // w,h = 그릴 픽셀 크기. travel = 지금까지 흘러간 거리(짧은 변 단위). boat·boatSize 는 같은 픽셀 좌표
   render(img, w, h, options) {
     if (!this.ok || this.gl.isContextLost()) return null;
     try { return this.draw(img, w, h, options); }
     catch (e) { this.ok = false; console.warn('항해 물을 2D로 이어 그립니다:', e); return null; }
   }
-  draw(img, w, h, { time, travel, boat, boatSize, calm = 1, night = 0, nightImg = null, imageMix = night, sunset = 0 }) {
+  // keep: 화면이 아니라 사진을 그린다. 마지막 화면 값(shown)을 바꾸지 않고, 그 텍스처도 지우지 않는다
+  draw(img, w, h, options) {
+    const { time, travel, boat, boatSize, calm = 1, night = 0, nightImg = null, imageMix = night, sunset = 0, keep = false } = options;
     const gl = this.gl;
+    if (!keep) this.shown = [img, w, h, options];
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
     gl.viewport(0, 0, w, h); gl.useProgram(this.pr);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texture(img));
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.texture(nightImg || img));
-    // 시간대/화면 방향을 바꾸면 더 이상 쓰지 않는 큰 텍스처는 반환한다.
-    for (const [source, texture] of this.tex) if (source !== img && source !== (nightImg || img)) { gl.deleteTexture(texture); this.tex.delete(source); }
+    // 시간대/화면 방향을 바꾸면 더 이상 쓰지 않는 큰 텍스처는 반환한다. 곧 쓰려고 올리는 중인 것과, 사진을 그리는 동안 화면에 보이던 것은 둔다
+    const s = this.shown, use = new Set([img, nightImg || img, ...(s ? [s[0], s[3].nightImg || s[0]] : [])]);
+    for (const [source, texture] of this.tex) if (!use.has(source) && !this.hold?.has(source)) { gl.deleteTexture(texture); this.tex.delete(source); }
     const U = this.U;
     gl.uniform1i(U.tex, 0); gl.uniform1i(U.texN, 1); gl.uniform1f(U.night, nightImg ? night : 0); gl.uniform2f(U.res, w, h); gl.uniform2f(U.texSize, img.width, img.height);
     gl.uniform1f(U.imageMix, nightImg ? imageMix : 0); gl.uniform1f(U.sunset, sunset);

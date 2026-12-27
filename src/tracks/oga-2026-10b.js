@@ -32,7 +32,7 @@ export default {
     { id: 'hotsprings', kind: 'song', file: 'song-hotsprings.mp3', tags: ['calm', 'town'], moods: ['sunset'],
       item: { id: 'm-hotsprings', name: '온천 마을', note: '「기다림」 작가의 작은 마을 곡' }, credit: oga('Hot Springs Town', 'Kistol', 'hot-springs-town') },
     { id: 'idoknow', kind: 'song', file: 'song-idoknow.mp3', tags: ['calm', 'melody'], moods: ['day', 'sunset'],
-      item: { id: 'm-idoknow', name: '이제 알아', note: '두근거림이 풀려 가는 곡 — 「하늘 위로」 작가' }, credit: oga('I Do Know', 'Memoraphile', 'i-do-know') },
+      item: { id: 'm-idoknow', name: '이제 알아', note: '두근거림이 풀려 가는 곡, 「하늘 위로」 작가' }, credit: oga('I Do Know', 'Memoraphile', 'i-do-know') },
     { id: 'lullaby', kind: 'song', file: 'song-lullaby.mp3', tags: ['bells', 'loop'], moods: ['night'],
       item: { id: 'm-lullaby', name: '방울 자장가', note: '종소리와 아르페지오 짧은 고리' }, credit: oga('Happy Lullaby (song17)', 'cynicmusic', 'happy-lullaby-song17') },
   ],
