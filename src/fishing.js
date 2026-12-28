@@ -8,11 +8,12 @@
 //  그림: assets/catch-sheet.webp 4×4 (0~9 낚은 것 · 10~15 섬 짓기, build.js 와 같은 장). 없으면 코드 그림.
 //  기록은 이 기기에만 (localStorage 'catch').
 
-import { RARITY } from './shore.js?v=v30.53.0-44090ec';
-import { fitCell } from './sheet.js?v=v30.53.0-44090ec';
-import { keep, list } from './fresh.js?v=v30.53.0-44090ec';
+import { RARITY } from './shore.js?v=v30.53.1-88fa622';
+import { fitCell } from './sheet.js?v=v30.53.1-88fa622';
+import { SHEET_BOXES } from './sheet-boxes.js?v=v30.53.1-88fa622';
+import { keep, list } from './fresh.js?v=v30.53.1-88fa622';
 
-export const SHEET = 'catch-sheet.webp?v=v30.53.0-44090ec';
+export const SHEET = 'catch-sheet.webp?v=v30.53.1-88fa622';
 export const CATCHES = [
   { id: 'kelp', r: 0, cell: 0, ko: '해초 리본', en: 'a kelp ribbon', note: '길고 반짝이는 해초. 키위들이 목에 감고 놀았다.' },
   { id: 'driftb', r: 0, cell: 1, ko: '유목 묶음', en: 'a bundle of driftwood', note: '잘 마른 나뭇가지 한 아름.', material: true },
@@ -81,8 +82,12 @@ export class Catches {
 export { RARITY };
 
 // 그리기 ─ 칸 하나(그림이 없으면 코드로)
+// 지금 시트의 0(해초 리본)·4(산호 가지) 칸은 투명하게 비어 있다(배경을 지울 때 그림까지 지워짐). 빈칸 대신 코드 그림으로.
+//  시트를 고쳐 sheet-boxes.py 를 다시 돌리면 지문이 달라져 저절로 새 그림을 쓴다
+export const BLANK = { sha: '87750877498c', cells: [0, 4] };
+export const blankCell = n => SHEET_BOXES['catch-sheet'].sha === BLANK.sha && BLANK.cells.includes(n);
 export function drawCatch(ctx, sheet, c, x, y, size) {
-  if (fitCell(ctx, sheet, c.cell, x, y, size * 0.82)) return;
+  if (!blankCell(c.cell) && fitCell(ctx, sheet, c.cell, x, y, size * 0.82)) return;
   const r = size * 0.3, col = ['#5f9a62', '#a0784c', '#b89a6a', '#7cc0a4', '#e48a92', '#9c7650', '#c9a14a', '#d9c8a0', '#e9b48a', '#9fb4e8'][c.cell] || '#999';
   ctx.save(); ctx.translate(x, y); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(60,40,25,0.6)'; ctx.lineWidth = size * 0.03;
   ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.75, -0.4, 0, 6.29); ctx.fill(); ctx.stroke();

@@ -12,7 +12,7 @@
 //  해안선 값은 beach.edge(x) 를 그대로 받는다(줄 텍스처) → 발자국을 지우는 줄과 그림 속 물가가 정확히 같다.
 
 // v30.12 큰 파도 물 막 기본 물빛 (예전 셰이더에 박혀 있던 값 그대로) — [물가 쪽, 안쪽, 비친 모래에 곱함]
-import { unpackImages, nextFrame } from './plate.js?v=v30.53.0-44090ec';
+import { unpackImages, nextFrame } from './plate.js?v=v30.53.1-88fa622';
 export const FILM_TEAL = [[.5, .85, .8], [.3, .73, .75], [.66, .93, .95]];
 const N = 128;   // 해안선 줄 칸 수 (셰이더 상수 배열로 넘긴다)
 

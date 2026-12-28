@@ -281,7 +281,7 @@
 .k-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--k-s-2); margin: 0 0 var(--k-s-2); }
 .k-choice > label { position: relative; display: grid; gap: var(--k-s-1); align-content: start; min-height: 72px; padding: var(--k-s-2) var(--k-s-3); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); cursor: pointer; }
 .k-choice input { position: absolute; margin: 0; opacity: 0; pointer-events: none; }
-.k-choice b { font-family: var(--k-hand); font-size: 20px; font-weight: 700; }
+.k-choice b { font-family: var(--k-hand); font-size: 20px; font-weight: 700; word-break: keep-all; }
 .k-choice small { font-size: var(--k-fs-s); line-height: 1.4; color: var(--k-ink-soft); word-break: keep-all; }
 .k-choice > label:has(input:checked) { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; transform: rotate(-0.8deg); }
 .k-choice > label:has(input:checked) small { color: inherit; }   /* 도장 위 설명도 흐리지 않는다 (0.85 면 낮 3.8) */
@@ -862,6 +862,10 @@ body:not(.clean) .k-round--restore { display: none; }
 .k-pop[hidden] { scale: var(--k-drop-from); }
 #focusHud:not([hidden]) { animation: k-fade var(--k-t-enter) var(--k-ease); }   /* 집중 알약도 툭 나타나지 않게 */
 .k-toast { transform: translate(-50%, calc(var(--k-rise) / -2)); transition-duration: var(--k-t-enter); }   /* 알림 — 위에서 4px 내려오며 0.22초 (예전 0.6초는 1.3초짜리 알림의 절반을 먹었다) */
+/* 창이 열려 있을 때의 알림 (2026-12-28) — 작은 화면에서는 창이 맨 위까지 와서 3~5초 동안 탭을 가렸다. 아래 「닫기·저장」 줄 바로 위로 */
+@media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
+  .k-toast--low { top: auto; bottom: calc(var(--top) + var(--tap) + 3 * var(--k-s-2) + env(safe-area-inset-bottom)); }
+}
 @keyframes k-rise { from { opacity: 0; translate: 0 var(--k-rise); } }
 @keyframes k-rise-sm { from { opacity: 0; translate: 0 calc(var(--k-rise) / 2); } }
 @keyframes k-fade { from { opacity: 0; } }

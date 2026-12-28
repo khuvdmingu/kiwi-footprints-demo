@@ -5,7 +5,7 @@
 //  배에 붙은 것: 뒤로 벌어지는 V 자 물살, 고물 뒤 흰 물보라, 뱃머리 물결. 이건 배를 따라오지만 물살 결은 물과 함께 흐른다.
 //  밤(night 0~1)엔 밤바다 판(sea-night)으로 바꾸고, 달빛 물길 · 은빛 반짝임 · 물에 떠 흐르는 야광 점 · 배가 휘저은 물의 야광 플랑크톤 · 뱃머리 등불 빛 웅덩이를 더한다.
 //  WebGL2 가 없거나 연결을 잃어도 drawSea2D 로 흐름을 이어 간다.
-import { breathe, nextFrame, unpackImage } from './plate.js?v=v30.53.0-44090ec';
+import { breathe, nextFrame, unpackImage } from './plate.js?v=v30.53.1-88fa622';
 
 // 같은 바다 그림을 아래로 흘려 보낸다. 가장자리는 거울 반복해 빈틈/끝 점프를 막는다.
 // 별도 큰 캔버스나 픽셀 읽기 없이 화면당 그림 2~3장과 작은 물결만 그린다.

@@ -11,15 +11,15 @@
 //      그림을 처음 읽을 때 알파를 훑어 부리 끝·몸 바닥을 찾아 크기·콕 각도를 맞춘다 (setKiwiSprite).
 //  (x, y) = 발이 땅에 닿는 점. k = 몸 크기 단위 (꼬리 −0.41k ~ 부리 끝 +0.8k, 머리 꼭대기 −0.86k)
 
-import { angleDiff, clamp, dist, Path } from './util.js?v=v30.53.0-44090ec';
-import { PAL as T, LIGHT } from './tokens.js?v=v30.53.0-44090ec';
-import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.53.0-44090ec';
-import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.53.0-44090ec';
-import { sheetIm, drawCell } from './act-sheet.js?v=v30.53.0-44090ec';
-import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.53.0-44090ec';
-import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.53.0-44090ec';
-import { BODYWEAR } from './bodywear.js?v=v30.53.0-44090ec';
-import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.53.0-44090ec';
+import { angleDiff, clamp, dist, Path } from './util.js?v=v30.53.1-88fa622';
+import { PAL as T, LIGHT } from './tokens.js?v=v30.53.1-88fa622';
+import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.53.1-88fa622';
+import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.53.1-88fa622';
+import { sheetIm, drawCell } from './act-sheet.js?v=v30.53.1-88fa622';
+import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.53.1-88fa622';
+import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.53.1-88fa622';
+import { BODYWEAR } from './bodywear.js?v=v30.53.1-88fa622';
+import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.53.1-88fa622';
 
 let ID = 0;
 export let REACH = 0.8;             // 몸을 숙였을 때 부리 끝이 땅에 닿는 가로 거리 (k 배수) — 그림에서 다시 잰다
@@ -205,9 +205,10 @@ export class Kiwi {
     }
     const want = Math.atan2(dy, dx);
     const turn = angleDiff(this.a, want);
-    this.a += clamp(turn, -5 * dt, 5 * dt);
+    const q = 5 * (W.hurry || 1);   // 테스트 탭 빠르기만큼 몸도 빨리 돌린다 — 걸음만 빨라지면 도는 원이 커져 글자 첫 자리를 맴돌았다
+    this.a += clamp(turn, -q * dt, q * dt);
     const target = speed * this.pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, d / (this.k * 0.6) + 0.25);
-    this.v += (target - this.v) * Math.min(1, dt * 5);
+    this.v += (target - this.v) * Math.min(1, dt * q);
     const m = Math.min(this.v * dt, d);
     this.x += Math.cos(this.a) * m;
     this.y += Math.sin(this.a) * m;

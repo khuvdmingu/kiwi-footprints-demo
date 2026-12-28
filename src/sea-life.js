@@ -6,7 +6,7 @@
 //  · 그림은 나올 때만 읽고 최근 4장만 기억한다(묶음 하나가 풀면 수 MB — 폰 메모리).
 //  재료: assets/life/ (tools/sea-life-assets.mjs). 미리 보기: ?life=turtle · ?life=turtle-b · ?life=school,manta
 // 물 빠르기(SPEED)는 항해 장면이 draw 에 넘겨 준다 (voyage-scene 을 가져오지 않아 시험에서 가볍게 읽힌다)
-import { loadActSheet, sheetIm, drawCell } from './act-sheet.js?v=v30.53.0-44090ec';   // 큰 묶음은 다른 스레드에서 푼다 (2026-12-27)
+import { loadActSheet, sheetIm, drawCell } from './act-sheet.js?v=v30.53.1-88fa622';   // 큰 묶음은 다른 스레드에서 푼다 (2026-12-27)
 
 // size = 화면 짧은 변 대비 크기, swim = 앞(위)으로 헤엄치는 빠르기(짧은 변/초) — 물이 SPEED 로 흐르니 SPEED 보다 크면 배를 앞지른다
 export const LIFE = {
@@ -63,7 +63,7 @@ export class SeaLife {
     const rec = { ready: false, src: null, m: null, get im() { return sheetIm(this.src); } };
     this.cache.set(name, rec);
     const json = /claude-(turtle|dolphins|manta|jelly|school|plankton)|codex-(turtle|jelly|dolphins|whale)/.test(name) && name !== 'codex-manta';
-    Promise.all([loadActSheet(this.base + name + '.webp?v=v30.53.0-44090ec'), json ? fetch(this.base + name + '.json').then(r => r.json()) : null])
+    Promise.all([loadActSheet(this.base + name + '.webp?v=v30.53.1-88fa622'), json ? fetch(this.base + name + '.json').then(r => r.json()) : null])
       .then(([src, m]) => { Object.assign(rec, { src, m, ready: true }); rec.im; }, () => Object.assign(rec, { ready: true, bad: true }));
     while (this.cache.size > 6) { const k = this.cache.keys().next().value; if (this.list.some(c => c.art === k)) break; this.cache.get(k).src?.free?.(); this.cache.delete(k); }
     return rec;
