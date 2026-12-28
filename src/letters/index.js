@@ -6,17 +6,17 @@
 //  글          지금은 한국어만 (letters/ko/). 엔진·정보는 언어와 무관하게, 글은 번호로 찾는다 — 나중에 다른 언어는 번호 → 글 파일만 더한다
 //  자세한 규칙·새 동물 붙이는 법: docs/LETTERS.md · 자동 검사: test/letters-lint.test.mjs
 
-import todak from './ko/kiwi/todak.js?v=v30.55.0-f67e3ac';
-import jan from './ko/kiwi/jan.js?v=v30.55.0-f67e3ac';
-import hd from './ko/kiwi/hd.js?v=v30.55.0-f67e3ac';
-import bs from './ko/kiwi/bs.js?v=v30.55.0-f67e3ac';
-import lead from './ko/kiwi/lead.js?v=v30.55.0-f67e3ac';
-import trek from './ko/kiwi/trek.js?v=v30.55.0-f67e3ac';
-import dream from './ko/kiwi/dream.js?v=v30.55.0-f67e3ac';
-import log from './ko/kiwi/log.js?v=v30.55.0-f67e3ac';
-import ANIMALS from './ko/animals/index.js?v=v30.55.0-f67e3ac';
-import common from './ko/common.js?v=v30.55.0-f67e3ac';
-import { eul, iga } from './josa.js?v=v30.55.0-f67e3ac';
+import todak from './ko/kiwi/todak.js?v=v30.56.0-99fcbd8';
+import jan from './ko/kiwi/jan.js?v=v30.56.0-99fcbd8';
+import hd from './ko/kiwi/hd.js?v=v30.56.0-99fcbd8';
+import bs from './ko/kiwi/bs.js?v=v30.56.0-99fcbd8';
+import lead from './ko/kiwi/lead.js?v=v30.56.0-99fcbd8';
+import trek from './ko/kiwi/trek.js?v=v30.56.0-99fcbd8';
+import dream from './ko/kiwi/dream.js?v=v30.56.0-99fcbd8';
+import log from './ko/kiwi/log.js?v=v30.56.0-99fcbd8';
+import ANIMALS from './ko/animals/index.js?v=v30.56.0-99fcbd8';
+import common from './ko/common.js?v=v30.56.0-99fcbd8';
+import { eul, iga } from './josa.js?v=v30.56.0-99fcbd8';
 
 export { ANIMALS };
 export const THEMES = {

@@ -22,8 +22,8 @@ const KEEP = 300;
 export const INBOX = 2000;   // v29.22 받은 쪽지함: 열어 본 병 쪽지를 이만큼 남긴다 (오래된 것부터 지움) · v29.37 달력 보관함이 생겨 500 → 2000
 
 // 응원 쪽지 글·고르는 방식은 편지 시스템(letters/index.js)
-import { CHEERS, cheerById, pickPool } from './letters/index.js?v=v30.55.0-f67e3ac';
-import { fresh, rows, list } from './fresh.js?v=v30.55.0-f67e3ac';
+import { CHEERS, cheerById, pickPool } from './letters/index.js?v=v30.56.0-99fcbd8';
+import { fresh, rows, list } from './fresh.js?v=v30.56.0-99fcbd8';
 export { CHEERS };
 
 const day0 = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -120,7 +120,8 @@ export class Bottles {
   cheer(ctx = {}, who = null, rnd = Math.random) {
     const guest = !who || rnd() < 0.12;
     const fits = c => !who ? true : guest ? !!c.by : c.p === who.p && !c.by;   // 손님 차례면 이름 박힌 쪽지만
-    const r = pickPool(CHEERS.filter(fits), { seen: this.seen, ctx, lastTh: this.lastTh, rnd });
+    let list = CHEERS.filter(fits); if (!list.length) list = CHEERS.filter(c => c.by);   // 이 버전이 모르는 성격(더 새 버전에서 들어온 키위)이면 이름 박힌 쪽지가 대신 온다
+    const r = pickPool(list, { seen: this.seen, ctx, lastTh: this.lastTh, rnd });
     const c = r.item;
     this.seen = r.seen; this.lastTh = c.th || '';
     if (c.by || !who) return { c, by: c.by || '키위 일동', p: c.p };

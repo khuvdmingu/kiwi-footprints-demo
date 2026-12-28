@@ -3,9 +3,9 @@
 //  편지를 쓰면 키위들이 한 장씩 모래에 옮겨 쓰고, 파도가 가져간다. 고른 날이 되면 호박색 병에 담겨 돌아온다.
 //  편지는 이 기기에만 저장한다(localStorage 'later'). 도착 전에는 내용을 보여 주지 않고, 거둬들일 수는 있다.
 //  병 쪽지 빈도나 「내 글 돌려받기」를 꺼 두어도 온다: 날짜를 골라 직접 보낸 것이라서.
-import { parseDay, dayDiff } from './day.js?v=v30.55.0-f67e3ac';
-import { fresh } from './fresh.js?v=v30.55.0-f67e3ac';
-import { handText } from './hangul.js?v=v30.55.0-f67e3ac';
+import { parseDay, dayDiff } from './day.js?v=v30.56.0-99fcbd8';
+import { fresh } from './fresh.js?v=v30.56.0-99fcbd8';
+import { handText } from './hangul.js?v=v30.56.0-99fcbd8';
 
 export const LETTER_MAX = 200;
 export const LATER_MAX = 30;
@@ -85,5 +85,5 @@ export function sandPages(text, width = 9, max = 6) {
 }
 
 // 도착한 편지 카드의 그림: 쓴 때로 골라, 같은 편지는 바구니에서 다시 펼쳐도 같은 그림이다
-const ART = [['later-day.webp?v=v30.55.0-f67e3ac', '키위가 물가에서 병에 든 편지를 찾은 그림'], ['later-sunset.webp?v=v30.55.0-f67e3ac', '키위 둘이 노을 아래에서 편지를 읽는 그림'], ['later-night.webp?v=v30.55.0-f67e3ac', '키위가 등불 옆에서 편지를 읽는 그림'], ['later-dawn.webp?v=v30.55.0-f67e3ac', '키위가 떠나가는 병을 바라보는 그림']];
+const ART = [['later-day.webp?v=v30.56.0-99fcbd8', '키위가 물가에서 병에 든 편지를 찾은 그림'], ['later-sunset.webp?v=v30.56.0-99fcbd8', '키위 둘이 노을 아래에서 편지를 읽는 그림'], ['later-night.webp?v=v30.56.0-99fcbd8', '키위가 등불 옆에서 편지를 읽는 그림'], ['later-dawn.webp?v=v30.56.0-99fcbd8', '키위가 떠나가는 병을 바라보는 그림']];
 export const laterArt = at => { const [src, alt] = ART[Math.floor((Number(at) || 0) / 1000) % ART.length]; return { src, alt }; };

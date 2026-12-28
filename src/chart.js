@@ -8,26 +8,26 @@
 //  기록은 이 기기에만 (localStorage 'chart'). 항해 기록(voyage.log)은 voyage.js 가 갖고, 여기는 발견·이름만 갖는다.
 //  그리기: 그림 격자(assets/chart-sheet.webp, 4×4)가 있으면 칸을 잘라 쓰고, 없으면 코드로 그린다.
 
-import { fitCell, roundCell } from './sheet.js?v=v30.55.0-f67e3ac';
-import { drawCairn } from './build.js?v=v30.55.0-f67e3ac';
-import { keep } from './fresh.js?v=v30.55.0-f67e3ac';
+import { fitCell, roundCell } from './sheet.js?v=v30.56.0-99fcbd8';
+import { drawCairn } from './build.js?v=v30.56.0-99fcbd8';
+import { keep } from './fresh.js?v=v30.56.0-99fcbd8';
 
-export const SHEET = 'chart-sheet.webp?v=v30.55.0-f67e3ac';
+export const SHEET = 'chart-sheet.webp?v=v30.56.0-99fcbd8';
 // v28.19 해도 그림 B (사용자 2026-10-24 비교 페이지에서 고름): 양피지 종이(나침반 포함) + 새 아이콘 격자 4×4
 //  새 격자 칸: 1행 화산·폭포 절벽·거북·등대 / 2행 환초·쌍둥이·빙산·떠 있는 꽃섬 / 3행 고래 꼬리·바다뱀·난파선·병 / 4행 X·닻·별 항로·바람 구름
 //  그림 칸이 없던 섬·바다 표시만 새 칸으로 (나머지는 지금 격자 그대로)
 // v28.20 격자 칸이 없는 큰 섬은 낱장 그림 (Codex 그림, 흰 바탕을 뺀 투명 webp)
-import { STOCK_PLACES, STOCK_IDS } from './maps-stock.js?v=v30.55.0-f67e3ac';
-import { WATER_PLACES, WATER_IDS } from './maps-water.js?v=v30.55.0-f67e3ac';
-export const BIG_ART = { cherry: 'chart-isle-cherry.webp?v=v30.55.0-f67e3ac', oasis: 'chart-isle-oasis.webp?v=v30.55.0-f67e3ac',
+import { STOCK_PLACES, STOCK_IDS } from './maps-stock.js?v=v30.56.0-99fcbd8';
+import { WATER_PLACES, WATER_IDS } from './maps-water.js?v=v30.56.0-99fcbd8';
+export const BIG_ART = { cherry: 'chart-isle-cherry.webp?v=v30.56.0-99fcbd8', oasis: 'chart-isle-oasis.webp?v=v30.56.0-99fcbd8',
   // 2026-11-22 (사용자 「그려」): 다른 섬 그림을 빌려 쓰던 물 장소 5곳(isleLike)의 전용 해도 섬 — 해도를 확대해 이름표가 뜨자 한강(은행나무 그림)은
   //  이름과 그림이 어긋나고 나머지는 같은 섬이 둘씩 보였다. Codex 가 장소 판을 보고 그린 한 장(stock/chart-isles-water)에서 잘라 냄 · 밤(-night) · 옛 해도(-map) 도 같이
-  'hydrangea-cove': 'chart-isle-hydrangea-cove.webp?v=v30.55.0-f67e3ac', 'hot-spring': 'chart-isle-hot-spring.webp?v=v30.55.0-f67e3ac', hangang: 'chart-isle-hangang.webp?v=v30.55.0-f67e3ac',
-  'bamboo-bay': 'chart-isle-bamboo-bay.webp?v=v30.55.0-f67e3ac', 'lavender-sandbar': 'chart-isle-lavender-sandbar.webp?v=v30.55.0-f67e3ac' };
+  'hydrangea-cove': 'chart-isle-hydrangea-cove.webp?v=v30.56.0-99fcbd8', 'hot-spring': 'chart-isle-hot-spring.webp?v=v30.56.0-99fcbd8', hangang: 'chart-isle-hangang.webp?v=v30.56.0-99fcbd8',
+  'bamboo-bay': 'chart-isle-bamboo-bay.webp?v=v30.56.0-99fcbd8', 'lavender-sandbar': 'chart-isle-lavender-sandbar.webp?v=v30.56.0-99fcbd8' };
 // v29.4 재고 새 장소 24곳의 해도 섬 그림 (Codex 그림, 4×4 격자 두 장 — 위 세 줄에 12곳씩, STOCK_PLACES 순서). 못 읽으면 코드 그림
-export const STOCK_ISLE_SHEETS = ['chart-isles-a.webp?v=v30.55.0-f67e3ac', 'chart-isles-b.webp?v=v30.55.0-f67e3ac'];
+export const STOCK_ISLE_SHEETS = ['chart-isles-a.webp?v=v30.56.0-99fcbd8', 'chart-isles-b.webp?v=v30.56.0-99fcbd8'];
 export const stockIsleCell = id => { const motif = WATER_PLACES.find(p => p.id === id)?.isleLike || id; const i = STOCK_PLACES.findIndex(p => p.id === motif); return i < 0 ? null : { sheet: Math.floor(i / 12), cell: i % 12 }; };
-export const CHART_B = { paper: 'chart-paper.webp?v=v30.55.0-f67e3ac', sheet: 'chart-sheet-2.webp?v=v30.55.0-f67e3ac',
+export const CHART_B = { paper: 'chart-paper.webp?v=v30.56.0-99fcbd8', sheet: 'chart-sheet-2.webp?v=v30.56.0-99fcbd8',
   islet: { 'i-twin': 5, 'i-lantern': 3, 'i-turtle': 2, 'i-end': 6, 'i-steam': 0, 'i-falls': 1, 'i-float': 7 },
   spot: { 's-reef': 4, 's-current': 15, 's-whale': 8, 's-wreck': 10, 's-bottle': 11 } };
 //  v30.21 (2026-11-22) 그려 두고 안 쓰던 칸: 0 화산 · 1 폭포 절벽 · 7 떠 있는 꽃섬 → 작은 섬, 10 난파선 · 11 병 → 바다 위의 곳.
@@ -205,7 +205,8 @@ export function drawChart(ctx, S, o) {
   if (o.frameless) {
     // v29.4.7 (사용자 「배경이 바닷물처럼」): 물빛 바탕 — 깊은 곳·얕은 곳 얼룩 + 흩어진 짧은 물결(가로줄 대신). 섬 그림의 옅은 하늘색 테두리와 이어지게
     // v29.4.8 그림 바다(o.sea, Codex 붓질 물)가 있으면 그걸 펴고 섬 그림 결에 맞춰 채도를 낮춘다 — 없으면(읽기 전·실패) 아래 코드 바다
-    if (o.sea) {
+    if (o.sea && o.seaMuted && !o.mapStyle) ctx.drawImage(o.seaMuted, 0, 0, W, W);   // 채도를 낮춰 둔 한 장(mutedSea)이 있으면 그것을 편다 — 큰 판(최대 3000×3000) 전체에 다시 하면 해도를 처음 열 때 느린 폰에서 1초 가까이 멈췄다 (2026-12-28)
+    else if (o.sea) {
       ctx.drawImage(o.sea, 0, 0, W, W);
       if (!o.mapStyle) {   // 옛 해도(종이 바다, 2026-11-22)는 그림 그대로 — 그림 바다만 섬 그림 결에 맞춰 채도를 낮춘다
       ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,0.42)'; ctx.fillRect(0, 0, W, W);

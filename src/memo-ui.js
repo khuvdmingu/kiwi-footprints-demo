@@ -6,8 +6,8 @@
 //    nameCard(greeter, { onDone(name | null) })           → "뭐라고 불러 줄까요?" 카드 요소
 //  모양은 memos.css (km- 로 시작하는 이름만 쓴다 — 다른 창 스타일과 안 섞이게).
 
-import { MAX_TEXT, MAX_MEMOS, parseTime, sandTime } from './memos.js?v=v30.55.0-f67e3ac';
-import { MAX_NAME } from './greet.js?v=v30.55.0-f67e3ac';
+import { MAX_TEXT, MAX_MEMOS, parseTime, sandTime } from './memos.js?v=v30.56.0-99fcbd8';
+import { MAX_NAME } from './greet.js?v=v30.56.0-99fcbd8';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 

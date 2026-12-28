@@ -8,7 +8,7 @@
 //  기간은 정한 값(사실 아님): 크리스마스 12-15~12-26 · 새해 12-31~01-03 · 설날 = 음력 1월 1일 앞 3일 ~ 뒤 4일 · 봄 04-01~04-14 · 여름 07-25~08-15
 
 // 설날: 글 모드 「날짜」와 같은 우리 음력(day.js)으로 찾는다. 중국 음력과 하루 다른 해가 있다(2028년). 그 달력이 없는 옛 브라우저에서는 설날만 꺼진다
-import { lunarOf } from './day.js?v=v30.55.0-f67e3ac';
+import { lunarOf } from './day.js?v=v30.56.0-99fcbd8';
 export const isLunarNewYear = d => lunarOf(d) === '1-1';
 // 새해 인사를 하는 날: 1월 1일과 설날 당일. 모래에 쓰는 말은 두 줄
 export const isNewYearDay = d => (d.getMonth() === 0 && d.getDate() === 1) || isLunarNewYear(d);
@@ -91,7 +91,7 @@ export class Season {
   load(base = 'assets/') {
     if (!this.s) return;
     const ks = new Set([...this.s.props.map(p => p.k), ...(this.s.sea ? [this.s.sea.k] : [])]);
-    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.55.0-f67e3ac'; }
+    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.56.0-99fcbd8'; }
   }
   update(dt) { if (this.s) this.t += dt; }
 

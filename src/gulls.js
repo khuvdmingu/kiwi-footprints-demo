@@ -3,14 +3,26 @@
 //      날갯짓은 날개 방향으로 그림을 접었다 펴는 것, 물 위에는 흐린 그림자가 빛 방향으로 비켜 따라간다.
 //  한두 마리가 바다 위를 지나가고, 다 지나가면 잠시 뒤 다시 온다. 지나갈 때 가끔 운다(onCall).
 
-import { LIGHT, MOTION } from './tokens.js?v=v30.55.0-f67e3ac';
+import { LIGHT, MOTION } from './tokens.js?v=v30.56.0-99fcbd8';
 
 const HEAD = 0.654;      // 그림 속 갈매기가 향한 각 (오른쪽 위로 −0.654 rad) → 이만큼 돌리면 오른쪽을 본다
 const PIVOT = [0.478, 0.488];
 
 export class Gulls {
-  constructor() { this.list = []; this.next = 3; this.t = 0; this.img = null; }
-  setSprite(img) { this.img = img; }
+  constructor() { this.list = []; this.next = 3; this.t = 0; this.img = null; this.shade = null; }
+  setSprite(img) { this.img = img; this.shade = null; }
+  // 물 위 그림자: 검게 흐린 그림을 한 번 만들어 두고 돌려 쓴다 (2026-12-28).
+  //  예전에는 그릴 때마다 ctx.filter(brightness(0) blur)를 켰다. 흐림을 프레임마다 다시 계산해서, 갈매기가 지나가는 동안
+  //  그래픽 카드 없이 그리는 기기에서 초당 60장이 30장이 됐다. 흐림의 크기는 예전과 같게 맞춘다: 화면 2.5u 칸 = 그림 폭의 blur / (크기 × 배율)
+  //  rel = 그림 폭에 대한 흐림 반지름. 배율이 바뀔 때만 다시 만든다
+  shadowOf(rel) {
+    const key = Math.round(rel * 400);
+    if (this.shade?.key === key) return this.shade;
+    const N = 128, r = Math.max(0.5, key / 400 * N), pad = Math.ceil(r * 3) + 1, cv = this.shade?.cv || document.createElement('canvas');
+    cv.width = cv.height = N + pad * 2;
+    const g = cv.getContext('2d'); g.filter = `brightness(0) blur(${r.toFixed(2)}px)`; g.drawImage(this.img, pad, pad, N, N); g.filter = 'none';
+    return (this.shade = { key, cv, pad: pad / N, k: (N + pad * 2) / N });
+  }
   resize(beach) { this.list = []; this.next = 2; }
 
   update(dt, beach, onCall, spawn = true) {   // spawn=false: 새로 오지 않는다 (밤)
@@ -33,14 +45,17 @@ export class Gulls {
   draw(ctx, beach) {
     if (!this.img) return;
     const [lx, ly] = LIGHT.dir, u = beach.u, im = this.img;
+    const T = this.list.length && ctx.getTransform ? ctx.getTransform() : null, zoom = T ? Math.hypot(T.a, T.b) || 1 : 1;
     for (const g of this.list) {
       const fold = 0.62 + 0.38 * Math.abs(Math.cos(g.flap));   // 날개를 접었다 편다
       const head = (g.vx > 0 ? 0 : Math.PI) + g.tilt * 0.3 + Math.sin(this.t * 0.5 + g.ph) * 0.08;
       const one = (x, y, shadow) => {
         ctx.save();
         ctx.translate(x, y); ctx.rotate(head); ctx.scale(1, fold); ctx.rotate(HEAD);
-        if (shadow) { ctx.globalAlpha = 0.16; ctx.filter = `brightness(0) blur(${(2.5 * u).toFixed(1)}px)`; }
-        ctx.drawImage(im, -PIVOT[0] * g.s, -PIVOT[1] * g.s, g.s, g.s);
+        if (shadow) {
+          const sh = this.shadowOf(2.5 * u / (g.s * zoom));
+          ctx.globalAlpha = 0.16; ctx.drawImage(sh.cv, (-PIVOT[0] - sh.pad) * g.s, (-PIVOT[1] - sh.pad) * g.s, g.s * sh.k, g.s * sh.k);
+        } else ctx.drawImage(im, -PIVOT[0] * g.s, -PIVOT[1] * g.s, g.s, g.s);
         ctx.restore();
       };
       one(g.x + lx * 30 * u, g.y + ly * 40 * u, true);

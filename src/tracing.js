@@ -3,8 +3,8 @@
 //
 //  그림 하나 = 두 장: assets/trace-<id>.webp(색), assets/trace-<id>-line.webp(선). 자리는 둘이 같다.
 //  선이 지나는 자리(얼마나 따라 그렸는지 재는 점)와 가로세로 비는 tracing-points.js 에 있다. tools/tracing.py 가 만든다.
-import { TRACE_POINTS } from './tracing-points.js?v=v30.55.0-f67e3ac';
-import { keep } from './fresh.js?v=v30.55.0-f67e3ac';
+import { TRACE_POINTS } from './tracing-points.js?v=v30.56.0-99fcbd8';
+import { keep } from './fresh.js?v=v30.56.0-99fcbd8';
 
 export const TRACES = [
   { id: 'crab', t: '꽃게', say: '옆으로 걸어도 끝까지 가요' },

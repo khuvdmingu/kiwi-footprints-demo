@@ -11,15 +11,15 @@
 //      그림을 처음 읽을 때 알파를 훑어 부리 끝·몸 바닥을 찾아 크기·콕 각도를 맞춘다 (setKiwiSprite).
 //  (x, y) = 발이 땅에 닿는 점. k = 몸 크기 단위 (꼬리 −0.41k ~ 부리 끝 +0.8k, 머리 꼭대기 −0.86k)
 
-import { angleDiff, clamp, dist, Path } from './util.js?v=v30.55.0-f67e3ac';
-import { PAL as T, LIGHT } from './tokens.js?v=v30.55.0-f67e3ac';
-import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.55.0-f67e3ac';
-import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.55.0-f67e3ac';
-import { sheetIm, drawCell } from './act-sheet.js?v=v30.55.0-f67e3ac';
-import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.55.0-f67e3ac';
-import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.55.0-f67e3ac';
-import { BODYWEAR } from './bodywear.js?v=v30.55.0-f67e3ac';
-import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.55.0-f67e3ac';
+import { angleDiff, clamp, dist, Path } from './util.js?v=v30.56.0-99fcbd8';
+import { PAL as T, LIGHT } from './tokens.js?v=v30.56.0-99fcbd8';
+import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.56.0-99fcbd8';
+import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.56.0-99fcbd8';
+import { sheetIm, drawCell } from './act-sheet.js?v=v30.56.0-99fcbd8';
+import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.56.0-99fcbd8';
+import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.56.0-99fcbd8';
+import { BODYWEAR } from './bodywear.js?v=v30.56.0-99fcbd8';
+import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.56.0-99fcbd8';
 
 let ID = 0;
 export let REACH = 0.8;             // 몸을 숙였을 때 부리 끝이 땅에 닿는 가로 거리 (k 배수) — 그림에서 다시 잰다
@@ -122,6 +122,42 @@ export function setKiwiSleep(img) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y > y1) y1 = y; }
   const sc = 1.16 / Math.max(1, x1 - x0), xm = x0 + (x1 - x0) * 0.4;   // 꼬리~부리 끝 = 1.16k (깨어 있을 때보다 살짝 웅크림), 몸 가운데쯤이 발 자리
   SLEEP = { img, x: -xm * sc, y: 0.03 - y1 * sc, w: w * sc, h: h * sc };
+}
+
+// ── 숲 그늘 속 키위 (2026-12-28) ──
+//  예전에는 ctx.filter = brightness() 를 켜고 그렸다. 캔버스 필터는 그릴 때마다(다리 선, 몸, 옷) 층을 하나씩 따로 만들어서,
+//  그래픽 카드 없이 그리는 기기에서 그늘에 키위가 서넛 있으면 한 프레임이 17ms 에서 83ms 가 됐다
+//  (켠 직후 키위들이 숲에서 걸어 나오는 몇 초 동안 초당 11장. 필터를 빼면 55장). 사파리는 이 필터를 오랫동안 지원하지 않았다.
+//  → 키위 한 마리를 작은 캔버스에 그대로 그리고, 검정을 (1 − 밝기)만큼 얹어(source-atop) 어둡게 한 뒤 한 번에 붙인다.
+//    밝기 필터는 색에 밝기를 곱하는 것이고 겹쳐 그리기도 곱셈과 덧셈뿐이라 결과가 같다 (반올림으로 색 한 단계까지 다를 수 있다).
+//  상자: 발밑(x, y − 뛴 높이)에서 옆으로 · 위로 · 아래로 (k 배수). 가장 크게 뻗는 것(콕 찍을 때 기운 그림 틀)이 1.39 · 1.50 · 0.68 이었다
+export const DIM_BOX = [1.6, 1.75, 0.85];
+const DIM_MAX = 1024;   // 이보다 큰 상자(아주 크게 찍는 그림)는 예전처럼 필터로 그린다
+const DIM = { cv: null, c: null };
+function dimBegin(ctx, kw, b) {
+  if (typeof document === 'undefined' || typeof ctx.getTransform !== 'function') return null;
+  const T = ctx.getTransform(), k = kw.k, x = kw.x, y = kw.y - kw.hopY(), [bx, up, down] = DIM_BOX;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [lx, ly] of [[-bx, -up], [bx, -up], [-bx, down], [bx, down]]) {
+    const px = x + lx * k, py = y + ly * k, X = T.a * px + T.c * py + T.e, Y = T.b * px + T.d * py + T.f;
+    if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+  }
+  const ox = Math.floor(x0), oy = Math.floor(y0), w = Math.ceil(x1) - ox, h = Math.ceil(y1) - oy;
+  if (!(w > 0 && h > 0) || w > DIM_MAX || h > DIM_MAX) return null;
+  const cv = DIM.cv ||= document.createElement('canvas');
+  if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }   // 커지기만 한다 (키위 크기는 한 화면에서 거의 같다)
+  const c = DIM.c ||= cv.getContext('2d'); if (!c) return null;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none'; c.clearRect(0, 0, w, h);
+  c.setTransform(T.a, T.b, T.c, T.d, T.e - ox, T.f - oy);   // 화면과 같은 자리, 같은 크기로 (정수 칸만큼만 옮겨서 다시 붙일 때 번지지 않는다)
+  c.globalAlpha = ctx.globalAlpha; c.imageSmoothingEnabled = ctx.imageSmoothingEnabled; c.imageSmoothingQuality = ctx.imageSmoothingQuality;
+  return { c, ox, oy, w, h, b };
+}
+function dimEnd(ctx, d) {
+  const c = d.c;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = `rgba(0, 0, 0, ${(1 - d.b).toFixed(2)})`; c.fillRect(0, 0, d.w, d.h); c.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(c.canvas, 0, 0, d.w, d.h, d.ox, d.oy, d.w, d.h); ctx.restore();
 }
 
 export class Kiwi {
@@ -418,8 +454,10 @@ export class Kiwi {
     const k = this.k, moving = this.v > 3;
     if (this.vis === 0) return;
     ctx.globalAlpha = this.vis ?? 1;   // 숲 덤불 속에서는 안 보이다가 가장자리를 나서며 서서히 드러난다
-    if (this.shade != null && this.shade < 0.97) ctx.filter = `brightness(${this.shade.toFixed(2)})`;
-    if (this.state === 'sleep' && SLEEP) { this.drawSleep(ctx, k); return; }
+    // 숲 그늘: 몸을 작은 캔버스에 그린 뒤 한 번에 어둡게 해서 붙인다 (아래 dimBegin). 못 쓰는 곳에서만 예전처럼 필터
+    const shade = this.shade != null && this.shade < 0.97 ? this.shade.toFixed(2) : '', main = ctx, dim = shade ? dimBegin(ctx, this, +shade) : null;
+    if (dim) ctx = dim.c; else if (shade) ctx.filter = `brightness(${shade})`;
+    if (this.state === 'sleep' && SLEEP) { this.drawSleep(ctx, k, main, dim); return; }
     const st = moving ? Math.sin(this.phase) : 0;
     const bob = moving ? Math.abs(st) * 0.035 * k : Math.sin(this.clock * 2.2 + this.id) * 0.006 * k;
     ctx.save();
@@ -478,6 +516,7 @@ export class Kiwi {
     }
     ctx.restore();
 
+    if (dim) { dimEnd(main, dim); ctx = main; }
     ctx.filter = 'none';
     if (this.alertT > 0 && this.alertT <= 0.9) this.drawAlert(ctx, k, Math.max(1, k * 0.032));
     if (this.hops > 1 && this.clock - this.hop0 < this.hops * HOP + 0.6) this.drawNotes(ctx, k);
@@ -535,7 +574,7 @@ export class Kiwi {
   }
 
   // 잠든 키위: 다리 없이 앉아서 숨 쉬듯 부풀었다 가라앉고, 머리 위로 z 가 천천히 떠오른다
-  drawSleep(ctx, k) {
+  drawSleep(ctx, k, main = ctx, dim = null) {
     const e = this.clock - (this.sleptAt ?? 0), sit = Math.min(1, e / 0.45);
     const breath = Math.sin(this.clock * 1.6 + this.id) * 0.018;
     ctx.save();
@@ -543,6 +582,7 @@ export class Kiwi {
     ctx.scale(this.face, 1 + breath + (1 - sit) * 0.08);
     ctx.drawImage(SLEEP.img, SLEEP.x * k, SLEEP.y * k, SLEEP.w * k, SLEEP.h * k);
     ctx.restore();
+    if (dim) { dimEnd(main, dim); ctx = main; }
     ctx.filter = 'none';
     // z z
     if (e > 1.2) {

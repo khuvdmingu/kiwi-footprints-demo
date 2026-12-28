@@ -11,7 +11,7 @@
 //   · canopy    숲 잎만 오려 낸 그림 → 키위 위에 한 번 더 깔면 키위가 덤불 뒤로 숨는다
 //   · shadeAt   모래 위 잎 그림자 농도 → 그늘을 지나는 키위를 어둡게
 
-import { loadFacts } from './plate-facts.js?v=v30.55.0-f67e3ac';
+import { loadFacts } from './plate-facts.js?v=v30.56.0-99fcbd8';
 
 const SET_RETRY_MS = 30000;   // 못 읽은 시간대 그림을 다시 읽기까지 (2026-10-19)
 const AW = 800;   // 분석용 축소 폭 (픽셀 판정은 이 해상도에서)
@@ -40,9 +40,9 @@ export async function loadPlate(base = 'assets/', name = 'plate', opts = {}) {
   const load = src => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => rej(new Error('그림을 못 읽었다: ' + src)); im.src = base + src; });
   // 물 없는 장소(opts.rest — 젠 가든 v18): 물 뺀 판·바위 지운 판이 없다 → 같은 판 한 장을 세 자리에 쓴다
   //  바위 가림막도 같이 부른다 (2026-12-27: 예전엔 세 장이 다 온 뒤에 불러 한 번 더 기다렸다)
-  const rockP = opts.rockArt && !opts.rest ? load(name + '-rock.webp?v=v30.55.0-f67e3ac').catch(() => null) : null;
+  const rockP = opts.rockArt && !opts.rest ? load(name + '-rock.webp?v=v30.56.0-99fcbd8').catch(() => null) : null;
   const known = opts.facts && loadFacts(base, name);   // 미리 재어 둔 값 (plate-facts.js). 없으면 null → 그 자리에서 잰다
-  const [img, dry, sea] = opts.rest ? await load(name + '.webp?v=v30.55.0-f67e3ac').then(im => [im, im, im]) : await Promise.all([load(name + '.webp?v=v30.55.0-f67e3ac'), load(name + '-dry.webp?v=v30.55.0-f67e3ac'), load(name + '-sea.webp?v=v30.55.0-f67e3ac')]);
+  const [img, dry, sea] = opts.rest ? await load(name + '.webp?v=v30.56.0-99fcbd8').then(im => [im, im, im]) : await Promise.all([load(name + '.webp?v=v30.56.0-99fcbd8'), load(name + '-dry.webp?v=v30.56.0-99fcbd8'), load(name + '-sea.webp?v=v30.56.0-99fcbd8')]);
   // 미리 만든 바위 가림막(<판>-rock.webp, tools/rock-masks.mjs 2026-11-01) — 없거나 못 읽으면 예전 짐작만
   const rock = await rockP;
   const p = new Plate(img, dry, sea, opts, rock, true, await known);
@@ -401,7 +401,7 @@ export class Plate {
     if (!this._sets[kind] && Date.now() - (this._setFail[kind] ?? -Infinity) < SET_RETRY_MS) return Promise.resolve(null);
     if (!this._sets[kind]) {
       // 판이 한 장인 장소(rest — 모래 정원)는 시간대 판도 한 장 (v28.3)
-      const p = this._sets[kind] = (this.opts.rest ? load(`${this.name}-${kind}.webp?v=v30.55.0-f67e3ac`).then(im => [im, im, im]) : Promise.all(['', '-dry', '-sea'].map(v => load(`${this.name}${v}-${kind}.webp?v=v30.55.0-f67e3ac`))))
+      const p = this._sets[kind] = (this.opts.rest ? load(`${this.name}-${kind}.webp?v=v30.56.0-99fcbd8`).then(im => [im, im, im]) : Promise.all(['', '-dry', '-sea'].map(v => load(`${this.name}${v}-${kind}.webp?v=v30.56.0-99fcbd8`))))
         .then(([img, dry, sea]) => (this.sets[kind] = { img, dry, sea }))
         .catch(() => { if (this._sets[kind] === p) { delete this._sets[kind]; this._setFail[kind] = Date.now(); } return null; });
     }
