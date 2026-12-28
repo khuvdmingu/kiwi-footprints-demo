@@ -22,8 +22,8 @@ const KEEP = 300;
 export const INBOX = 2000;   // v29.22 받은 쪽지함: 열어 본 병 쪽지를 이만큼 남긴다 (오래된 것부터 지움) · v29.37 달력 보관함이 생겨 500 → 2000
 
 // 응원 쪽지 글·고르는 방식은 편지 시스템(letters/index.js)
-import { CHEERS, cheerById, pickPool } from './letters/index.js?v=v30.54.0-144554e';
-import { fresh, rows, list } from './fresh.js?v=v30.54.0-144554e';
+import { CHEERS, cheerById, pickPool } from './letters/index.js?v=v30.55.0-f67e3ac';
+import { fresh, rows, list } from './fresh.js?v=v30.55.0-f67e3ac';
 export { CHEERS };
 
 const day0 = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -111,7 +111,9 @@ export class Bottles {
     return out;
   }
   // v29.30 땅 쪽지 놓기 · 열기
-  drop(it, at = Date.now()) { if (it?.kind !== 'cheer') return null; this.disk.sync(); const g = { id: it.id, kind: 'cheer', by: it.by, ...(it.p ? { p: it.p } : {}), at }; this.ground.push(g); this.store(); return g; }
+  drop(it, at = Date.now()) { if (it?.kind !== 'cheer') return null; this.disk.sync(); const g = { id: it.id, kind: 'cheer', by: it.by, ...(it.p ? { p: it.p } : {}), ...(cheerById(it.id) ? {} : { text: it.text }), at }; this.ground.push(g); this.store(); return g; }
+  // 이 번호의 쪽지가 땅에 있거나 받은 적이 있나 (한 해 편지 — 두 창에서도 한 번만)
+  has(id) { this.disk.sync(); return this.ground.some(g => g.id === id) || this.inbox.some(m => m.id === id); }
   pickUp(g) { this.disk.sync(); this.ground = this.ground.filter(x => x !== g); this.store(); }
   // 응원 쪽지: 보낸 키위(who)가 있으면 그 성격 쪽지 중에서 (가끔 이름 박힌 손님 키위 쪽지가 대신 온다).
   //  지금 상황 태그가 맞는 것을 먼저, 아니면 언제나 쪽지. 한 바퀴(그 성격 안에서) 돌 때까지 겹치지 않게

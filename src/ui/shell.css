@@ -47,7 +47,7 @@ body.dressing #breathOffer { display: none; }
 /* ── 떠나기 창: 탭 [떠나기 | 기록] · 두 갈래 카드 · 목적지 한 줄 ── */
 .more summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; cursor: pointer; font-weight: 600; list-style: none; white-space: nowrap; }
 .more summary::-webkit-details-marker { display: none; }
-.more summary::before { content: '▸'; font-size: var(--k-fs-s); opacity: 0.7; transition: transform 0.2s; }
+.more summary::before { content: '▸'; font-size: var(--k-fs-s); opacity: 0.7; transition: transform var(--k-t-state) var(--k-ease); }
 .more[open] summary::before { transform: rotate(90deg); }
 .more summary small { font-weight: 400; opacity: 0.6; white-space: normal; font-family: var(--font); line-height: 1.35; }
 
@@ -58,7 +58,7 @@ body.dressing #breathOffer { display: none; }
 /* ── 설정: 시점 줄 · 넓은 단추 · 창 투명도 · 입력창 끄기 ── */
 .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 2px 0; }
 .views .pick { display: grid; justify-items: center; row-gap: 4px; min-height: 56px; padding: 8px 4px 8px; border: 1px solid var(--panel-line); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-align: center; cursor: pointer; }
-.views .pick svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.views .pick svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .views .pick span { font-size: var(--k-fs-s); font-weight: 600; white-space: nowrap; }
 .views .pick[aria-pressed="true"] { background: var(--sand); color: #2a2016; border-color: transparent; }
 button.wide span { font-weight: 600; } button.wide small { opacity: 0.65; }
@@ -74,7 +74,9 @@ html[data-ui="paper"] :is(#settings, .basket, .wardrobe, #focusPanel, #menu, #pi
 
 /* 모던 아이콘 선 굵기 (밝은 그림 위에서 흐리지 않게) */
 html:not([data-ui="paper"]) :is(.round, #saySend) svg { stroke-width: 1.85; }
-html:not([data-ui="paper"]) :is(#menu, #picker, .views, button.wide) svg { stroke-width: 1.75; }
+html:not([data-ui="paper"]) :is(#menu, .views) svg { stroke-width: 1.75; }   /* 그려진 굵기를 모두 2 로: 24칸 그림을 28 로 그리면 1.75, 32 면 1.5, 24 면 2 (2026-12-28 아이콘 점검) */
+html:not([data-ui="paper"]) #picker svg { stroke-width: 1.5; }
+html:not([data-ui="paper"]) button.wide svg { stroke-width: 2; }
 html:not([data-ui="paper"]) #menuBtn svg { stroke-width: 3.4; }
 
 /* 가로로 든 폰 (v24.3 레일과 같은 조건) */

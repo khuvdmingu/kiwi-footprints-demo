@@ -10,9 +10,9 @@
 //  화면은 전부 Web Animations 한 벌이라 언제든 건너뛸 수 있다: 아무 데나 누르거나 단추를 누르면(키보드) 곧바로 다 펴진 카드가 된다.
 //  움직임 줄이기를 켰거나, 조각 그림이 아직 없거나, 오래된 브라우저면 부르는 쪽이 예전처럼 바로 카드를 연다(canOpen).
 //  조각: assets/letter-parts.webp (tools/make-letter-parts.py 가 이미 있는 그림에서 오려 낸다)
-import { PARTS, SHEET, AT } from './letter-parts.js?v=v30.54.0-144554e';
+import { PARTS, SHEET, AT } from './letter-parts.js?v=v30.55.0-f67e3ac';
 
-const SRC = 'assets/letter-parts.webp?v=v30.54.0-144554e';
+const SRC = 'assets/letter-parts.webp?v=v30.55.0-f67e3ac';
 const OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)', INOUT = 'cubic-bezier(0.5, 0, 0.3, 1)', POP = 'cubic-bezier(0.3, 1.4, 0.5, 1)', FALL = 'cubic-bezier(0.5, 0, 0.9, 0.6)';
 const HOLD = 260;        // ms: 여는 그 손짓의 끝이 건너뛰기로 읽히지 않게
 const AGAIN = 45000;     // ms: 잇달아 여는 편지는 조금 빠르게

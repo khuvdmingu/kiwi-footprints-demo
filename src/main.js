@@ -16,92 +16,93 @@
 //     시간대·날씨에 따라 바뀌는 배경 음악(music.js), 좌우 위치·잔향, 다 쓰면 키위 합창, 믹서(소리 버튼).
 // v6 에서 픽셀 모드는 뺐다 (어떤 해상도에서도 선명한 벡터 원칙과 충돌). v2~v5 브랜치에 남아 있다.
 
-import { SeaLife, LIFE } from './sea-life.js?v=v30.54.0-144554e';
-import { layoutText, strokesOf, glyph, handText, drawable } from './hangul.js?v=v30.54.0-144554e';
-import { Beach, WAVES } from './beach.js?v=v30.54.0-144554e';
-import { Kiwi } from './kiwi.js?v=v30.54.0-144554e';
-import { Sound, SONG_TRACKS } from './sound.js?v=v30.54.0-144554e';
-import { KiwiWeather } from './sky/kiwi-react.js?v=v30.54.0-144554e';
-import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.54.0-144554e';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
-import { loadPlate, nextFrame } from './plate.js?v=v30.54.0-144554e';
-import { MAPS, MAP_IDS, plateOpts } from './maps.js?v=v30.54.0-144554e';
-import { WaterGL, FlatWater, warmWaterGL, warmDone } from './water.js?v=v30.54.0-144554e';
-import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, warmAct, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, setKiwiBodywear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.54.0-144554e';
-import { HEADWEAR } from './headwear.js?v=v30.54.0-144554e';
-import { BODYWEAR } from './bodywear.js?v=v30.54.0-144554e';
-import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.54.0-144554e';
-import { loadActSheet } from './act-sheet.js?v=v30.54.0-144554e';
-import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.54.0-144554e';
-import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.54.0-144554e';
-import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.54.0-144554e';
-import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.54.0-144554e';
-import { Doze } from './doze.js?v=v30.54.0-144554e';
-import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.54.0-144554e';
-import { Voyage, PLACES, SIGHTS, distanceText, hourOf } from './voyage.js?v=v30.54.0-144554e';   // 항해 모드 (docs/VOYAGE.md)
-import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.54.0-144554e';
-import { mountExtras } from './voyage-extras.js?v=v30.54.0-144554e';
-import { BIG } from './chart.js?v=v30.54.0-144554e';
-import { mountShell, EXIT_MS } from './ui/shell.js?v=v30.54.0-144554e';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
-import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.54.0-144554e';
-import { mountPhotoViewer } from './photo-viewer.js?v=v30.54.0-144554e';
-import { mountJourneyBook } from './journey-book.js?v=v30.54.0-144554e';
-import { Memos } from './memos.js?v=v30.54.0-144554e';
-import { Greeter } from './greet.js?v=v30.54.0-144554e';
-import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.54.0-144554e';
-import { ITEMS, ITEM, Collection, Drifters, ShoreLog } from './items.js?v=v30.54.0-144554e';
-import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.54.0-144554e';
-import { Rake } from './zen.js?v=v30.54.0-144554e';
-import { Clouds } from './clouds.js?v=v30.54.0-144554e';
-import { Gulls } from './gulls.js?v=v30.54.0-144554e';
-import { Darters } from './darters.js?v=v30.54.0-144554e';
-import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.54.0-144554e';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
-import { SeaGlow } from './sea-glow.js?v=v30.54.0-144554e';   // 2026-11-29 야광 바다 (반딧불 바다 해변: 밤에 물가선·발자국이 푸르게)
-import { Glitter } from './glitter.js?v=v30.54.0-144554e';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
-import { Critters } from './critters.js?v=v30.54.0-144554e';
-import { cueTick, gullCalled, guestsCame, onCueAct, textSent, tapReact, cueScene } from './act-cues.js?v=v30.54.0-144554e';   // v30.43 세상에 반응하는 키위 동작
-import { Halloween, isHalloween } from './halloween.js?v=v30.54.0-144554e';
-import { Season, pickSeason } from './seasons.js?v=v30.54.0-144554e';
-import { propSpots, drawProps } from './place-props.js?v=v30.54.0-144554e';
-import { GUEST_STORY, GUEST_BOND } from './illus.js?v=v30.54.0-144554e';   // v28.18 손님 마지막 편지의 이야기 그림
-import { Cutscene } from './cutscene.js?v=v30.54.0-144554e';   // v28.18 덮개 영상 (지금은 드문 순간만)
-import { Dock } from './dock.js?v=v30.54.0-144554e';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
-import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.54.0-144554e';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
-import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.54.0-144554e';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
-import { Stamps } from './prints.js?v=v30.54.0-144554e';
-import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.54.0-144554e';
-import { MODES, MODE_NAME, MODE_GROUPS, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.54.0-144554e';
-import { PoemReader, NATIVE } from './poems.js?v=v30.54.0-144554e';
-import { Days, DayReader } from './day.js?v=v30.54.0-144554e';
-import { Asker } from './ask.js?v=v30.54.0-144554e';
-import { Chain } from './chain.js?v=v30.54.0-144554e';
-import { Quiz } from './quiz.js?v=v30.54.0-144554e';
-import { Sketch, split } from './draw.js?v=v30.54.0-144554e';
-import { TRACES, TRACE, NEED, Tracing, shapeOf, place, moved, traced } from './tracing.js?v=v30.54.0-144554e';
-import { PicReader, picText, picOf, trace } from './pics.js?v=v30.54.0-144554e';
-import { cardCrop, drawCard } from './postcard.js?v=v30.54.0-144554e';
-import { Later, sandPages, dayName, laterArt } from './later.js?v=v30.54.0-144554e';
-import { mountDaysPanel, mountLaterPanel, letterCard, tracePicker, postcardForm } from './mode-ui.js?v=v30.54.0-144554e';
-import { sweepPath, SWEEP_MAX } from './sweep.js?v=v30.54.0-144554e';
-import { clamp, dist } from './util.js?v=v30.54.0-144554e';
-import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.54.0-144554e';
-import { Flock } from './flock.js?v=v30.54.0-144554e';
-import { TEMPERS, temperName } from './temper.js?v=v30.54.0-144554e';
-import { ANIMALS, letterById, thanksId, BOND_AT, SEASONS4, SITUATIONS, cheerById } from './letters/index.js?v=v30.54.0-144554e';
-import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.54.0-144554e';
-import { warmLetterOpen, canOpen, playOpen, finishOpen, unfoldAgain, tuckAway, opening as letterOpening } from './letter-open.js?v=v30.54.0-144554e';   // 2026-12-28 편지를 여는 움직임
-import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.54.0-144554e';
-import { dropShadow } from './shadow.js?v=v30.54.0-144554e';
-import { bottleIcon } from './glass-bottle.js?v=v30.54.0-144554e';   // v30.24 목록의 유리병도 코드로 그린 새 병
-import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.54.0-144554e';
-import { animateGuest } from './guest-acts.js?v=v30.54.0-144554e';
-import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.54.0-144554e';
-import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.54.0-144554e';
-import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.54.0-144554e';
-import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.54.0-144554e';
-import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.54.0-144554e';
-import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.54.0-144554e';
-import { renderTint } from './tint.js?v=v30.54.0-144554e';
-import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.54.0-144554e';
+import { SeaLife, LIFE } from './sea-life.js?v=v30.55.0-f67e3ac';
+import { layoutText, strokesOf, glyph, handText, drawable } from './hangul.js?v=v30.55.0-f67e3ac';
+import { Beach, WAVES } from './beach.js?v=v30.55.0-f67e3ac';
+import { Kiwi } from './kiwi.js?v=v30.55.0-f67e3ac';
+import { Sound, SONG_TRACKS } from './sound.js?v=v30.55.0-f67e3ac';
+import { KiwiWeather } from './sky/kiwi-react.js?v=v30.55.0-f67e3ac';
+import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.55.0-f67e3ac';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
+import { loadPlate, nextFrame } from './plate.js?v=v30.55.0-f67e3ac';
+import { MAPS, MAP_IDS, plateOpts } from './maps.js?v=v30.55.0-f67e3ac';
+import { WaterGL, FlatWater, warmWaterGL, warmDone } from './water.js?v=v30.55.0-f67e3ac';
+import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, warmAct, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, setKiwiBodywear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.55.0-f67e3ac';
+import { HEADWEAR } from './headwear.js?v=v30.55.0-f67e3ac';
+import { BODYWEAR } from './bodywear.js?v=v30.55.0-f67e3ac';
+import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.55.0-f67e3ac';
+import { loadActSheet } from './act-sheet.js?v=v30.55.0-f67e3ac';
+import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.55.0-f67e3ac';
+import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.55.0-f67e3ac';
+import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.55.0-f67e3ac';
+import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.55.0-f67e3ac';
+import { Doze } from './doze.js?v=v30.55.0-f67e3ac';
+import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.55.0-f67e3ac';
+import { Voyage, PLACES, SIGHTS, distanceText, hourOf, MAX_LOG } from './voyage.js?v=v30.55.0-f67e3ac';   // 항해 모드 (docs/VOYAGE.md)
+import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.55.0-f67e3ac';
+import { mountExtras } from './voyage-extras.js?v=v30.55.0-f67e3ac';
+import { BIG } from './chart.js?v=v30.55.0-f67e3ac';
+import { mountShell, EXIT_MS } from './ui/shell.js?v=v30.55.0-f67e3ac';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
+import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.55.0-f67e3ac';
+import { mountPhotoViewer } from './photo-viewer.js?v=v30.55.0-f67e3ac';
+import { mountJourneyBook } from './journey-book.js?v=v30.55.0-f67e3ac';
+import { Memos } from './memos.js?v=v30.55.0-f67e3ac';
+import { Greeter } from './greet.js?v=v30.55.0-f67e3ac';
+import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.55.0-f67e3ac';
+import { ITEMS, ITEM, Collection, Drifters, ShoreLog } from './items.js?v=v30.55.0-f67e3ac';
+import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.55.0-f67e3ac';
+import { Rake } from './zen.js?v=v30.55.0-f67e3ac';
+import { Clouds } from './clouds.js?v=v30.55.0-f67e3ac';
+import { Gulls } from './gulls.js?v=v30.55.0-f67e3ac';
+import { Darters } from './darters.js?v=v30.55.0-f67e3ac';
+import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.55.0-f67e3ac';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
+import { SeaGlow } from './sea-glow.js?v=v30.55.0-f67e3ac';   // 2026-11-29 야광 바다 (반딧불 바다 해변: 밤에 물가선·발자국이 푸르게)
+import { Glitter } from './glitter.js?v=v30.55.0-f67e3ac';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
+import { Critters } from './critters.js?v=v30.55.0-f67e3ac';
+import { cueTick, gullCalled, guestsCame, onCueAct, textSent, tapReact, cueScene } from './act-cues.js?v=v30.55.0-f67e3ac';   // v30.43 세상에 반응하는 키위 동작
+import { Halloween, isHalloween } from './halloween.js?v=v30.55.0-f67e3ac';
+import { Season, pickSeason, isNewYearDay, newYearLine } from './seasons.js?v=v30.55.0-f67e3ac';
+import { propSpots, drawProps } from './place-props.js?v=v30.55.0-f67e3ac';
+import { GUEST_STORY, GUEST_BOND } from './illus.js?v=v30.55.0-f67e3ac';   // v28.18 손님 마지막 편지의 이야기 그림
+import { Cutscene } from './cutscene.js?v=v30.55.0-f67e3ac';   // v28.18 덮개 영상 (지금은 드문 순간만)
+import { Dock } from './dock.js?v=v30.55.0-f67e3ac';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
+import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.55.0-f67e3ac';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
+import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.55.0-f67e3ac';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
+import { Stamps } from './prints.js?v=v30.55.0-f67e3ac';
+import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.55.0-f67e3ac';
+import { MODES, MODE_NAME, MODE_GROUPS, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.55.0-f67e3ac';
+import { PoemReader, NATIVE } from './poems.js?v=v30.55.0-f67e3ac';
+import { Days, DayReader } from './day.js?v=v30.55.0-f67e3ac';
+import { Asker } from './ask.js?v=v30.55.0-f67e3ac';
+import { Chain } from './chain.js?v=v30.55.0-f67e3ac';
+import { Quiz } from './quiz.js?v=v30.55.0-f67e3ac';
+import { Sketch, split } from './draw.js?v=v30.55.0-f67e3ac';
+import { TRACES, TRACE, NEED, Tracing, shapeOf, place, moved, traced } from './tracing.js?v=v30.55.0-f67e3ac';
+import { PicReader, picText, picOf, trace } from './pics.js?v=v30.55.0-f67e3ac';
+import { cardCrop, drawCard } from './postcard.js?v=v30.55.0-f67e3ac';
+import { Later, sandPages, dayName, laterArt } from './later.js?v=v30.55.0-f67e3ac';
+import { mountDaysPanel, mountLaterPanel, letterCard, tracePicker, postcardForm } from './mode-ui.js?v=v30.55.0-f67e3ac';
+import { sweepPath, SWEEP_MAX } from './sweep.js?v=v30.55.0-f67e3ac';
+import { clamp, dist } from './util.js?v=v30.55.0-f67e3ac';
+import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.55.0-f67e3ac';
+import { Flock } from './flock.js?v=v30.55.0-f67e3ac';
+import { yearDue, yearNote } from './year-note.js?v=v30.55.0-f67e3ac';
+import { TEMPERS, temperName, TEMPER_DROP, missingTempers } from './temper.js?v=v30.55.0-f67e3ac';
+import { ANIMALS, letterById, thanksId, BOND_AT, SEASONS4, SITUATIONS, cheerById } from './letters/index.js?v=v30.55.0-f67e3ac';
+import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.55.0-f67e3ac';
+import { warmLetterOpen, canOpen, playOpen, finishOpen, unfoldAgain, tuckAway, opening as letterOpening } from './letter-open.js?v=v30.55.0-f67e3ac';   // 2026-12-28 편지를 여는 움직임
+import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.55.0-f67e3ac';
+import { dropShadow } from './shadow.js?v=v30.55.0-f67e3ac';
+import { bottleIcon } from './glass-bottle.js?v=v30.55.0-f67e3ac';   // v30.24 목록의 유리병도 코드로 그린 새 병
+import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.55.0-f67e3ac';
+import { animateGuest } from './guest-acts.js?v=v30.55.0-f67e3ac';
+import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.55.0-f67e3ac';
+import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.55.0-f67e3ac';
+import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.55.0-f67e3ac';
+import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.55.0-f67e3ac';
+import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.55.0-f67e3ac';
+import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.55.0-f67e3ac';
+import { renderTint } from './tint.js?v=v30.55.0-f67e3ac';
+import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.55.0-f67e3ac';
 
 // Sound·Collection·Flock 이 저장값을 읽기 전에 저장하지 않은 꾸미기만 복원한다.
 let wardrobeJournal = null;
@@ -114,7 +115,7 @@ const bubbles = new Bubbles();
 // 놀람·통통·뿌듯은 늘, 나머지 몸짓은 둘에 하나꼴로만 표시 (너무 자주 뜨지 않게)
 setKiwiOnAct((kw, id) => { onCueAct(kw, id, sound); const c = ACT_EMOTE[id]; if (c != null && (['startle', 'joy', 'proud'].includes(id) || Math.random() < 0.45)) bubbles.emote(kw, c, beach.t); });
 const cutscene = new Cutscene(document.getElementById('cutscene'), { enabled: q.get('cut') !== '0' });
-const season = new Season(halloween.on ? null : pickSeason(new Date(), q));   // ?season=xmas|seollal|spring|summer 미리 보기
+const season = new Season(halloween.on ? null : pickSeason(new Date(), q));   // ?season=xmas|newyear|seollal|spring|summer 미리 보기
 const num = (k, d) => { const v = q.get(k); return v != null && v !== '' && !isNaN(+v) ? +v : d; };
 const SEED = num('seed', 7);
 let SPEED = clamp(num('speed', 1), 0.25, 6);   // 테스트 탭(v19.2)의 걷는 속도가 덮는다
@@ -137,7 +138,18 @@ let shell = null;   // src/ui/shell.js (맨 아래에서 붙인다)
 // 판 두 벌: 가로 화면은 plate*, 세로로 긴 화면(휴대폰)은 tall* — 처음 필요할 때 읽어 둔다
 // 기기 저장값 읽기·쓰기 — 장소·글 모드·시계 설정이 시작하자마자 쓰므로 맨 먼저 둔다
 const saved = k => { try { return localStorage.getItem('kiwi-footprints.' + k); } catch (e) { return null; } };
-const save = (k, v) => { try { localStorage.setItem('kiwi-footprints.' + k, v); return true; } catch (e) { return false; } };   // false = 저장 공간이 없거나 꽉 찼다
+const save = (k, v) => { try { localStorage.setItem('kiwi-footprints.' + k, v); if (RECORDS.has(k)) fullAt = 0; return true; } catch (e) { if (RECORDS.has(k) && e?.name === 'QuotaExceededError') { fullHit = true; tellFull(); } return false; } };   // false = 저장 공간이 없거나 꽉 찼다
+// 저장 공간이 꽉 차면 집중과 모은 것이 아무 말 없이 사라졌다 (2026-12-28) → 기록이 안 남을 때 한 번 알리고 10분은 조용히. 다시 저장되면 풀린다
+//  집중과 항해 중에는 시작할 때 한 번만. 끝날 때는 끝 알림이 직접 말한다(lostRun)
+//  메모, 나중의 나에게, 기다리는 날, 병 편지, 일지는 그 자리에서 직접 알린다
+const RECORDS = new Set(['focus', 'focusRun', 'voyage', 'voyageRun', 'items', 'guests', 'guestSeasons', 'gifts', 'flock', 'finds', 'builds', 'chart', 'catch', 'moments']);
+let fullAt = 0, fullT = 0, fullHit = false;
+// 끝내는 일(fn)의 기록이 안 남았나: [결과, 안 남음]. 안 남았으면 따로 뜨는 알림은 거두고, 부른 쪽이 끝 알림에 함께 적는다
+function lostRun(fn) { fullHit = false; const r = fn(); if (fullHit) { clearTimeout(fullT); fullAt = Date.now(); } return [r, fullHit]; }
+function tellFull() {
+  if (fullAt && (focus.active || voyage.active || Date.now() - fullAt < 600000)) return; fullAt = Date.now();
+  clearTimeout(fullT); fullT = setTimeout(() => { if (!/저장 공간/.test(toastEl.textContent) || !toastEl.classList.contains('on')) toast('저장 공간이 모자라 방금 기록이 남지 않았어요. 폰의 저장 공간을 비워 주세요', 6000); }, 2400);   // 「집중 시작」 같은 바로 앞 알림을 읽은 뒤에
+}
 // ── v19.2 테스트 탭: 테스트 기간(UNLOCK_ALL)에만 보이는 조절값 — 출시 때 UNLOCK_ALL 을 끄면 탭도 값도 사라진다 (?tune 이면 그래도 보임)
 const TEST = UNLOCK_ALL || q.has('tune');
 const TUNE_DEF = { awayMin: 15, auto: 0, guestN: 0, drift: 180, find: 180, speed: 1, dim: false, sleep: 90, orbit: 12, acts: [], actLoop: false, noteId: false, noteSpoil: false, noteP: 'any' };
@@ -156,10 +168,10 @@ const setUiTheme = t => {
 };
 let uiTheme = setUiTheme(q.get('theme') || saved('ui'));
 // 2026-12-09 (사용자 「GUI r값 옵션 — 사각형 / 둥근형. 둥근형은 iOS r값과 스쿼클, 사각형은 지금 UI」): 설정 › 화면 › 모서리.
-//  사각형 = 지금 UI(기본, 고른 적 없으면 사각형) · 둥근형 = tokens.css html[data-corner="round"] 둥글기 한 벌 — 종이 · 모던 어느 쪽에도. ?corner=round 로 미리 보기(저장 안 함)
+//  둥근형이 기본(2026-12-28 사용자 「R값도 버튼들 든 스쿼클, ios로 다 바꿔보자」 — 고른 적 없으면 둥근형) · 사각형 = 그 전 UI · 둥근형 = tokens.css html[data-corner="round"] 둥글기 한 벌 — 종이 · 모던 어느 쪽에도. ?corner=round 로 미리 보기(저장 안 함)
 const CORNERS = ['square', 'round'];
 const setCorner = c => {
-  c = CORNERS.includes(c) ? c : 'square'; document.documentElement.dataset.corner = c;
+  c = CORNERS.includes(c) ? c : 'round'; document.documentElement.dataset.corner = c;
   for (const r of document.querySelectorAll('input[name="corner"]')) r.checked = r.value === c;
   return c;
 };
@@ -193,11 +205,11 @@ const cloudCanvas = document.getElementById('clouds'), cctx = cloudCanvas.getCon
 const glowEl = document.getElementById('glow');
 const clouds = new Clouds();
 const gulls = new Gulls();   // v7: 바다 위 갈매기
-const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.54.0-144554e'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
+const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.55.0-f67e3ac'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
 const glitter = new Glitter();
 const seaGlow = new SeaGlow();
 const gfx3d = new BeachGfx();   // v30.37 3D 그래픽 (설정에서 켜기 전에는 아무것도 읽지 않는다)
-const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.54.0-144554e'; }));   // v30.26 물가 작은 생물
+const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.55.0-f67e3ac'; }));   // v30.26 물가 작은 생물
 const beach = new Beach(SEED);
 beach.stamps = new Stamps();   // v28.13 그린 발자국 도장 — ?prints=line 이면 예전 선 발자국
 if (q.get('prints') !== 'line') beach.stamps.load();
@@ -717,7 +729,7 @@ const guideImg = src => { const im = new Image(); im.src = src; return im; }, se
 function setGuide() {
   const id = tracing.id; Object.assign(guide, { id, a: 0, color: 0, full: false, told: false, box: null, tinted: null }); drawHint = false;
   if (!id) return;
-  guide.shape = shapeOf(id); guide.line = guideImg(`assets/trace-${id}-line.webp?v=v30.54.0-144554e`); guide.paint = guideImg(`assets/trace-${id}.webp?v=v30.54.0-144554e`); layGuide();
+  guide.shape = shapeOf(id); guide.line = guideImg(`assets/trace-${id}-line.webp?v=v30.55.0-f67e3ac`); guide.paint = guideImg(`assets/trace-${id}.webp?v=v30.55.0-f67e3ac`); layGuide();
 }
 function layGuide() {
   if (!guide.id || !(W > 0)) return;
@@ -789,7 +801,7 @@ function laterTick() {
 
 // 뜻풀이 위의 그림: 낱말을 고를 때 받아 두고, 다 쓴 뒤에 함께 보인다. 못 받았으면 글만 보인다
 const captionPic = captionEl.querySelector('img');
-function loadPic(id) { const pic = new Image(); pic.decoding = 'async'; pic.src = `assets/native-${id}.webp?v=v30.54.0-144554e`; return pic; }
+function loadPic(id) { const pic = new Image(); pic.decoding = 'async'; pic.src = `assets/native-${id}.webp?v=v30.55.0-f67e3ac`; return pic; }
 function paintPic(pic) {
   const ok = !!pic?.naturalWidth;
   if (ok && captionPic.getAttribute('src') !== pic.getAttribute('src')) captionPic.src = pic.getAttribute('src');
@@ -1065,7 +1077,12 @@ function voyArt() {
   }
   return voyLoading;
 }
-function voyArtRelease() { voyLoading = null; voyReady = false; voyScene.unload(); voyScene.life?.release(); }
+let seaLeftAt = -1e9, seaLeftT = 0;   // 바다가 0.5초 동안 옅어지는 사이에는 그림을 비우지 않는다 (비우면 뚝 바뀐다)
+function voyArtRelease() {
+  const wait = seaLeftAt + 560 - performance.now(); clearTimeout(seaLeftT);
+  if (wait > 0) { seaLeftT = setTimeout(() => { if (!voyage.active && focusPanel.hidden && !dock.busy) voyArtRelease(); }, wait); return; }
+  voyLoading = null; voyReady = false; voyScene.unload(); voyScene.life?.release();
+}
 const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };   // 받침 따라 「로/으로」
 const crewN = () => Math.min(10, Math.max(1, kiwis.filter(k => !k.gone).length));   // 배 자리 수로 다시 줄인다 (voyage-scene crew)
 const icyOf = (from, to) => [from, to].some(id => id && (MAPS[id]?.like || id) === 'snow');
@@ -1079,16 +1096,16 @@ const voyState = (now = Date.now()) => ({ frac: voyage.frac(now), sailed: voyage
 // 바다를 그리기 전에 물 셰이더와 바다 판을 준비해 둔다. 배에 타는 장면이 도는 동안 끝나고, 늦어도 3초까지만 기다린다 (2026-12-27)
 const seaWarm = () => Promise.race([voyArt().then(ok => ok && voyScene.warm(voyState(), innerHeight > innerWidth)), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
 let seaOpen = false;   // 준비가 끝나 바다를 그려도 되나
-function enterSea() { seaOpen = false; seaWarm().then(() => { seaOpen = true; }); voyArt(); sound.onVoyage = true; sound.voyLoad(); sound.voyBed(true); document.body.classList.add('atSea'); voyCv.hidden = false; voyScene.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); }
-function leaveSea() { sound.onVoyage = false; sound.voyBed(false); document.body.classList.remove('atSea'); voyCv.hidden = true; }
+function enterSea() { seaOpen = false; seaFresh = true; seaWarm().then(() => { seaOpen = true; }); voyArt(); sound.onVoyage = true; sound.voyLoad(); sound.voyBed(true); document.body.classList.add('atSea'); voyCv.hidden = false; voyScene.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); }
+function leaveSea() { if (!voyCv.hidden) seaLeftAt = performance.now(); sound.onVoyage = false; sound.voyBed(false); document.body.classList.remove('atSea'); voyCv.hidden = true; }
 function paintVoyage() {
   const vm = voyage.mode === 'voyage', p = voyage.paused;
   for (const r of focusPanel.querySelectorAll('input[name="fmode"]')) r.checked = r.value === voyage.mode;
   document.getElementById('voyOpts').hidden = !vm;
   document.getElementById('voyRules').hidden = !vm; document.getElementById('islandRules').hidden = vm;
   document.getElementById('voyPaused').hidden = !p; document.getElementById('voyNew').hidden = !!p;
-  const start = document.getElementById('focusStart'), ta = document.getElementById('focusLetter');
-  start.hidden = vm && !!p;
+  const ta = document.getElementById('focusLetter');
+  document.getElementById('focusFoot').hidden = focus.active || voyage.active || (vm && !!p);   // 「시작」은 창 아래에 늘 보인다 (섬 목록이 길어도)
   // 멈춘 배가 있으면 길이·한 줄은 이미 정해져 있다 — 고르는 칸을 숨긴다
   for (const el of [focusPanel.querySelector('.seg.four').previousElementSibling, focusPanel.querySelector('.seg.four'), ta.previousElementSibling, ta, ta.nextElementSibling]) el.hidden = vm && !!p;
   if (vm && p) document.getElementById('focusCustom').hidden = true;
@@ -1110,9 +1127,14 @@ function paintVoyage() {
     }
     if (!list.length) { const e = document.createElement('p'); e.className = 'note'; e.textContent = voyFilt === 'recent' ? '아직 다녀온 섬이 없어요' : voyFilt === 'new' ? '열린 섬은 다 가 봤어요' : '갈 수 있는 섬이 없어요'; box.append(e); }
   }
-  start.textContent = vm ? (voyDest ? `${PLACES[voyDest].ko}${ro(PLACES[voyDest].ko)} 출항` : '갈 수 있는 섬이 없어요') : '시작';
-  start.disabled = vm && !voyDest;
+  startLabel();
   document.getElementById('firstVoyageStart').hidden = !vm || !!p || !voyDest || voyage.log.length > 0;
+}
+// 「시작」 단추: 무엇이 시작되는지 — 위 칸이 밀려 올라가 안 보여도 알 수 있게 길이까지
+function startLabel() {
+  const start = document.getElementById('focusStart'), vm = voyage.mode === 'voyage', to = vm && voyDest ? PLACES[voyDest].ko : '';
+  setText(start, !vm ? `${focus.len}분 집중 시작` : to ? `${to}${ro(to)} ${focus.len}분 출항` : '갈 수 있는 섬이 없어요');
+  start.disabled = vm && !voyDest;
 }
 // 묶음별 섬 목록: 가까운 = 해도에서 가까운 6 · 안 가 본 = 한 번도 안 간 섬(가까운 순) · 최근 = 최근 간 순 · 전체 = 가까운 순 모두
 let voyFilt = ['near', 'new', 'recent', 'all'].includes(saved('voyFilt')) ? saved('voyFilt') : 'near';
@@ -1181,7 +1203,7 @@ function landedKiwi(kw, i) {
 function stopVoyage() {
   const s = voyage.stop(Date.now(), { visible: !document.hidden, weather: atmos.weather });
   leaveSea(); if (focusPanel.hidden) voyArtRelease(); applyHush(); awake.off();   // 창이 열려 있으면 「다시 출항」이 바로 되게 닫을 때 놓는다
-  if (s) toast(`배를 멈췄어요. ${distanceText(s.sailed)} 왔고, 다음에 이어 가요`, 3200);
+  if (s) { toast(`배를 멈췄어요. ${distanceText(s.sailed)} 왔고, 다음에 이어 가요`, 3200); sound.ui('off'); }
   paintFocus();
 }
 document.getElementById('voyResume').addEventListener('click', () => { unlock(); if (voyage.resume(Date.now(), atmos.weather)) { enterSea(); applyHush(); awake.on(); openFocusPanel(false); toast('다시 출항'); setTimeout(() => sound.voyFx('sail'), 700); paintFocus(); } });
@@ -1218,10 +1240,15 @@ function voyageDraw(dt) {
   if (!voyage.active || !voyReady || !seaOpen || voyCv.hidden) return;
   if (voyScene.W !== innerWidth || voyScene.H !== innerHeight) voyScene.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1));
   voyScene.frame(dt, voyState());
+  if (seaFresh) { seaFresh = false; seaFadeIn(); }
 }
+// 섬에서 바다로, 바다에서 섬으로 화면이 뚝 바뀌지 않게 0.5초 겹쳐 넘긴다 (2026-12-28). 움직임 줄이기에서는 바로
+let seaFresh = false;
+//  (나갈 때는 style.css #voyage[hidden])
+function seaFadeIn() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const c of [voyCv, voyScene.water.cv]) c.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-in-out' }); }
 // 도착: 모든 사건과 일기를 한 기록으로 저장 → 섬에서 찍은 단체 사진으로 같은 기록의 표지 갱신
 async function arriveVoyage() {
-  const e = voyage.complete(Date.now(), { visible: !document.hidden, weather: atmos.weather }, extras.extra);
+  const [e, lost] = lostRun(() => voyage.complete(Date.now(), { visible: !document.hidden, weather: atmos.weather }, extras.extra));
   applyHush(); awake.off(); paintFocus();
   if (!e) { leaveSea(); return; }
   missHold = Date.now() + 60000;
@@ -1258,9 +1285,10 @@ async function arriveVoyage() {
     memo = { text: `${reason}/${sandDate(at)}`, photo: true, reason, letter: e.reason, min: e.min, steps: 0, nm: nmv, diary: e.text.ko, travelRecord, at, until: beach.t + 150 };
     nudge(); submit(memo.text);
   };
-  toast(`${PLACES[e.to].ko}에 닿았어요, ${distanceText(e.min * 60000)}${e.kind !== 'quiet' ? '. 항해 일기는 바구니 › 일지에 있어요' : ''}`, 4200);
-  extras.arrived(e);   // v28 낚은 것 · 새로 찾은 곳 · 섬 공사 알림
-  if (e.catch) setTimeout(() => { sound.voyFx('reel', 0.7); basketCatch(); }, 4400);   // v28.14 낚은 것 알림(4.4초 뒤)과 같이
+  if (lost) toast(`${PLACES[e.to].ko}에 닿았어요. 저장 공간이 모자라 이 항해의 기록은 남지 않았어요. 폰의 공간을 비워 주세요`, 8000);
+  else toast(`${PLACES[e.to].ko}에 닿았어요, ${distanceText(e.min * 60000)}${e.kind !== 'quiet' ? '. 항해 일기는 바구니 › 일지에 있어요' : ''}`, 4200);
+  extras.arrived(e, lost);   // v28 낚은 것 · 새로 찾은 곳 · 섬 공사 알림
+  if (e.catch && !lost) setTimeout(() => { sound.voyFx('reel', 0.7); basketCatch(); }, 4400);   // v28.14 낚은 것 알림(4.4초 뒤)과 같이
   if (viaDock) go();   // 다 내렸다 — 내린 키위들이 바로 쓴다
   else { kiwis.forEach((k, i) => k.hop(2, i * 0.07)); setTimeout(go, moving ? 900 : 0); }
 }
@@ -1270,7 +1298,7 @@ function releaseWalker(hop) {
 }
 // 끝까지 했다: 걸음을 쌓고, 물 위로 선물 상자(옷·장소, 다 모았으면 편지) + 시작할 때 쓴 내 편지
 function completeFocus() {
-  const r = focus.complete();
+  const [r, lost] = lostRun(() => focus.complete());
   applyHush();
   awake.off(); releaseWalker(true);
   kiwis.forEach((k, i) => { k.hop(2, i * 0.07); k.later(i % 3 === 1 ? 'proud' : 'joy', 1 + i * 0.07); });   // v28.6 셋 중 하나는 뿌듯
@@ -1284,15 +1312,16 @@ function completeFocus() {
   memo = { text: `${reason}/${sandDate(at)}`, photo: true, reason, letter: r.letter, min: r.min, steps: r.steps, at, until: beach.t + 150 };
   nudge();
   submit(memo.text);
-  toast(`집중 끝, ${n0(r.steps)}보. 키위들이 오늘을 적어 둘게요`, 3200);
-  extras.focusDone(mapId, r.min);   // v28 이 섬 공사
+  if (lost) toast(`집중 끝, ${n0(r.steps)}보. 저장 공간이 모자라 기록은 남지 않았어요. 폰의 공간을 비워 주세요`, 8000);
+  else toast(`집중 끝, ${n0(r.steps)}보. 키위들이 오늘을 적어 둘게요`, 3200);
+  extras.focusDone(mapId, r.min, lost);   // v28 이 섬 공사
   paintFocus();
 }
-function endFocus(r, why) {
+function endFocus(r, why, lost = false) {
   applyHush();
   awake.off(); releaseWalker(false);
   if (r && r.letter) bottles.keep(r.letter, 'focus', r.start);
-  if (r) toast(`${why}. 여기까지 ${n0(r.steps)}보`, 3200);
+  if (r) { toast(`${why}. ${lost ? '저장 공간이 모자라 걸음은 남지 않았어요' : `여기까지 ${n0(r.steps)}보`}`, lost ? 6000 : 3200); sound.ui('off'); }
   paintFocus();
 }
 function focusTick() {
@@ -1329,14 +1358,14 @@ for (const b of focusPanel.querySelectorAll('.fcustom button')) b.addEventListen
 document.getElementById('focusMin').addEventListener('input', e => {
   // 다른 옵션을 누르며 창이 다시 그려져도 방금 입력한 분 수를 잃지 않는다.
   if (e.target.value === '' || !e.target.validity.valid) return;
-  const n = customMinutes(+e.target.value); focus.set({ custom: n, len: n, useCustom: true });
+  const n = customMinutes(+e.target.value); focus.set({ custom: n, len: n, useCustom: true }); startLabel();
 });
 document.getElementById('focusMin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setCustom(+e.target.value); } });
 // v20.1 집중하는 동안 소리: 배경 소리만(기본) · 조용히 · 그대로 — 끝나면 원래대로
 const applyHush = () => sound.setHush((focus.active || voyage.active) && focus.hush !== 'off' ? focus.hush : null);
 document.getElementById('firstVoyageStart').addEventListener('click', () => { unlock(); startVoyage(1); });
 document.getElementById('focusStart').addEventListener('click', () => { unlock(); if (voyage.mode === 'voyage') startVoyage(); else startFocus(); });
-document.getElementById('focusStop').addEventListener('click', () => { openFocusPanel(false); if (voyage.active) stopVoyage(); else endFocus(focus.finish(Date.now()), '집중을 멈췄어요'); });
+document.getElementById('focusStop').addEventListener('click', () => { openFocusPanel(false); if (voyage.active) stopVoyage(); else { const [r, lost] = lostRun(() => focus.finish(Date.now())); endFocus(r, '집중을 멈췄어요', lost); } });
 document.addEventListener('pointerdown', e => { if (!focusPanel.hidden && !onTop(e.target) && !focusPanel.contains(e.target) && !focusBtn.contains(e.target) && !focusHud.contains(e.target)) openFocusPanel(false); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && foundEl.hidden && !focusPanel.hidden) { openFocusPanel(false); focusBtn.focus(); } });
 // 화면을 떠났다 돌아오면: 10초 안이면 이어서, 넘으면 멈춤 (떠난 때까지 걸은 것만 친다)
@@ -1344,9 +1373,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { focus.hidden(); hiddenAt = Date.now(); save('seen', String(hiddenAt)); return; }
   if (hiddenAt) { const away = (Date.now() - hiddenAt) / 60000; hiddenAt = 0; welcome(away, false); }
   if (wallOn) wallAwake.on();
-  const r = focus.visible();
+  const [r, lost] = lostRun(() => focus.visible());
   if (r && r.due) completeFocus();
-  else if (r && r.failed) endFocus(r, '화면을 떠나서 집중이 멈췄어요');
+  else if (r && r.failed) endFocus(r, '화면을 떠나서 집중이 멈췄어요', lost);
   else if (focus.active || voyage.active) awake.on();
 });
 window.addEventListener('pagehide', () => { focus.hidden(); save('seen', String(Date.now())); });
@@ -1777,7 +1806,7 @@ function giftIcon(key) {
   if (giftIcons.has(key)) return giftIcons.get(key);
   const [t, id] = key.split(':'), px = 96;
   if (t === 'c') { const cv = extras.catchIcon(id, px); giftIcons.set(key, cv); return cv; }
-  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.54.0-144554e'; }
+  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.55.0-f67e3ac'; }
   if (!findSheetIm.complete || !findSheetIm.naturalWidth) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
   const c = FIND[id].cell, cw = findSheetIm.naturalWidth / 4, ch = findSheetIm.naturalHeight / FIND_ROWS;
@@ -1841,7 +1870,7 @@ const noteCells = {};
 // v30.24 땅 쪽지 새 그림(assets/note-leaf·note-pebble.webp): 흰 크림 종이가 밝은 모래·눈에 묻히고 봉투 종이가 비쳐 보였다
 //  → 붓 질감은 그대로, 종이를 크라프트지 색으로 · 비침 메움 · 옅은 갈색 테두리. 읽기 전엔 예전 격자 칸
 const noteArt = {};
-for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.54.0-144554e`; }
+for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.55.0-f67e3ac`; }
 function noteCell(cell, cw, ch) {
   if (noteArt[cell]) return noteArt[cell];
   if (noteCells[cell]) return noteCells[cell];
@@ -1873,7 +1902,7 @@ function drawNotes() {
     if (stir) { ctx.translate(x, top + h * 0.86); ctx.rotate(stir); ctx.translate(-x, -top - h * 0.86); }
     ctx.drawImage(im, x - w / 2, top, w, h);
     // 사이 단계 편지는 꽃 한 송이를 얹어 여느 편지와 다르게 보인다 (열면 꾸러미에도 같은 꽃 — letter-wrap.js)
-    if (n.p.bond != null) { noteBloom ||= Object.assign(new Image(), { src: 'assets/flower.webp?v=v30.54.0-144554e' }); if (noteBloom.naturalWidth) { const fh = h * 0.62, fw = fh * noteBloom.naturalWidth / noteBloom.naturalHeight; ctx.save(); ctx.translate(x - w * 0.02, top + h * 0.84); ctx.rotate(-0.62); ctx.drawImage(noteBloom, -fw / 2, -fh, fw, fh); ctx.restore(); } }
+    if (n.p.bond != null) { noteBloom ||= Object.assign(new Image(), { src: 'assets/flower.webp?v=v30.55.0-f67e3ac' }); if (noteBloom.naturalWidth) { const fh = h * 0.62, fw = fh * noteBloom.naturalWidth / noteBloom.naturalHeight; ctx.save(); ctx.translate(x - w * 0.02, top + h * 0.84); ctx.rotate(-0.62); ctx.drawImage(noteBloom, -fw / 2, -fh, fw, fh); ctx.restore(); } }
     // 눈길을 끄는 반짝임
     const g = Math.max(0, Math.sin(t * 2.2 + x * 0.01));
     ctx.globalAlpha = g * 0.9 * pop; ctx.fillStyle = '#fffbe6';
@@ -1899,7 +1928,7 @@ function openNote(p) {
   if (p.kiwiNote) {   // v29.30 키위가 놓고 간 쪽지
     const g = p.kiwiNote, x = g.x ?? W / 2, y = g.y ?? H / 2;
     const from = noteFrom(x, y); bottles.pickUp(g); sound.found(x);
-    const it = { id: g.id, kind: 'cheer', box: 'cheer', text: noteText({ kind: 'cheer', id: g.id }), by: g.by, p: g.p };
+    const it = { id: g.id, kind: 'cheer', box: 'cheer', text: noteText({ kind: 'cheer', id: g.id, text: g.text }), by: g.by, p: g.p };
     bottles.receive(it);
     const u = beach.u, C = ['#fff6c9', '#ffd98a', '#ffffff', '#ffc2a8'];
     for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, sp = (50 + Math.random() * 100) * u; sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50 * u, r: (1.8 + Math.random() * 2.4) * u, c: C[i % 4], life: 0.7 + Math.random() * 0.5, age: 0 }); }
@@ -1932,8 +1961,8 @@ function guestPic(id) {
   i.className = 'gpic';
   i.style.backgroundPosition = ((c % 4) * 100 / 3) + '% ' + Math.floor(c / 4) * 50 + '%';
   if (id === 'gecko') {
-    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.54.0-144554e')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
-  } else if (guest.pic) i.style.backgroundImage = `url('assets/guests${guest.pic}.webp?v=v30.54.0-144554e')`;   // 2026-12-06 guests2~7
+    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.55.0-f67e3ac')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
+  } else if (guest.pic) i.style.backgroundImage = `url('assets/guests${guest.pic}.webp?v=v30.55.0-f67e3ac')`;   // 2026-12-06 guests2~7
   return i;
 }
 
@@ -2059,7 +2088,6 @@ form.addEventListener('submit', e => {
 });
 
 const paintSoundBtn = () => {
-  soundBtn.setAttribute('aria-pressed', String(sound.on));
   soundBtn.setAttribute('aria-label', sound.on ? '소리 크기 (켜짐)' : '소리 크기 (꺼짐)');
   soundBtn.dataset.on = sound.on ? '1' : '0';
   muteBtn.setAttribute('aria-checked', String(sound.on)); muteBtn.textContent = sound.on ? '켜짐' : '꺼짐';
@@ -2286,19 +2314,19 @@ async function boot() {
     }
     throw err;
   })();
-  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.54.0-144554e'), img('assets/gull.webp?v=v30.54.0-144554e'), img('assets/bottle.webp?v=v30.54.0-144554e'), img('assets/crate.webp?v=v30.54.0-144554e')]);
-  img('assets/finds.webp?v=v30.54.0-144554e').then(im => {
+  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.55.0-f67e3ac'), img('assets/gull.webp?v=v30.55.0-f67e3ac'), img('assets/bottle.webp?v=v30.55.0-f67e3ac'), img('assets/crate.webp?v=v30.55.0-f67e3ac')]);
+  img('assets/finds.webp?v=v30.55.0-f67e3ac').then(im => {
     shore.setSheet(im);
     const c = document.createElement('canvas'), cw = im.naturalWidth / 4; c.width = c.height = cw;
     c.getContext('2d').drawImage(im, cw * 1.15, cw * 0.15, cw * 0.7, cw * 0.7, 0, 0, cw, cw);   // 1번 칸 = 소라 껍데기 (가운데 70% — 칸 안 여백을 덜어 병·상자만큼 보이게)
     drifters.setSprites({ ...drifters.imgs, conch: c });
   }).catch(() => {});
   drifters.setSprites({ ...drifters.imgs, bottle, crate });
-  img('assets/bottle-mine.webp?v=v30.54.0-144554e').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
-  img('assets/bottle-cheer.webp?v=v30.54.0-144554e').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
+  img('assets/bottle-mine.webp?v=v30.55.0-f67e3ac').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
+  img('assets/bottle-cheer.webp?v=v30.55.0-f67e3ac').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
   // v28.20 물가에 닿은 병·상자는 모래에 반쯤 묻힌 그림으로 (재고 stock/drift-items)
-  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.54.0-144554e').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
-  img('assets/kiwi-sleep.webp?v=v30.54.0-144554e').then(setKiwiSleep).catch(() => {});
+  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.55.0-f67e3ac').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
+  img('assets/kiwi-sleep.webp?v=v30.55.0-f67e3ac').then(setKiwiSleep).catch(() => {});
   // v27 동작 그림 (없으면 그냥 안 한다) · ?act=1 이면 멈출 때마다 거의 늘 동작, ?act=nod 처럼 이름이면 그 동작만 (시험용)
   //  묶음이 모두 합쳐 약 4MB 라 첫 화면과 다투지 않게 조금 뒤에 하나씩 읽는다
   setTimeout(async () => {
@@ -2308,10 +2336,10 @@ async function boot() {
   }, q.has('act') ? 0 : 4000);
   if (q.has('act')) { setActRate(q.get('act') === '0' ? 0 : 0.9); setActOnly(q.get('act')); }
   else applyActs();   // 설정 「키위 몸짓」 + 테스트 탭 「고른 것만 되풀이」 (주소의 ?act= 가 있으면 그쪽)
-  img('assets/leaves.webp?v=v30.54.0-144554e').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/leaves-2.webp?v=v30.54.0-144554e').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
-  img('assets/drift-seeds.webp?v=v30.54.0-144554e').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/guests.webp?v=v30.54.0-144554e').then(im => { guestSheet = im; }).catch(() => {});
+  img('assets/leaves.webp?v=v30.55.0-f67e3ac').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/leaves-2.webp?v=v30.55.0-f67e3ac').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
+  img('assets/drift-seeds.webp?v=v30.55.0-f67e3ac').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/guests.webp?v=v30.55.0-f67e3ac').then(im => { guestSheet = im; }).catch(() => {});
   // 옷 입은 키위 그림은 뒤에서 천천히 읽는다 (없어도 맨몸으로 그린다)
   for (const it of ITEMS) if (it.kind === 'wear' && !it.more) img('assets/' + it.img).then(im => setKiwiSkins({ [it.id]: im })).catch(() => {});
   halloween.load();
@@ -2493,7 +2521,7 @@ function warmWrap() {
   if (letterWrap.asked) return; letterWrap.asked = true;
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./ui/letter-wrap.css' + new URL(import.meta.url).search, import.meta.url).href;
   const styled = new Promise((r, x) => { css.onload = r; css.onerror = x; }); document.head.append(css);
-  Promise.all([import('./ui/letter-wrap.js?v=v30.54.0-144554e'), styled]).then(([m]) => { wrapLetter = m.wrapLetter; }).catch(() => {});
+  Promise.all([import('./ui/letter-wrap.js?v=v30.55.0-f67e3ac'), styled]).then(([m]) => { wrapLetter = m.wrapLetter; }).catch(() => {});
 }
 if (letterWrap.mode) warmWrap();
 const wraps = it => !!wrapLetter && (letterWrap.mode ? ['guest', 'mine'].includes(it.kind) : it.kind === 'guest' && it.bond != null);
@@ -2592,9 +2620,9 @@ function showFound(it, fresh = false, opens = false) {
     title.textContent = mineTitle(it.at); body.textContent = mineNote(it);
     foundWear.hidden = true;
   } else if (it.kind === 'cheer') {
-    const p = document.createElement('div'); p.className = 'paper cheer'; p.textContent = it.text + `\n— ${it.by}` + (it.p && it.by !== '키위 일동' && it.by !== temperName(it.p) ? `, ${temperName(it.p)}` : '') + (TEST && TUNE.noteId && it.id ? `  [${it.id}]` : ''); art.append(p);
+    const p = document.createElement('div'); p.className = 'paper cheer' + (it.p ? ' by-' + it.p : ''); p.textContent = it.text + `\n— ${it.by}` + (it.p && it.by !== '키위 일동' && it.by !== temperName(it.p) ? `, ${temperName(it.p)}` : '') + (TEST && TUNE.noteId && it.id ? `  [${it.id}]` : ''); art.append(p);
     const who = !it.by || it.by === '키위 일동' ? '키위들' : it.by;   // v29.30 키위 쪽지는 땅으로 — 쓴 키위가 놓고 간다
-    title.textContent = `${who}${iGa(who)} 두고 간 쪽지`; body.textContent = '모래 위에 놓고 간 쪽지예요. 바구니 › 편지 「받은 쪽지」에 남아요';
+    title.textContent = `${who}${iGa(who)} 두고 간 쪽지`; body.textContent = '모래 위에 놓고 간 쪽지예요. 바구니\u00a0›\u00a0편지 「받은 쪽지」에 남아요';
     foundWear.hidden = true;
   } else if (it.kind === 'shot') {
     // v23.2 크게 보기는 사진마다 주소를 따로 만들고 넘길 때 앞의 것을 버린다 (격자는 표지만 읽어서 수백 장도 가볍게)
@@ -2785,7 +2813,7 @@ let openMaps = null;
 function checkMapSteps() {
   const now = MAP_IDS.filter(id => mapOpen(id));
   if (!openMaps) { openMaps = new Set(now); return; }
-  for (const id of now) if (!openMaps.has(id)) { openMaps.add(id); toast(`${MAPS[id].name}까지 걸어왔어요. 이제 해도에서 항해로 갈 수 있어요`, 3200); paintModeMenu(); }
+  for (const id of now) if (!openMaps.has(id)) { openMaps.add(id); toast(`${MAPS[id].name}까지 걸어왔어요. 이제 해도에서 항해로 갈 수 있어요`, 3200); sound.ui('news'); paintModeMenu(); }
 }
 // v28.21 드문 순간 — 섬을 오래 보고 있으면 아주 가끔 (src/moments.js), 본 것은 바구니 › 도감에서 다시
 const moments = new Moments(() => saved('moments'), v => save('moments', v));
@@ -2808,7 +2836,7 @@ function paintMoments() {
     const n = moments.seen[m.id] || 0, open = n || UNLOCK_ALL;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
     if (open) {
-      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.54.0-144554e`; im.alt = '';
+      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.55.0-f67e3ac`; im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = m.ko + (n > 1 ? ` ${n}번` : '');
       b.append(im, nm); b.setAttribute('aria-label', `${m.ko} 다시 보기`);
       b.addEventListener('click', () => { openSettings(false); showMoment(m, false); });
@@ -2864,7 +2892,7 @@ function paintFlock() {
   for (const m of flock.members.slice().reverse()) {   // 새로 들어온 키위가 위에
     const row = document.createElement('div'); row.className = 'mate';
     const im = document.createElement('img'); im.alt = '';
-    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.54.0-144554e';
+    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.55.0-f67e3ac';
     const nm = document.createElement('input'); nm.type = 'text'; nm.value = m.name; nm.maxLength = 8; nm.setAttribute('aria-label', `${m.name} 이름 바꾸기`);
     nm.addEventListener('input', e => { if (!e.isComposing) flock.rename(m.id, nm.value); });
     nm.addEventListener('change', () => { flock.rename(m.id, nm.value); nm.value = m.name; });
@@ -2904,7 +2932,7 @@ function paintGuests() {
     else {
       const read = Math.min(guestbook.read[id] || 0, g.letters.length), got = guestbook.shelf(id), all = got.length;   // all = 사이 단계 · 계절 편지까지
       b.className = 'guest'; b.append(guestPic(id));
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name; b.append(nm);
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.append(...softName(g.name)); b.append(nm);
       // v29.16 그림 / 이름 / 편지·선물 칩 하나 — 귀퉁이 표시가 얼굴을 가리던 것
       const gv = gifts.count(id), meta = document.createElement('span'); meta.className = 'meta';
       // 아직 편지도 선물도 없으면 같은 자리에 흐린 칩(편지 0) — 칸마다 높이·무게가 같게
@@ -2966,9 +2994,12 @@ function arrive(ids) {
   // v27.2 손님이 다녀가면 남은 키위들이 하나둘 두리번거린다
   if (came.length) guestsCame(kiwis);   // 두리번 + 한 마리는 인사 (v30.43 act-cues.js)
   if (thanked.length) setTimeout(() => toast(`${[...new Set(thanked)].join(', ')}${iGa(thanked.at(-1))} 답장 선물을 가져가고 고맙다는 쪽지를 남겼어요`, 3400), 5200);
-  if (opened.length) { paintModeMenu(); opened.forEach(([who, isle], i) => setTimeout(() => toast(`${who}${iGa(who)} 답례로 「${isle}」 가는 길을 알려 줬어요. 해도에 새로 열렸어요${UNLOCK_ALL ? ' (테스트 기간엔 원래 다 열려 있어요)' : ''}`, 3800), 9000 + i * 4000)); }
+  if (opened.length) { paintModeMenu(); opened.forEach(([who, isle], i) => setTimeout(() => (sound.ui('news'), toast)(`${who}${iGa(who)} 답례로 「${isle}」 가는 길을 알려 줬어요. 해도에 새로 열렸어요${UNLOCK_ALL ? ' (테스트 기간엔 원래 다 열려 있어요)' : ''}`, 3800), 9000 + i * 4000)); }
   return { came, notes };
 }
+// 띄어쓰기 없는 긴 이름은 뜻이 나뉘는 자리에서 줄을 바꾼다 (칸이 좁을 때만. 글 자체는 그대로라 읽어 주기와 찾기는 같다). 예전엔 「줄무늬다람 / 쥐」
+const NAME_TAIL = /(다람쥐|딱따구리|물떼새|펭귄|고양이|붙이|와카)$/;
+function softName(name) { const m = name.length > 4 && NAME_TAIL.exec(name); return m ? [name.slice(0, m.index), document.createElement('wbr'), m[1]] : [name]; }
 const freshLine = fresh => flock.size === 1 ? `첫 키위 「${fresh.name}」, 성격은 ${temperName(fresh.p)}${iGa(temperName(fresh.p)) === '이' ? '이에요' : '예요'}. 이름은 메뉴 › 꾸미기에서 바꿀 수 있어요` : `새 키위 「${fresh.name}」, ${temperName(fresh.p)}${iGa(temperName(fresh.p))} 무리에 들어왔어요. 모두 ${flock.size}마리예요`;
 function welcome(awayMin, boot) {
   const fresh = flock.visit();
@@ -3313,6 +3344,10 @@ function paintCollection() {
   const of = k => ITEMS.filter(it => it.kind === k), owned = list => list.filter(it => col.owns(it.id)).length;
   const letters = of('letter'), wears = of('wear'), places = of('map');   // 소리 묶음은 바구니 › 장소·소리 (v26)
   document.getElementById('colTitle').textContent = `편지 ${guestbook.lettersRead + owned(letters)}통, 주운 것 ${finds.kinds}종${UNLOCK_ALL ? ' (테스트: 모두 열림)' : ''}`;
+  // 아직 하나도 없으면 어떻게 모으는지를 맨 위에 (2026-12-28) — 설명이 물음표 80칸 아래에만 있어 처음 온 사람은 보지 못했다
+  { const none = (id, empty) => { document.getElementById(id).hidden = UNLOCK_ALL || !empty; };
+    none('guestEmpty', !guestbook.kinds); none('findEmpty', !finds.kinds); none('wearEmpty', !owned(wears)); document.getElementById('findChips').hidden = !document.getElementById('findEmpty').hidden;
+    document.getElementById('kiwiPreviewNote').dataset.none = owned(wears) ? '' : '아직 입힌 옷이 없어요'; }
   document.getElementById('letterTitle').textContent = `유리병 편지 ${owned(letters)} / ${letters.length}`;
   document.getElementById('wearTitle').textContent = `옷 ${owned(wears)} / ${wears.length}`;
   const pt = document.getElementById('placeTitle'); if (pt) pt.textContent = `장소 ${owned(places)} / ${places.length}`;
@@ -3362,7 +3397,7 @@ function paintCollection() {
     const b = document.createElement('button'); b.type = 'button'; b.title = it.name;
     const im = document.createElement('img'); if (it.more) im.loading = 'lazy'; im.src = 'assets/' + it.img; im.alt = ''; b.append(im);
     const at = it.more && (HEADWEAR[it.id] || BODYWEAR[it.id]);   // 새 옷은 키위와 색이 같은 곳이 비어 있어 옷만 보면 조각나 보인다 → 맨 키위 위에 제자리로 얹어 보인다
-    if (at) { const k = document.createElement('img'), s = document.createElement('span'), pc = v => v / 6.4 + '%'; k.src = 'assets/kiwi.webp?v=v30.54.0-144554e'; k.alt = ''; k.loading = 'lazy'; s.className = 'worn'; Object.assign(im.style, { left: pc(at.x), top: pc(at.y), width: pc(at.w), height: pc(at.h) }); s.append(k, im); b.append(s); }
+    if (at) { const k = document.createElement('img'), s = document.createElement('span'), pc = v => v / 6.4 + '%'; k.src = 'assets/kiwi.webp?v=v30.55.0-f67e3ac'; k.alt = ''; k.loading = 'lazy'; s.className = 'worn'; Object.assign(im.style, { left: pc(at.x), top: pc(at.y), width: pc(at.w), height: pc(at.h) }); s.append(k, im); b.append(s); }
     b.classList.toggle('on', col.wearing(it.id)); b.setAttribute('aria-pressed', String(col.wearing(it.id))); b.setAttribute('aria-label', it.name + (col.wearing(it.id) ? ' 벗기기' : ' 입히기'));
     b.addEventListener('click', () => setWear(it.id, !col.wearing(it.id)));
     wg.append(b);
@@ -3387,7 +3422,7 @@ function paintCollection() {
     for (const bt of BOATS) {
       const open = UNLOCK_ALL || hrs >= bt.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.54.0-144554e' : 'boat-' + bt.id + '.webp?v=v30.54.0-144554e'); im.alt = '';
+      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.55.0-f67e3ac' : 'boat-' + bt.id + '.webp?v=v30.55.0-f67e3ac'); im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? `${bt.name}, ${bt.seats?.length || 3}` : `항해 ${bt.hours}시간`;
       b.append(im, nm);
       const on = voyScene.boatId === bt.id;
@@ -3405,7 +3440,7 @@ function paintCollection() {
     for (const sl of SAILS) {
       const open = UNLOCK_ALL || hrs >= sl.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.54.0-144554e' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.54.0-144554e' : 'sail-' + sl.id + '.webp?v=v30.54.0-144554e'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
+      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.55.0-f67e3ac' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.55.0-f67e3ac' : 'sail-' + sl.id + '.webp?v=v30.55.0-f67e3ac'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? sl.name : `항해 ${sl.hours}시간`;
       b.append(im, nm);
       const on = voyScene.sailId === sl.id;
@@ -3475,9 +3510,9 @@ window.addEventListener('keydown', e => {
 });
 if (q.get('ui') === '0') setClean(true);
 if (wallOn) setWall(true);
-{ const st = focus.resolveStale(); paintFocus(); if (st) setTimeout(() => toast(`지난 집중은 화면을 떠나서 멈췄어요. ${n0(st.steps)}보는 남았어요`, 3200), 1500); }
+{ const [st, lost] = lostRun(() => focus.resolveStale()); paintFocus(); if (st) setTimeout(() => toast(`지난 집중은 화면을 떠나서 멈췄어요. ${lost ? '저장 공간이 모자라 걸음은 남지 않았어요' : `${n0(st.steps)}보는 남았어요`}`, lost ? 6000 : 3200), 1500); }
 // v28 해도 · 낚싯줄 · 섬 짓기 (src/voyage-extras.js) — mapOpen 등이 다 준비된 뒤에
-var extras = mountExtras({ showItem: k => showItem(k), itemChip: (n, use, gift) => itemChip(n, use, gift), saved: k => saved(k), save, voyage, voyScene, mapOpen, mapId: () => mapId, places: PLACES, placeName: id => PLACES[id]?.ko || id, toast, unlockAll: UNLOCK_ALL, closeFocus: () => openFocusPanel(false),
+var extras = mountExtras({ sound, showItem: k => showItem(k), itemChip: (n, use, gift) => itemChip(n, use, gift), saved: k => saved(k), save, voyage, voyScene, mapOpen, mapId: () => mapId, places: PLACES, placeName: id => PLACES[id]?.ko || id, toast, unlockAll: UNLOCK_ALL, closeFocus: () => openFocusPanel(false),
   planVoyage: id => planVoyage(id), jump: id => jumpTo(id), openChart: () => shell?.openChart(true), here: () => mapId,
   lockText: id => { const m = MAPS[id]; if (!m) return ''; return m.steps ? `걸음 ${n0(m.steps)}보면 열려요. 지금 ${n0(focus.total)}보` : '떠내려오는 상자를 열면 열려요'; } });
 voyScene.isleArt = (c, id, x, y, s) => !!extras?.isle?.(c, id, x, y, s);   // 항해의 떠나온 섬·닿을 섬 = 그 장소의 해도 섬 그림 (예전엔 늘 야자 섬, 2026-11-22)
@@ -3665,7 +3700,8 @@ const firstWrite = () => {
   seenAt = Date.now(); save('seen', String(seenAt));
   // v23 이름 인사: 새 키위가 온 날 인사(「안녕 ○○키위」)가 먼저, 그다음 내 이름 — 시계 모드여도 잠깐 쓴다
   const kiwiHi = !!hi && hi.startsWith('안녕 ');   // 새 키위 인사
-  const me = q.get('text') || kiwiHi ? null : greeter.hello({ awayMin, hour: realHour() });
+  const me = q.get('text') ? null : isNewYearDay(new Date()) && !(seen0 && new Date(seen0).toDateString() === new Date().toDateString()) ? newYearLine(greeter.name)   // 그날 처음 열 때 한 번. 다음부터는 원래 인사
+     : kiwiHi ? null : greeter.hello({ awayMin, hour: realHour() });
   if (me) say(me, 8);
   else if (phase === 'idle' && !current && mode === 'free') write(hi || FIRST);
   // 처음 쓰는 사람에게 이름 묻기 → 놓친 메모
@@ -3706,6 +3742,12 @@ function bottleTick(hour) {
   if (!pace && !noteAsk) { bottleAt = beach.t + 60; return; }   // 끄기 — 테스트 「쪽지 지금 띄우기」만 온다
   const [g0, g1] = (pace || PACE.normal).gap;
   bottleAt = beach.t + (BOTTLE_FAST ? 25 : g0 + Math.random() * (g1 - g0));   // v29.26 빈도에 따라 고르게 (보통 = 45~75분에 하나)
+  // 한 해 편지 (year-note.js): 12/30 ~ 1/6 에 한 번, 다른 쪽지보다 먼저
+  const yr = !noteAsk && groundRoom && yearDue();
+  if (yr && !bottles.has(`year-${yr}`)) {
+    const y = yearNote(new Date(), { log: focus.log, voyages: voyage.log, voyFull: voyage.log.length >= MAX_LOG, members: flock.members });
+    if (y) { deliver(bottles.drop(y)); return; }
+  }
   // v29.39 상황 쪽지: 계절(한국 달 기준) · 명절(seasons.js 행사 기간) · 날씨 · 요일 · 처음 온 날/돌아온 날 (값 2 = 거의 반드시)
   const now = new Date(), mo = now.getMonth() + 1, wd = now.getDay(), ev = pickSeason(now, q);
   const ctx = {
@@ -3741,7 +3783,7 @@ function deliveryTick() {
     const d = deliveries[i], near = Math.hypot(d.kw.x - d.q.x, d.kw.y - d.q.y) < noteSize() * 1.1;
     if (near || d.kw.gone || beach.t - d.t0 > 25 || !bottles.ground.includes(d.g)) {
       d.g.shown = true; d.g.popAt = beach.t; deliveries.splice(i, 1);
-      if (near && !d.kw.gone) { d.kw.hop(1); d.kw.tagUntil = beach.t + 2.5; d.kw.later('proud', 0.4); sound.call?.(0, d.q.x); }
+      if (near && !d.kw.gone) { const [hops, act] = TEMPER_DROP[d.kw.temper] || [1, 'proud']; if (hops) d.kw.hop(hops); d.kw.tagUntil = beach.t + 2.5; d.kw.later(act, 0.3 + hops * 0.25); sound.call?.(0, d.q.x); }
     }
   }
 }
@@ -3750,6 +3792,8 @@ let noteAsk = null;
 function noteSenders() {
   const ids = new Set(kiwis.filter(k => !k.gone && k.member).map(k => k.member));
   let out = [...ids].map(id => flock.get(id)).filter(Boolean).map(m => ({ name: m.name, p: m.p }));
+  // 무리에 없는 성격은 지나가던 키위가 넷에 한 번쯤 대신 두고 간다 (2026-12-28) — 무리 30마리가 다 찬 사람도 새 성격을 만나게
+  if (!noteAsk) { const miss = missingTempers(flock.members.map(m => m.p)); if (miss.length && Math.random() < 0.25) { const p = miss[Math.floor(Math.random() * miss.length)]; return [{ name: temperName(p), p }]; } }
   if (noteAsk) {
     const p = noteAsk; noteAsk = null;
     const any = p === 'any' ? null : p;
@@ -3838,15 +3882,17 @@ function say(text, secs = 14) {
   submit(memo.text);
 }
 // 켜 둔 채로 날이 바뀌면 계절 장식을 갈고, 그날 처음 손길이 닿을 때 새 키위가 들어온다. 새로 열 때와 돌아올 때는 welcome 이 한다
-let dayAt = 0, dayNow = today(), missedOn = false, missHold = 0;   // missHold: 배가 닿아 글을 쓰기 시작할 때까지는 놓친 메모 카드로 가리지 않는다
+let newYearDue = false, dayAt = 0, dayNow = today(), missedOn = false, missHold = 0;   // missHold: 배가 닿아 글을 쓰기 시작할 때까지는 놓친 메모 카드로 가리지 않는다
 function dayTick() {
   if (document.hidden || !seenAt || beach.t < dayAt || focus.active || breath) return;
   dayAt = beach.t + 5;
   const d = today();
-  if (d !== dayNow) { dayNow = d; if (!halloween.on) { const id = pickSeason(new Date(), q); if (id !== season.id) { season.set(id); season.load(); } } }
+  if (d !== dayNow) { dayNow = d; if (!halloween.on) { const id = pickSeason(new Date(), q); if (id !== season.id) { season.set(id); season.load(); } }
+    newYearDue = isNewYearDay(new Date()); }
+  if (newYearDue && !memo && mode !== 'watch') { newYearDue = false; say(newYearLine(greeter.name), 20); sound.ui('news'); }   // 켜 둔 채로 해가 바뀌면 키위들이 새해 인사를 쓴다. 쓰던 글이 있으면 끝난 뒤에
   if (flock.last === d || Date.now() - activeAt > 10000) return;
   const f = flock.visit(); if (!f) return;
-  newbie = f; toast(freshLine(f), 3800); if (collShown()) paintCollection();
+  newbie = f; toast(freshLine(f), 3800); sound.call(0.2, W / 2); if (collShown()) paintCollection();
 }
 // 2초마다, 화면이 보일 때만: 그 시각이 된 메모를 키위가 쓴다. 집중·숨 고르기·다른 붙잡은 글이 끝난 뒤로 미룬다
 function memoTick() {
@@ -4003,7 +4049,7 @@ function showFirstVoyage(shot) {
   const preview = document.createElement('div'), photo = document.createElement('img'), seal = document.createElement('img');
   dropViewUrl(); viewUrl = URL.createObjectURL(shot.blob);
   photo.className = 'photo'; photo.src = viewUrl; photo.alt = '첫 항해 도착 사진';
-  seal.src = 'assets/diary-stamp-island.webp?v=v30.54.0-144554e'; seal.alt = ''; seal.width = 52;
+  seal.src = 'assets/diary-stamp-island.webp?v=v30.55.0-f67e3ac'; seal.alt = ''; seal.width = 52;
   preview.append(photo, seal);
   showCard(preview, '첫 항해를 마쳤어요', '도착한 순간을 키위가 일지에 남겼어요.');
   foundClose.textContent = '섬 둘러보기';
@@ -4028,7 +4074,7 @@ function cardTick() {
   if (!card.shotAt) card.shotAt = beach.t + groupPhoto();
 }
 let sealImg = null;
-const seal = () => (sealImg ||= new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { sealImg = null; res(null); }; im.src = 'assets/diary-stamp-island.webp?v=v30.54.0-144554e'; }));
+const seal = () => (sealImg ||= new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { sealImg = null; res(null); }; im.src = 'assets/diary-stamp-island.webp?v=v30.55.0-f67e3ac'; }));
 async function takeCard() {
   const at = Date.now(), place = MAPS[mapId].name; let img = null;
   try { img = await createImageBitmap(await capture(worldEl, W, H, moonlit(), cardCrop(box, W, H, S))); } catch (e) { img = null; }
@@ -4055,6 +4101,15 @@ async function takeCard() {
 const moonlit = () => (atmos.night > 0.5 && !beach.snowGround && beach.snow <= 0.35 ? g => {
   beach.clipLand(g); beach.drawPrints(g, { night: atmos.night, photo: true, lettersOnly: true });
 } : null);
+// 폰 공간이 모자라면 브라우저가 오래 안 연 사이트의 기록을 통째로 지울 수 있다 → 남길 것이 생기면 지우지 말아 달라고 한 번 부탁한다 (2026-12-28)
+//  켜자마자 부르지 않는다: 파이어폭스는 이때 허락을 묻는다. 안 들어줘도 그대로 쓴다
+let kept = false;
+async function keepStorage() {
+  if (kept) return; kept = true;
+  try { if (!await navigator.storage?.persisted?.()) await navigator.storage?.persist?.(); } catch (e) { /* 모르는 브라우저 */ }
+}
+const mb = n => n >= 1e6 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)}MB` : `${Math.max(1, Math.round(n / 1e3))}KB`;
+const pageSize = s => (s.blob?.size || 0) + (s.journey?.sights || []).reduce((a, v) => a + (v.blob?.size || 0), 0);
 async function takeShot() {
   const m = { ...(memo?.travelRecord || {}), reason: memo?.reason || '집중', letter: memo?.letter || '', min: memo?.min || 0, steps: memo?.steps || 0, at: memo?.at || Date.now(), ...(memo?.diary ? { diary: memo.diary } : {}), ...(memo?.nm ? { nm: memo.nm } : {}) };
   let blob = null;
@@ -4066,7 +4121,7 @@ async function takeShot() {
   sound.found(W / 2);
   try {
     const shot = { id: 'shot-' + m.at, ...m, blob };
-    await Album.add(shot);
+    await Album.add(shot); keepStorage();
     if (shot.firstVoyage && foundEl.hidden && !document.hidden) showFirstVoyage(shot);
     else toast(m.journey ? '항해 일기를 일지에 한 쪽 남겼어요. 바구니 › 일지에서 볼 수 있어요' : '오늘의 집중을 일지에 한 쪽 남겼어요. 바구니 › 일지에서 볼 수 있어요', 3200);
     const n = await Album.count(), step = n >= ALBUM_WARN ? Math.floor((n - ALBUM_WARN) / 50) + 1 : 0;
@@ -4119,10 +4174,12 @@ async function drawAlbum(seq, sig, grid, title) {
   grid.textContent = '';
   albumTitle(title);
   document.getElementById('shotTools').hidden = !list.length;
+  { const by = document.getElementById('shotBy'); if (by) by.hidden = !list.length && !focus.done; }   // 묶어 볼 것이 없으면 고르기도 없다 (달력은 집중을 한 번이라도 했으면)
   document.getElementById('shotWarn').textContent = list.length >= ALBUM_WARN ? `${list.length}쪽이에요. 일지는 이 기기에만 저장돼요. 아끼는 건 내려받아 두고, 지난 쪽은 지워도 돼요.` : '';
+  { const z = document.getElementById('shotSize'); if (z) z.textContent = list.length ? `${list.length}쪽, ${mb(list.reduce((a, x) => a + pageSize(x), 0))}` : ''; }
   if (!list.length) {
     const e = document.createElement('div'); e.className = 'shotEmpty';
-    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.54.0-144554e'; im.alt = '';
+    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.55.0-f67e3ac'; im.alt = '';
     const t = document.createElement('span'); t.textContent = '아직 일지가 없어요.';   // v29.35 아래 안내와 같은 말이 두 번 나오던 것 — 설명은 아래 한 곳만
     e.append(im, t); grid.append(e); return;
   }

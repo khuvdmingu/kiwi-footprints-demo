@@ -45,6 +45,7 @@ html[data-ui="modern"] { color-scheme: dark; }                      /* 모던 �
   --k-letter-paper: #fffaf0; --k-letter-line: #e6d6b4;
   --k-letter-paper-mine: #fdf1df; --k-letter-line-mine: #e8c9a0;
   --k-letter-paper-cheer: #f3f8f1; --k-letter-line-cheer: #c9dccd;
+  --k-letter-dawn: rgba(246, 190, 170, 0.34); --k-letter-dusk: rgba(170, 186, 232, 0.32);   /* 몽상가 쪽지의 번짐 */
   --k-seal-light: #d4554a; --k-seal-dark: #9c2b25;
   --k-share: #346c78;   /* 공유 단추 바탕 — 크림 글씨 대비 낮 5.7 · 밤 4.6 (2026-11-22: #3f7f8c 는 4.4 · 3.6) */
   --k-shadow-photo: 0 2px 8px rgba(0, 0, 0, 0.28);                                         /* 사진 한 장 */
@@ -207,21 +208,21 @@ html[data-ui="modern"][data-win-see] {
   html[data-ui="paper"] { --k-r-win: 24px 20px 24px 16px / 16px 24px 20px 24px; }
 }
 
-/* ── 모서리 모양: 사각형(기본 — 위 값 그대로) · 둥근형 (2026-12-09 사용자 「GUI r값 옵션 — 둥근형은 iOS r값과 스쿼클, 사각형은 지금 UI」) ──
+/* ── 모서리 모양: 둥근형(기본, 2026-12-28) · 사각형(위 값 그대로) (2026-12-09 사용자 「GUI r값 옵션 — 둥근형은 iOS r값과 스쿼클, 사각형은 지금 UI」) ──
  *  설정 › 화면 › 모서리 가 html[data-corner="round"] 를 붙인다(main.js setCorner). 둥글기 토큰만 바뀌고 부품은 그대로.
  *  안팎 둥글기는 처음부터 계산으로 맞춘다 (Ariakit 「중첩 모서리」 3단계: 안 = 바깥 − 테두리 − 틈, 바깥 절반 아래로는 내리지 않음):
  *   창(바깥 W · 테두리 1 · 안 여백 16) → 탭 줄 · 칸 · 카드 = max(W − 17, W / 2)  /  탭 줄(r-m · 틈 4) → 탭 = r-m − 4 = r-s
  *   메뉴 · 고르기 판(--k-r-pop · 테두리 1 · 틈 8) → 안 단추 = pop − 9 ≈ r-btn
- *  스쿼클 브라우저(크롬 · 안드로이드): W 36 → 칸 20 · 탭 16 · 단추 20 · 판 28 · 큰 칸 28  /  모르는 브라우저(사파리): 한 단계 작게 W 30 → 16 · 12 · 16 · 24 · 24
+ *  스쿼클 브라우저(크롬 · 안드로이드): W 36 → 칸 20 · 탭 16 · 단추 20 · 판 28 · 큰 칸 28  /  모르는 브라우저(사파리 27.3 앞): 한 단계 작게 W 30 → 16 · 12 · 16 · 24 · 24
  *  단추 20 은 높이 40 단추에서 알약처럼 보인다 — iOS 의 둥근 단추. 사각형에서 쓰지 않던 알약 모양을 둥근형에서만 허락한다 */
 :root { --k-r-pop: var(--k-r-win); }   /* 메뉴 · 고르기 판 — 사각형은 창 모서리와 같다 */
 html[data-corner="round"] { --k-r-s: 12px; --k-r-m: 16px; --k-r-btn: 16px; --k-r-l: 24px; --k-r-pop: 24px; }
 html[data-corner="round"][data-ui="modern"] { --k-r-win: 30px; }
-html[data-corner="round"][data-ui="paper"] { --k-r-win: 30px 26px 30px 22px / 22px 30px 26px 30px; --k-r-pop: 24px 21px 24px 18px / 18px 24px 21px 24px; }   /* 손으로 자른 모양은 그대로 크게 */
+html[data-corner="round"][data-ui="paper"] { --k-r-win: 30px; }   /* 네 모서리 고르게 — 손으로 자른 모양은 사각형에만 (2026-12-28 「ios로 다 바꿔보자」) */
 @supports (corner-shape: squircle) {
   html[data-corner="round"] { --k-r-s: 16px; --k-r-m: 20px; --k-r-btn: 20px; --k-r-l: 28px; --k-r-pop: 28px; }
   html[data-corner="round"][data-ui="modern"] { --k-r-win: 36px; }
-  html[data-corner="round"][data-ui="paper"] { --k-r-win: 36px 30px 36px 26px / 26px 36px 30px 36px; --k-r-pop: 28px 24px 28px 22px / 22px 28px 24px 28px; }
+  html[data-corner="round"][data-ui="paper"] { --k-r-win: 36px; }
 }
 
 /* ── 마이크로 모션 (2026-11-22 사용자: GUI 에 필요한 곳은 마이크로 모션) — 테마와 상관없이 같은 값 ──

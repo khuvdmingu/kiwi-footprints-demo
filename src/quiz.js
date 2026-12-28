@@ -2,9 +2,9 @@
 //
 //  맞히면 키위들이 그 낱말을 써 준다. 두 번 틀리면 첫 글자를 알려 주고, 「몰라」라고 적거나 한참 답이 없으면 답을 써 준다(켜 두기만 해도 넘어간다).
 //  낱말 = 도움말 한 줄. 더할 때: 두 글자에서 다섯 글자, 도움말만 보고 하나로 정해질 것, 도움말에 답을 적지 않을 것, 겁주거나 놀리는 말은 빼기.
-import { CHO } from './hangul.js?v=v30.54.0-144554e';
-import { Deck } from './content.js?v=v30.54.0-144554e';
-import { topScore } from './fresh.js?v=v30.54.0-144554e';
+import { CHO } from './hangul.js?v=v30.55.0-f67e3ac';
+import { Deck } from './content.js?v=v30.55.0-f67e3ac';
+import { topScore } from './fresh.js?v=v30.55.0-f67e3ac';
 
 export const ITEMS = `
 나비=꽃을 찾아 팔랑팔랑 날아다녀요

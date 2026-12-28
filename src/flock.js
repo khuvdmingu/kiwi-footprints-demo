@@ -7,8 +7,8 @@
 //  · v29.25 키위마다 성격(p, temper.js) — 들어올 때 무작위, 예전 키위는 id 로 고정. 초록 병 쪽지 말투·서명이 따른다.
 //  · 기록은 이 기기에만 저장한다 (localStorage).
 
-import { temperFor, randomTemper } from './temper.js?v=v30.54.0-144554e';
-import { keep } from './fresh.js?v=v30.54.0-144554e';
+import { temperFor, randomTemper } from './temper.js?v=v30.55.0-f67e3ac';
+import { keep } from './fresh.js?v=v30.55.0-f67e3ac';
 
 export const MAX = 30;
 const NAMES = ['콩', '보리', '모래', '솔', '도토리', '밤톨', '조약돌', '이슬', '구름', '호두', '쑥', '깨', '율무', '달래', '노을',
@@ -41,7 +41,7 @@ export class Flock {
       const used = new Set(this.members.map(m => m.name));
       const pool = NAMES.filter(n => !used.has(n));
       const name = pool.length ? pool[Math.floor(Math.random() * pool.length)] : `키위${this.seq + 1}`;
-      fresh = { id: 'k' + (++this.seq), name, day, wear: 'auto', p: randomTemper() };
+      fresh = { id: 'k' + (++this.seq), name, day, wear: 'auto', p: randomTemper(Math.random, this.members.map(m => m.p)) };
       this.members.push(fresh);
     }
     this.store();

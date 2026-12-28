@@ -4,12 +4,15 @@
 //  등불·별처럼 빛나는 것은 밤에 따뜻하게 빛나고, 몇몇 행사는 항해 중 바다 위로 하나씩 떠내려온다.
 //  그림(Higgsfield, 2026-10-22 재고 stock/events → tools/cut-cells.mjs 로 칸별): assets/xm-* · sl-* · fs-*
 //  머리 장식(items.js · headwear.js): 루돌프 뿔 · 귀덮개 니트 모자 · 호랑가시 핀 · 별 머리띠 · 복건 · 수박 핀
-//  기간이 아니어도 주소 ?season=xmas|seollal|spring|summer 로 미리 볼 수 있다 (?season=0 이면 기간에도 끔).
-//  기간은 정한 값(사실 아님): 크리스마스 12-15~12-26 · 설날 = 음력 1월 1일 앞 3일 ~ 뒤 4일 · 봄 04-01~04-14 · 여름 07-25~08-15
+//  기간이 아니어도 주소 ?season=xmas|newyear|seollal|spring|summer 로 미리 볼 수 있다 (?season=0 이면 기간에도 끔).
+//  기간은 정한 값(사실 아님): 크리스마스 12-15~12-26 · 새해 12-31~01-03 · 설날 = 음력 1월 1일 앞 3일 ~ 뒤 4일 · 봄 04-01~04-14 · 여름 07-25~08-15
 
 // 설날: 글 모드 「날짜」와 같은 우리 음력(day.js)으로 찾는다. 중국 음력과 하루 다른 해가 있다(2028년). 그 달력이 없는 옛 브라우저에서는 설날만 꺼진다
-import { lunarOf } from './day.js?v=v30.54.0-144554e';
+import { lunarOf } from './day.js?v=v30.55.0-f67e3ac';
 export const isLunarNewYear = d => lunarOf(d) === '1-1';
+// 새해 인사를 하는 날: 1월 1일과 설날 당일. 모래에 쓰는 말은 두 줄
+export const isNewYearDay = d => (d.getMonth() === 0 && d.getDate() === 1) || isLunarNewYear(d);
+export const newYearLine = name => name ? `새해 복 많이/받아 ${name}` : '새해 복 많이/받아';
 function nearSeollal(now) {
   for (let off = -4; off <= 3; off++) { const d = new Date(now); d.setDate(d.getDate() + off); if (isLunarNewYear(d)) return true; }
   return false;
@@ -27,6 +30,17 @@ export const SEASONS = {
       { k: 'xm-wreath', x: 0.86, h: 0.06 },
     ],
     sea: { k: 'xm-star', h: 0.06, night: true },   // 밤바다에 별 등이 떠내려온다
+  },
+  // 새해 (2026-12-28): 설날과 성탄절 그림을 다시 쓴다 (새 그림 0장). 해가 바뀌는 밤바다에는 별 등
+  newyear: {
+    on: (m, d) => (m === 11 && d === 31) || (m === 0 && d <= 3),
+    props: [
+      { k: 'fs-lanterns', x: 0.15, h: 0.06, glow: 0.4, warm: 'gold' },
+      { k: 'sl-tteokguk', x: 0.42, h: 0.05 },
+      { k: 'sl-top', x: 0.62, h: 0.045 },
+      { k: 'sl-kite', x: 0.88, h: 0.075 },
+    ],
+    sea: { k: 'xm-star', h: 0.06, night: true },
   },
   seollal: {
     on: (m, d, now) => nearSeollal(now),
@@ -77,7 +91,7 @@ export class Season {
   load(base = 'assets/') {
     if (!this.s) return;
     const ks = new Set([...this.s.props.map(p => p.k), ...(this.s.sea ? [this.s.sea.k] : [])]);
-    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.54.0-144554e'; }
+    for (const k of ks) { const i = new Image(); i.onload = () => { this.im[k] = i; }; i.src = base + k + '.webp?v=v30.55.0-f67e3ac'; }
   }
   update(dt) { if (this.s) this.t += dt; }
 

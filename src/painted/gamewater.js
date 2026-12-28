@@ -9,16 +9,16 @@
 //  · 바다 색은 그림에서 뽑은 얕은·중간·깊은 세 빛깔. 너울은 방향·길이·빠르기가 다른 세 갈래가 묶음(세트)으로 들쭉날쭉 온다 (기계적인 줄무늬 X)
 //  · 바위 2.5D: 바위 있는 땅 ÷ 바위 없는 모래의 밝기 비율을 그림에 곱한다 (윗면·해 쪽 밝게, 반대쪽·드리운 그림자 짙게) + 들이치는 물의 물보라
 import * as THREE from 'three';
-import { Sim } from '../sandsim/sim.js?v=v30.54.0-144554e';
-import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.54.0-144554e';
-import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.54.0-144554e';
-import { WATER_KINDS, SIM_MAPS, ROCK25, DAY_FOAM } from './kinds.js?v=v30.54.0-144554e';
-import { buildRocks } from './rocks3d.js?v=v30.54.0-144554e';
-import { RockSplash } from './rock-splash.js?v=v30.54.0-144554e';
-import { unpackImage, nextFrame } from '../plate.js?v=v30.54.0-144554e';   // 큰 그림을 다른 스레드에서 풀기
-import { rockFree } from './rock-fill.js?v=v30.54.0-144554e';   // 3D 바위가 없는 장소: 노을·밤·새벽에 바위 자리를 메울 바다
-import { artAt } from '../atmos.js?v=v30.54.0-144554e';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
-import { skyAt } from '../gfx3d/sky.js?v=v30.54.0-144554e';    // 시간대의 밤·노을 정도
+import { Sim } from '../sandsim/sim.js?v=v30.55.0-f67e3ac';
+import { makeWaveSlopes, WAVE_TEX } from '../beach3d/water/normals.js?v=v30.55.0-f67e3ac';
+import { PB, gridOf, shoreFn, buildBase, pixelsOf, sandH } from './base.js?v=v30.55.0-f67e3ac';
+import { WATER_KINDS, SIM_MAPS, ROCK25, DAY_FOAM } from './kinds.js?v=v30.55.0-f67e3ac';
+import { buildRocks } from './rocks3d.js?v=v30.55.0-f67e3ac';
+import { RockSplash } from './rock-splash.js?v=v30.55.0-f67e3ac';
+import { unpackImage, nextFrame } from '../plate.js?v=v30.55.0-f67e3ac';   // 큰 그림을 다른 스레드에서 풀기
+import { rockFree } from './rock-fill.js?v=v30.55.0-f67e3ac';   // 3D 바위가 없는 장소: 노을·밤·새벽에 바위 자리를 메울 바다
+import { artAt } from '../atmos.js?v=v30.55.0-f67e3ac';        // 시간대 그림 가중치 — 2D 게임·해변 3D 와 같은 식
+import { skyAt } from '../gfx3d/sky.js?v=v30.55.0-f67e3ac';    // 시간대의 밤·노을 정도
 
 const CALM_PHASES = ['dawn', 'sunset', 'night'];
 const PHASE_FOAM = {
@@ -380,10 +380,10 @@ export class SimWater {
     const g = this.g = gridOf(plate.pw, plate.ph);
     this.shoreZ = shoreFn(plate.shoreP, plate.pw, plate.ph, g);
     const loadImg = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = this.base + src; });
-    const pn = plate.name || 'plate', r25img = ROCK25.has(pn) ? await loadImg(pn + '-rock25.webp?v=v30.54.0-144554e').catch(() => null) : null, rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
+    const pn = plate.name || 'plate', r25img = ROCK25.has(pn) ? await loadImg(pn + '-rock25.webp?v=v30.55.0-f67e3ac').catch(() => null) : null, rock25 = r25img ? pixelsOf(r25img, g.nx, g.nz) : null;
     const rockA = plate.rockArt ? pixelsOf(plate.rockArt, g.nx, g.nz) : null;
     //  거품 띠 판: 없으면(다른 판·못 읽음) 예전 방식 그대로
-    const foamImg = FOAM.on && DAY_FOAM.has(pn) ? await loadImg(pn + '-foam.webp?v=v30.54.0-144554e').catch(() => null) : null;
+    const foamImg = FOAM.on && DAY_FOAM.has(pn) ? await loadImg(pn + '-foam.webp?v=v30.55.0-f67e3ac').catch(() => null) : null;
     //  바위 틀이 바위로 잘못 잡은 거품 조각(거품 띠 판이 거품이라고 하는 자리)은 땅 높이에서도 뺀다 — 안 빼면 그 자리가 솟아 물이 비켜 흐르고, 알약 모양 모래 섬이 남는다
     if (rockA && foamImg) { const fa = pixelsOf(foamImg, g.nx, g.nz * 2), n = g.nx * g.nz; for (let k = 0; k < n; k++) if (fa[(n + k) * 4] > 60) rockA[k * 4 + 3] = 0; }
     this.baseArr = buildBase(g, this.shoreZ, { rock25, rockA });
@@ -396,7 +396,7 @@ export class SimWater {
     const tex = this.texOf = (im, mips = false) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips; t.needsUpdate = true; return t; };
     const wt = this.waveTex = new THREE.DataTexture(makeWaveSlopes(), WAVE_TEX, WAVE_TEX);
     wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.generateMipmaps = true; wt.minFilter = THREE.LinearMipmapLinearFilter; wt.magFilter = THREE.LinearFilter; wt.needsUpdate = true;
-    const wtImg = await loadImg('water-tex.webp?v=v30.54.0-144554e').catch(() => null);
+    const wtImg = await loadImg('water-tex.webp?v=v30.55.0-f67e3ac').catch(() => null);
     let wtex; if (wtImg) { wtex = new THREE.Texture(wtImg); wtex.generateMipmaps = true; wtex.minFilter = THREE.LinearMipmapLinearFilter; wtex.magFilter = THREE.LinearFilter; } else { wtex = new THREE.DataTexture(new Uint8Array([110, 60, 128, 255]), 1, 1); }   // 그림이 없으면 밋밋한 값
     wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.needsUpdate = true;
     let r25t; if (r25img) { r25t = new THREE.Texture(r25img); r25t.generateMipmaps = true; r25t.minFilter = THREE.LinearMipmapLinearFilter; r25t.needsUpdate = true; } else { r25t = new THREE.DataTexture(new Uint8Array(4), 1, 1); r25t.needsUpdate = true; }
@@ -431,7 +431,7 @@ export class SimWater {
     this.ground.frustumCulled = false;
     //  물속 바위는 3D 모델로 (그림 속 돌 자리·크기·색을 재서) — 2D 로 오려 얹던 물속 돌은 뺀다
     //  바위 결 그림: 없으면 밋밋한 값(결 없음 · 이끼 없음)
-    const rtImg = r25img ? await loadImg('rock-tex.webp?v=v30.54.0-144554e').catch(() => null) : null;
+    const rtImg = r25img ? await loadImg('rock-tex.webp?v=v30.55.0-f67e3ac').catch(() => null) : null;
     let rockT; if (rtImg) { rockT = new THREE.Texture(rtImg); rockT.generateMipmaps = true; rockT.minFilter = THREE.LinearMipmapLinearFilter; rockT.magFilter = THREE.LinearFilter; } else { rockT = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); }
     rockT.wrapS = rockT.wrapT = THREE.RepeatWrapping; rockT.needsUpdate = true; this.uni.uRockT = { value: rockT };
     //  바위 모양: 블렌더로 깎은 것 (assets/rocks.json). 못 읽으면 예전 모양
@@ -528,13 +528,13 @@ export class SimWater {
     // 시간대가 바뀌면 그 판의 거품도 같이 준비한다. 바닷가 밤만 별도의 바다 판으로 거품 차이를 읽는다.
     const phaseFoam = FOAM.on && PHASE_FOAM[name]?.includes(kind)
       ? Promise.all([
-        this.loadImg(`${name}${ART[kind]}-foam.webp?v=v30.54.0-144554e`),
-        name === 'tall' ? this.loadImg(`${name}-sea${ART[kind]}.webp?v=v30.54.0-144554e`) : null,
+        this.loadImg(`${name}${ART[kind]}-foam.webp?v=v30.55.0-f67e3ac`),
+        name === 'tall' ? this.loadImg(`${name}-sea${ART[kind]}.webp?v=v30.55.0-f67e3ac`) : null,
       ]).catch(() => [])
       : [];
     // 그림 속 바위를 그대로 쓰는 장소(3D 바위 없음)는 그 시간의 바위 지운 판도 읽는다 — 없으면 예전처럼 흐려 메운다 (2026-12-25)
-    const still = !this.rock25 && p.rockArt ? this.loadImg(`${name}-sea${ART[kind]}.webp?v=v30.54.0-144554e`).catch(() => null) : null;
-    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.54.0-144554e`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.54.0-144554e`), phaseFoam, still])
+    const still = !this.rock25 && p.rockArt ? this.loadImg(`${name}-sea${ART[kind]}.webp?v=v30.55.0-f67e3ac`).catch(() => null) : null;
+    this.loadingSet[kind] = Promise.all([this.loadImg(`${name}-dry${ART[kind]}.webp?v=v30.55.0-f67e3ac`), this.loadImg(`${name}${ART[kind]}.webp?v=v30.55.0-f67e3ac`), phaseFoam, still])
       .then(async ([dry, art, [foam, sea], bare]) => {
         if (!this.ready) return;
         const fill = bare && await rockFree(art, bare, p.rockArt); if (!this.ready) return;
@@ -577,7 +577,7 @@ export class SimWater {
       u.uFoamMode.value.set(aFoam ? 1 : 0, bFoam ? 2 : 0);
     }
     if (u.uNightShare.value > .02 && this.mapId === 'beach' && this.rock25 && !this.rockSplashLoad) {
-      this.rockSplashLoad = this.loadImg('rock-splash.webp?v=v30.54.0-144554e').then(img => {
+      this.rockSplashLoad = this.loadImg('rock-splash.webp?v=v30.55.0-f67e3ac').then(img => {
         if (this.ready) this.rockSplash = new RockSplash(this.scene, this.g, this.sim.type, img, u);
       }).catch(() => {});   // 에셋을 못 읽으면 기존 물보라 점으로 그린다.
     }

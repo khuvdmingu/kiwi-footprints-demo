@@ -54,7 +54,7 @@
 .km-name input:focus-visible { outline: 2px solid #e8972e; outline-offset: 1px; }
 .km-name input::placeholder { color: rgba(58, 44, 28, 0.4); font-weight: 500; }
 .km-row { display: flex; gap: 8px; justify-content: flex-end; }
-.km-name .km-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.km-name .km-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
 #found .km-name .km-row button, .km-name .km-row button { height: 44px; padding: 0 16px; border-radius: var(--k-r-btn); font: 600 var(--k-fs-body)/1 var(--font); }
 #found .km-name .km-later, .km-name .km-later { border: 0; background: #e8dcc2; color: #3a2c1c; }
 #found .km-name .km-go, .km-name .km-go { background: #e8972e; color: #fff; }

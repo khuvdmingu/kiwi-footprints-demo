@@ -2,7 +2,7 @@
 //
 //  찍기는 집중 일지와 같은 길(album.js capture)이고, 보내기는 기기의 공유 창(album-view.js shareFile)에 맡긴다.
 //  우리 쪽으로 보내거나 저장하는 것은 없다. 소인은 항해 일기의 섬 도장 그림.
-import { photoDate } from './album.js?v=v30.54.0-144554e';
+import { photoDate } from './album.js?v=v30.55.0-f67e3ac';
 
 export const NOTE_MAX = 40;
 export const CARD_W = 1200, PAD = 44, BAND = 236;

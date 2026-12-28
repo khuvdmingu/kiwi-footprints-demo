@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ko" data-ui="paper">
+<html lang="ko" data-ui="paper" data-corner="round">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>키위 디자인 시스템</title>
   <!-- 카탈로그: 부품 전부를 한 장에서. 새 부품·변형을 parts.css 에 더하면 여기에도 한 칸 (docs/DESIGN_SYSTEM.md) -->
-  <link rel="stylesheet" href="style.css?v=v30.54.0-144554e" />
-  <link rel="stylesheet" href="theme-paper.css?v=v30.54.0-144554e" />
-  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.54.0-144554e" />
-  <link rel="stylesheet" href="src/ui/parts.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="style.css?v=v30.55.0-f67e3ac" />
+  <link rel="stylesheet" href="theme-paper.css?v=v30.55.0-f67e3ac" />
+  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.55.0-f67e3ac" />
+  <link rel="stylesheet" href="src/ui/parts.css?v=v30.55.0-f67e3ac" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" />
   <style>
     /* 카탈로그 페이지 자체의 배치만 (부품 모양은 parts.css) */
@@ -156,10 +156,10 @@
     // 모던(2026-11-30): 같은 부품을 html[data-ui="modern"] 토큰 한 벌로 — 앱 기본 투명도 22% 도 함께 (주소 ?theme=modern 이면 처음부터)
     modern.onchange = () => { de.dataset.ui = modern.checked ? 'modern' : 'paper'; see.value = modern.checked ? '22' : '0'; see.oninput(); paintSwatches(); };
     if (new URLSearchParams(location.search).get('theme') === 'modern') { modern.checked = true; queueMicrotask(() => modern.onchange()); }
-    // 모서리(2026-12-09): 사각형(기본) · 둥근형 — html[data-corner="round"] 둥글기 한 벌 (주소 ?corner=round 이면 처음부터)
+    // 모서리(2026-12-09): 둥근형(기본) · 사각형 — html[data-corner="round"] 둥글기 한 벌 (주소 ?corner=square 이면 사각형)
     const round = document.getElementById('round');
     round.onchange = () => { de.dataset.corner = round.checked ? 'round' : 'square'; };
-    if (new URLSearchParams(location.search).get('corner') === 'round') { round.checked = true; round.onchange(); }
+    round.checked = new URLSearchParams(location.search).get('corner') !== 'square'; round.onchange();
     night.onchange = () => { if (night.checked) de.dataset.time = 'night'; else delete de.dataset.time; de.style.setProperty('--k-night', night.checked ? '1' : '0'); paintSwatches(); };   // 앱은 하루 빛에 따라 0~1 사이로 천천히
     see.oninput = () => { const v = +see.value; de.style.setProperty('--win-a', String(1 - v / 100)); de.toggleAttribute('data-win-see', v > 0); out.textContent = v + '%'; };
     const SW = ['--k-paper', '--k-paper-2', '--k-paper-up', '--k-note', '--k-solid', '--k-edge', '--k-ink', '--k-ink-soft', '--k-accent', '--k-accent-wash', '--k-wash', '--k-mark'];

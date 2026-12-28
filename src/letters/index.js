@@ -1,25 +1,29 @@
 // letters/index.js — 편지 시스템 (v29.28): 키위 쪽지와 손님 동물 편지를 한곳에서
 //
-//  보내는 이   kiwi 성격 4가지(temper.js) · 손님 동물(guests.js 의 id) · 이름 박힌 손님 키위(쪽지 by)
+//  보내는 이   kiwi 성격 8가지(temper.js) · 손님 동물(guests.js 의 id) · 이름 박힌 손님 키위(쪽지 by)
 //  상황 칸     cheer 응원(키위) · visit 방문(동물, 순서대로) · thanks 보통 선물 고마움(동물, 묶음) · liked 좋아하는 것 맞힘(동물) · bond 사이 단계(동물, BOND_AT 번째 선물에 한 번) · season 계절(동물, 철마다 한 번) · again 좋아하는 같은 물건을 또 받았을 때
 //  고르는 방식 pool 묶음에서 고르기(안 본 것 · 상황 · 주제) · seq 순서대로 · once 조건 처음 채울 때 한 번(사이 단계 — 2단계)
 //  글          지금은 한국어만 (letters/ko/). 엔진·정보는 언어와 무관하게, 글은 번호로 찾는다 — 나중에 다른 언어는 번호 → 글 파일만 더한다
 //  자세한 규칙·새 동물 붙이는 법: docs/LETTERS.md · 자동 검사: test/letters-lint.test.mjs
 
-import todak from './ko/kiwi/todak.js?v=v30.54.0-144554e';
-import jan from './ko/kiwi/jan.js?v=v30.54.0-144554e';
-import hd from './ko/kiwi/hd.js?v=v30.54.0-144554e';
-import bs from './ko/kiwi/bs.js?v=v30.54.0-144554e';
-import ANIMALS from './ko/animals/index.js?v=v30.54.0-144554e';
-import common from './ko/common.js?v=v30.54.0-144554e';
-import { eul, iga } from './josa.js?v=v30.54.0-144554e';
+import todak from './ko/kiwi/todak.js?v=v30.55.0-f67e3ac';
+import jan from './ko/kiwi/jan.js?v=v30.55.0-f67e3ac';
+import hd from './ko/kiwi/hd.js?v=v30.55.0-f67e3ac';
+import bs from './ko/kiwi/bs.js?v=v30.55.0-f67e3ac';
+import lead from './ko/kiwi/lead.js?v=v30.55.0-f67e3ac';
+import trek from './ko/kiwi/trek.js?v=v30.55.0-f67e3ac';
+import dream from './ko/kiwi/dream.js?v=v30.55.0-f67e3ac';
+import log from './ko/kiwi/log.js?v=v30.55.0-f67e3ac';
+import ANIMALS from './ko/animals/index.js?v=v30.55.0-f67e3ac';
+import common from './ko/common.js?v=v30.55.0-f67e3ac';
+import { eul, iga } from './josa.js?v=v30.55.0-f67e3ac';
 
 export { ANIMALS };
 export const THEMES = {
   praise: '칭찬', comfort: '위로', pace: '천천히, 한 걸음', rest: '쉼, 잠', care: '몸 챙기기',
   write: '글씨, 모래', sea: '바다, 물', body: '키위 몸, 생태', mates: '무리, 이웃', oops: '실수',
 };
-export const ID_PREFIX = { todak: 't', jan: 'w', hd: 'h', bs: 'b' };   // 키위 쪽지 새 번호 (동물은 <동물 id>-v1 · -t1 · -l1)
+export const ID_PREFIX = { todak: 't', jan: 'w', hd: 'h', bs: 'b', lead: 'k', trek: 'g', dream: 'y', log: 'u' };   // 키위 쪽지 새 번호 (동물은 <동물 id>-v1 · -t1 · -l1)
 // 상황 꼬리표 (키위 쪽지 tag) — main.js bottleTick 이 지금 맞는 것을 ctx 로 준다. 값이 2 면 「꼭」: 처음 온 날·돌아온 날·명절은 그 쪽지가 거의 반드시 온다
 export const SITUATIONS = {
   night: '밤', morning: '아침', rain: '비', snow: '눈', focus: '방금 집중 끝', long: '오래 켜 둠',
@@ -39,6 +43,10 @@ export const CHEERS = [
   ...jan.map(c => ({ ...c, p: 'jan' })),
   ...hd.map(c => ({ ...c, p: 'hd' })),
   ...bs.map(c => ({ ...c, p: 'bs' })),
+  ...lead.map(c => ({ ...c, p: 'lead' })),
+  ...trek.map(c => ({ ...c, p: 'trek' })),
+  ...dream.map(c => ({ ...c, p: 'dream' })),
+  ...log.map(c => ({ ...c, p: 'log' })),
 ];
 const CHEER = new Map(CHEERS.map(c => [c.id, c]));
 export const cheerById = id => CHEER.get(id) || null;

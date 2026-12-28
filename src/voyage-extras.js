@@ -7,11 +7,11 @@
 //   · extras.drawIsland(ctx, beach, mapId, night) — 섬 장면에 지은 것을 그린다
 //  규칙·저장은 chart.js · fishing.js · build.js 에, 화면 칸(바구니 › 해도 · 장소·소리 · 도감, 집중 창 안내)은 index.html 에.
 
-import { nextFrame } from './plate.js?v=v30.54.0-144554e';
-import { Chart, ISLET, SPOT, BIG, STOCK_ISLE_SHEETS, tally, drawChart, drawIsle, drawChartLabel, drawChartNames, drawVoyageMark, voyagePoint, mutedSea, nightTone, nightSparkles, moonGlow, mapDim, NIGHT_OUT, routeLine, josa, SHEET as CHART_SHEET, CHART_B, BIG_ART } from './chart.js?v=v30.54.0-144554e';
-import { Catches, CATCHES, CATCH, rollCatch, catchLine, drawCatch, drawLine, MATERIAL_MIN, RARITY, SHEET as CATCH_SHEET } from './fishing.js?v=v30.54.0-144554e';
-import { Builds, BUILDS, buildFor, buildSpots, drawBuilds, nextText } from './build.js?v=v30.54.0-144554e';
-import { loadSheet } from './sheet.js?v=v30.54.0-144554e';
+import { nextFrame } from './plate.js?v=v30.55.0-f67e3ac';
+import { Chart, ISLET, SPOT, BIG, STOCK_ISLE_SHEETS, tally, drawChart, drawIsle, drawChartLabel, drawChartNames, drawVoyageMark, voyagePoint, mutedSea, nightTone, nightSparkles, moonGlow, mapDim, NIGHT_OUT, routeLine, josa, SHEET as CHART_SHEET, CHART_B, BIG_ART } from './chart.js?v=v30.55.0-f67e3ac';
+import { Catches, CATCHES, CATCH, rollCatch, catchLine, drawCatch, drawLine, MATERIAL_MIN, RARITY, SHEET as CATCH_SHEET } from './fishing.js?v=v30.55.0-f67e3ac';
+import { Builds, BUILDS, buildFor, buildSpots, drawBuilds, nextText } from './build.js?v=v30.55.0-f67e3ac';
+import { loadSheet } from './sheet.js?v=v30.55.0-f67e3ac';
 
 // 그림 격자가 assets/ 에 들어오면 true 로 (없을 때 404 를 내지 않게 — 그동안은 코드 그림)
 export const ART = { chart: true, catch: true, extra: true, kit: true, isles: true };   // isles: 재고 24곳 섬 그림 격자 chart-isles-a/b.webp (v29.4.1 Codex 그림)   // 2026-10-21 Higgsfield 격자 2장 (docs/GRAPHICS-PROMPTS.md v28)
@@ -27,7 +27,7 @@ export function mountExtras(env) {
   let soon = false;
   const paintSoon = () => { if (soon) return; soon = true; nextFrame().then(() => { soon = false; paintAll(); }); };
   const load = (k, f) => { if (ART[k]) loadSheet(base + f).then(s => { if (s) { sheets[k] = s; paintSoon(); } }); };
-  load('catch', CATCH_SHEET); load('extra', 'extra-sheet.webp?v=v30.54.0-144554e'); load('kit', 'build-sheet-2.webp?v=v30.54.0-144554e');   // v28.20 벚꽃 강변·오아시스 건물   // v28.3 보충 격자 (작은 섬 4 · 바다 위의 곳 4 · 장소별 건물 8)
+  load('catch', CATCH_SHEET); load('extra', 'extra-sheet.webp?v=v30.55.0-f67e3ac'); load('kit', 'build-sheet-2.webp?v=v30.55.0-f67e3ac');   // v28.20 벚꽃 강변·오아시스 건물   // v28.3 보충 격자 (작은 섬 4 · 바다 위의 곳 4 · 장소별 건물 8)
   // 해도에서만 쓰는 그림(1.8MB)은 해도를 처음 열 때, 안 열어도 첫 화면이 걷힌 뒤에 받는다 (main.js afterVeil).
   //  켤 때 섬 그림과 함께 부르면 느린 망에서 첫 화면이 그만큼 늦었다 (2026-12-27)
   let chartAsked = false;
@@ -39,7 +39,7 @@ export function mountExtras(env) {
     // v29.4.5: 양피지 종이(틀 있는 그림)는 해도 창에서 안 쓴다 — 바탕이 화면 끝까지
     // v29.4.8 해도 바다 = Codex 가 섬 그림과 같은 붓질로 그린 물 한 장 (stock/chart-sea) — 해도 전체에 한 장으로 편다
     //  2026-11-22 (사용자 「해도 바깥 경계가 선이 너무 잘 보인다」): 이 그림은 끝과 끝이 이어지는 한 장(stock/chart-sea/sea-b.png)이라 해도 밖에 그대로 이어 붙인다
-    { const im = new Image(); im.fetchPriority = 'low'; im.onload = () => { sheets.sea = im; paintSoon(); }; im.src = base + 'chart-sea.webp?v=v30.54.0-144554e'; }
+    { const im = new Image(); im.fetchPriority = 'low'; im.onload = () => { sheets.sea = im; paintSoon(); }; im.src = base + 'chart-sea.webp?v=v30.55.0-f67e3ac'; }
     if (ART.isles) STOCK_ISLE_SHEETS.forEach((f, i) => loadSheet(base + f).then(s => { if (s) { sheets.isles[i] = s; paintSoon(); } }));
     for (const [id, f] of Object.entries(BIG_ART)) { const im = new Image(); im.fetchPriority = 'low'; im.onload = () => { sheets.bigArt[id] = im; paintSoon(); }; im.src = base + f; }
   }
@@ -47,14 +47,14 @@ export function mountExtras(env) {
   sheets.bigArt = {};   // v28.20 격자 칸이 없는 큰 섬 (벚꽃 강변·오아시스)
   const stump = new Image(); stump.fetchPriority = 'low';
   stump.onload = () => { sheets.stump = stump; };
-  stump.src = base + 'harbor-stump.webp?v=v30.54.0-144554e';
+  stump.src = base + 'harbor-stump.webp?v=v30.55.0-f67e3ac';
   // 같은 판의 다른 그림 묶음 (2026-11-22) — 밤(-night: 달밤으로 다시 칠함, 사용자 「밤일 때 섬들만 낮이라 어색하다」) ·
   //  옛 해도(-map: 잉크·수채 옛 지도 그림, 사용자 「해도 버전 / 지금 같은 그림 버전을 눌러서 다르게 보이게」).
   //  Codex 가 같은 판을 다시 그리고 낮 판의 투명 모양으로 오려 낸 것(stock/chart-night · stock/chart-map). 쓸 때 처음 읽고, 다 오기 전엔 낮 판
   let chartStyle = saved('chartStyle') === 'map' ? 'map' : 'real';
   const artSet = (sfx, sea) => {
     const s = { asked: false, chart: null, chartB: null, isles: [], bigArt: {}, sea: null };
-    const file = f => f.replace(/\.webp$/, `-${sfx}.webp?v=v30.54.0-144554e`);
+    const file = f => f.replace(/\.webp$/, `-${sfx}.webp?v=v30.55.0-f67e3ac`);
     s.ready = () => !!(s.chart && s.chartB && STOCK_ISLE_SHEETS.every((_, i) => s.isles[i]) && Object.keys(BIG_ART).every(id => s.bigArt[id]) && (!sea || s.sea));
     s.load = () => {
       if (s.asked) return; s.asked = true;
@@ -67,7 +67,7 @@ export function mountExtras(env) {
     };
     return s;
   };
-  const nightArt = artSet('night'), mapArt = artSet('map', 'chart-sea-map.webp?v=v30.54.0-144554e');
+  const nightArt = artSet('night'), mapArt = artSet('map', 'chart-sea-map.webp?v=v30.55.0-f67e3ac');
   // 지금 그릴 그림: 옛 해도면 옛 해도 판(밤엔 종이째 어둡게) · 그림이면 밤엔 밤 판 · 아직 안 왔으면 낮 판
   const artNow = () => {
     const nt = isNight(), map = chartStyle === 'map';
@@ -77,8 +77,8 @@ export function mountExtras(env) {
   };
   const $ = id => document.getElementById(id);
   const later = []; let busy = false;   // 알림 줄 (도착 알림 뒤에 차례로)
-  const say = (text, ms = 3200) => { later.push([text, ms]); if (!busy) { busy = true; setTimeout(next, 4400); } };
-  function next() { const it = later.shift(); if (!it) { busy = false; return; } toast(it[0], it[1]); setTimeout(next, it[1] + 300); }
+  const say = (text, ms = 3200, snd = '') => { later.push([text, ms, snd]); if (!busy) { busy = true; setTimeout(next, 4400); } };
+  function next() { const it = later.shift(); if (!it) { busy = false; return; } toast(it[0], it[1]); if (it[2]) env.sound?.ui(it[2]); setTimeout(next, it[1] + 300); }
   let pop = null;   // 새로 선 것의 뿅
 
   // 항해 중 배 뒤 낚싯줄
@@ -99,19 +99,21 @@ export function mountExtras(env) {
     return { lines, catch: got ? item.id : null, found: found.map(f => f.id) };
   }
   // ── 도착 뒤 (기록이 생긴 다음) ──
-  function arrived(e) {
+  //  lost: 저장 공간이 꽉 차 기록이 안 남았다 → 「생겼어요」를 말하지 않는다 (다음에 켜면 없다)
+  function arrived(e, lost = false) {
     if (!e) return;
+    if (lost) { paintAll(); return; }
     const item = e.catch && CATCH[e.catch];
     if (item) say(`낚싯줄에 ${item.ko}${josa(item.ko, '이', '가')} 걸려 왔어요${item.material ? `. 섬 짓기에 ${MATERIAL_MIN}분어치 보태졌어요` : ''}${item.bonus ? '. 해도 안개가 조금 걷혔어요' : ''}`);
-    for (const id of e.found || []) say(ISLET[id] ? '해도에 새 섬이 나타났어요. 해도에서 이름을 지어 주세요' : `해도에 「${SPOT[id].ko}」${josa(SPOT[id].ko, '이', '가')} 생겼어요`, 3600);
+    for (const id of e.found || []) say(ISLET[id] ? '해도에 새 섬이 나타났어요. 해도에서 이름을 지어 주세요' : `해도에 「${SPOT[id].ko}」${josa(SPOT[id].ko, '이', '가')} 생겼어요`, 3600, 'news');
     const done = builds.add(e.to, e.min + (item?.material ? MATERIAL_MIN : 0));
     tellBuilt(e.to, done);
     paintAll();
   }
-  function focusDone(map, min) { const done = builds.add(map, min); tellBuilt(map, done); paintAll(); }
+  function focusDone(map, min, lost = false) { if (lost) return; const done = builds.add(map, min); tellBuilt(map, done); paintAll(); }
   function tellBuilt(map, done) {
     for (const b of done) say(`${placeName(map)}에 ${b.ko}${josa(b.ko, '이', '가')} 생겼어요`, 3200);
-    if (done.length) env.sound?.moreFx(done.some(b => b.id === 'fire') ? 'fire' : 'build', 0.6);   // v30.22 망치 톡톡 · 모닥불은 성냥
+    if (done.length) setTimeout(() => env.sound?.moreFx(done.some(b => b.id === 'fire') ? 'fire' : 'build', done.some(b => b.id === 'fire') ? 0.35 : 0.7), 900);   // 집중 끝의 합창, 도착 종과 겹치지 않게 조금 뒤에   // v30.22 망치 톡톡 · 모닥불은 성냥
     if (!done.length) { const n = builds.next(map); if (n && n.left <= 30) say(`${placeName(map)}, ${nextText(builds, map)}`, 2600); }
   }
   // ── 섬 장면 ──
@@ -213,9 +215,18 @@ export function mountExtras(env) {
     return c;
   }
   // 손이 움직이는 동안 쓰는 해도 한 장 — 한 번 그려 두고 옮기고 늘이기만 한다 (그리기는 무겁다: 안개·섬 그림 31장·항로)
-  let world = null, worldStale = true;
+  //  열 때마다 다시 그리면 느린 폰에서 약 1초 멈췄다 → 그림에 들어가는 것이 그대로면 그려 둔 것을 쓴다 (2026-12-28)
+  let world = null, worldStale = true, worldSig = null;
+  const worldR = () => Math.round(Math.min(3000, Math.max(1600, COMFY * dprOf())));
+  const imgs = v => !v || typeof v !== 'object' ? [v] : v.nodeType || typeof ImageBitmap !== 'undefined' && v instanceof ImageBitmap || typeof OffscreenCanvas !== 'undefined' && v instanceof OffscreenCanvas ? [v, v.complete, v.width] : Object.values(v).flatMap(imgs);
+  function sigOf(o) {
+    const big = Object.keys(BIG);
+    return [worldR(), o.home, o.atSea, o.activeTo, o.night, o.nightArt, o.mapStyle, o.mapNight, o.history, big.map(id => (o.open(id) ? 1 : 0) + ':' + o.builds(id)).join(), JSON.stringify([o.chart.found, o.chart.names]),
+      o.log.map(e => `${e.from}>${e.to}`).join(), ...[o.sheet, o.extra, o.bigArt, o.alt?.sheet, o.isles, o.sea].flatMap(imgs)];
+  }
+  const worldChanged = () => { const a = sigOf(chartOpts()), b = worldSig; return !b || a.length !== b.length || a.some((v, i) => v !== b[i]); };
   function buildWorld() {
-    const R = Math.round(Math.min(3000, Math.max(1600, COMFY * dprOf())));
+    const R = worldR(); worldSig = sigOf(chartOpts());
     world = world || document.createElement('canvas'); world.width = R; world.height = R;
     drawChart(world.getContext('2d'), R / K, chartOpts());
     worldStale = false;
@@ -271,31 +282,9 @@ export function mountExtras(env) {
   const show = v => { view = clampView(v); if (!frame) frame = requestAnimationFrame(() => { frame = 0; view = blit(view); clearTimeout(idle); idle = setTimeout(sharpen, 160); }); };
   const repaint = () => { if (view) show(view); };
   function paintChart() {
-    measureChrome();
     const box = $('chartBox'); if (!$('chartCv') || !box || box.closest('[hidden]')) return;
     chartArt();
-    const want = fitView();
-    let last = null; try { last = JSON.parse(saved(VIEW_KEY) || 'null'); } catch (e) { last = null; }
-    if (!view) view = last && isFinite(last.z) ? last : want;
-    worldStale = true;   // 그림이 늦게 왔거나 열린 섬이 바뀌었다 → 해도 한 장을 다시
-    if (userMoved) { view = drawView(view); }   // 둘러보는 중에 그림이 늦게 오면 그 자리 그대로 다시 그린다
-    else {
-      const same = Math.abs(view.z - want.z) < 0.005 && Math.abs(view.cx - want.cx) < 0.005 && Math.abs(view.cy - want.cy) < 0.005;
-      cancelAnimationFrame(anim);
-      if (same || matchMedia('(prefers-reduced-motion: reduce)').matches) { view = drawView(want); save(VIEW_KEY, JSON.stringify(want)); }
-      else {   // 지난번 본 범위에서 지금 범위로 천천히 움직인다
-        const from = view; view = drawView(from);
-        let t0 = 0;
-        const step = now => {
-          if (box.closest('[hidden]') || userMoved) return;
-          t0 = t0 || now; const u = Math.min(1, (now - t0) / 1200), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-          view = blit({ cx: from.cx + (want.cx - from.cx) * e, cy: from.cy + (want.cy - from.cy) * e, z: from.z + (want.z - from.z) * e });
-          if (u < 1) anim = requestAnimationFrame(step); else { save(VIEW_KEY, JSON.stringify(want)); sharpen(); }
-        };
-        setTimeout(() => { anim = requestAnimationFrame(step); }, 300);
-      }
-    }
-    if (worldStale) setTimeout(() => { if (worldStale && !$('chartView')?.hidden) buildWorld(); }, 60);   // 첫 끌기 때 멈칫하지 않게 미리
+    // 아래 안내 판을 먼저 채운다 — 빈 판 높이로 재면 처음 연 해도만 섬이 40px 쯤 아래로 내려가 있었다 (2026-12-28)
     const opened = Object.keys(BIG).filter(id => mapOpen(id)).length;
     $('chartCount').textContent = `열린 섬 ${opened} / ${Object.keys(BIG).length}`;
     const n = chart.next(voyage.sailedMs), tot = chart.total(voyage.sailedMs);
@@ -312,6 +301,31 @@ export function mountExtras(env) {
     }
     $('chartNote').textContent = stats ? (n ? `다음 ${n.kind === 'islet' ? '섬' : '곳'}까지 ${n.left.toFixed(1)}해리 더 가면 지도에 나타나요` : '지도를 다 그렸어요') : note;
     $('chartRoutesBtn').hidden = !voyage.log.length;
+    measureChrome();
+    const want = fitView();
+    let last = null; try { last = JSON.parse(saved(VIEW_KEY) || 'null'); } catch (e) { last = null; }
+    if (!view) view = last && isFinite(last.z) ? last : want;
+    if (worldChanged()) worldStale = true;   // 그림이 늦게 왔거나 열린 섬이 바뀌었다 → 해도 한 장을 다시
+    // 그려 둔 한 장이 있고 충분히 또렷한 배율이면 붙이기만 한다. 없으면 보이는 만큼만 먼저 그린다(한 장은 창이 다 열린 뒤에)
+    const put = v => !world || worldStale || drawnNight !== isNight() || geom(clampView(v)).S * dprOf() > world.width * 1.05 ? drawView(v) : blit(v);
+    if (userMoved) { view = put(view); }   // 둘러보는 중에 그림이 늦게 오면 그 자리 그대로 다시 그린다
+    else {
+      const same = Math.abs(view.z - want.z) < 0.005 && Math.abs(view.cx - want.cx) < 0.005 && Math.abs(view.cy - want.cy) < 0.005;
+      cancelAnimationFrame(anim);
+      if (same || matchMedia('(prefers-reduced-motion: reduce)').matches) { view = put(want); save(VIEW_KEY, JSON.stringify(want)); }
+      else {   // 지난번 본 범위에서 지금 범위로 천천히 움직인다
+        const from = view; view = put(from);
+        let t0 = 0;
+        const step = now => {
+          if (box.closest('[hidden]') || userMoved) return;
+          t0 = t0 || now; const u = Math.min(1, (now - t0) / 1200), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          view = blit({ cx: from.cx + (want.cx - from.cx) * e, cy: from.cy + (want.cy - from.cy) * e, z: from.z + (want.z - from.z) * e });
+          if (u < 1) anim = requestAnimationFrame(step); else { save(VIEW_KEY, JSON.stringify(want)); sharpen(); }
+        };
+        setTimeout(() => { anim = requestAnimationFrame(step); }, 300);
+      }
+    }
+    if (worldStale) setTimeout(() => { if (worldStale && !$('chartView')?.hidden) buildWorld(); }, 320);   // 첫 끌기 때 멈칫하지 않게 미리 (창이 떠오르는 0.22초 뒤에)
     $('chartCv').setAttribute('aria-label', `해도: ${note}`);
     const list = $('chartList'); list.textContent = '';
     for (const i of chart.islets) {

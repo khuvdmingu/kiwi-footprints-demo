@@ -1,5 +1,6 @@
 // 발자국 한글 서비스 워커 — 한 번 받은 파일을 기기에 저장해 두고, 인터넷이 없어도 거기서 꺼내 준다.
 //  - 첫 화면(index.html): 인터넷 먼저, 안 되면 저장본 → 새 버전을 올리면 다음에 열 때 바로 보인다.
+//  - 새 버전의 코드를 다 받아야 새 워커가 켜진다. 그 전에 인터넷이 끊기면 옛 버전이 그대로 열린다 (2026-12-28).
 //  - 나머지(모듈·그림·소리): 저장본 먼저, 없으면 받아서 저장 → 그림을 한꺼번에 받지 않고 본 것만 쌓인다.
 //  - 코드(모듈·스타일)의 저장 이름에는 버전이 들어간다. 새 버전이 켜지면 옛 저장분은 통째로 지운다.
 //    VERSION 은 tools/deploy-demo.sh 가 배포 버전(예: v18.0.0)으로 바꿔 넣는다.
@@ -9,7 +10,7 @@
 //    files.json 이 없으면(개발 중·옛 배포) 예전처럼 버전 저장소에 넣는다.
 //  - 새 버전을 올린 뒤 처음 열 때는 화면이 새 버전이고 워커는 아직 옛 버전이다. 그래서 주소의 꼬리표(?v=)가 가리키는
 //    버전의 목록을 보고 찾는다 — 옛 목록으로 찾으면 새 코드가 옛 그림을 받는다.
-const VERSION = 'v30.54.0-144554e';
+const VERSION = 'v30.55.0-f67e3ac';
 const CACHE = 'kiwi-footprints-' + VERSION, ASSETS = 'kiwi-footprints-assets', LIST = './files.json';
 
 // 그 버전의 지문 목록. 이 버전 것은 설치할 때 받아 저장소에 넣어 둔다(워커가 다시 켜지면 거기서 읽고, 못 넣었으면 다시 받는다)
@@ -34,18 +35,37 @@ const ROOT = new URL('./', self.location).href;
 // 이 파일의 저장 이름 (지문을 모르면 null)
 const keyOf = (map, url) => { const u = new URL(url); u.search = ''; u.hash = ''; const p = u.href.startsWith(ROOT) ? decodeURIComponent(u.href.slice(ROOT.length)) : '', h = map && Object.hasOwn(map, p) ? map[p] : null; return h ? u.href + '?h=' + h : null; };
 
+// 이 첫 화면이 이 버전 것인가. 배포할 때 main.js 주소에 버전이 붙는다(없으면 개발 중이거나 다른 페이지라 그대로 받는다)
+//  워커와 다른 버전의 첫 화면을 저장하면, 그 화면이 부르는 코드는 이 저장소에 다 없어서 인터넷 없이 열 때 켜지지 않는다
+const own = html => { const v = /src="src\/main\.js\?v=([^"]+)"/.exec(html)?.[1]; return !v || v === VERSION; };
+const isPage = key => /(\/|\.html)$/.test(new URL(key.url || key, self.location).pathname);
+async function put(c, key, res) {
+  if (isPage(key) && !own(await res.clone().text())) return false;
+  await c.put(key, res); return true;
+}
+
 // 첫 화면은 꼬리표를 붙여 서버에서 새로 받는다 (2026-12-28). c.add 는 브라우저나 길목에 최대 10분 남은 옛 첫 화면을 이 버전 저장소에 넣을 수 있었다
 //  → 옛 화면이 부르는 옛 모듈은 이미 지워져서, 새 버전을 처음 연 뒤 인터넷 없이 다시 열면 앱이 켜지지 않았다
 async function first(c, u) {
   const r = await fetch(u + '?_sw=' + Date.now(), { cache: 'no-store' });
+  if (r.ok && !await put(c, u, r.clone())) throw new Error('옛 첫 화면');   // 배포가 퍼지는 중이다. 다음에 다시 설치한다
+  return r;
+}
+// 첫 화면이 켜지는 데 필요한 코드(모듈과 스타일)의 주소. 첫 화면이 모두 적어 둔다(modulepreload)
+const codeOf = html => [...new Set([...html.matchAll(/(?:href|src)="([^"]+\.(?:js|css)\?v=([^"]+))"/g)].filter(m => m[2] === VERSION).map(m => m[1]))];
+async function code(c, u) {
+  if (await c.match(u)) return;
+  const r = await caches.match(u) || await fetch(u);   // 새 화면이 옛 워커를 거쳐 이미 받아 둔 것은 옮겨 담는다
   if (r.ok) await c.put(u, r);
 }
+// 코드를 다 받은 뒤에만 켜진다 (2026-12-28). 켜지면 옛 저장본을 지우므로, 받다가 인터넷이 끊기면 설치를 그만두고 옛 워커가 옛 버전을 그대로 열어 준다
+//  받은 데까지는 남아 있어 다음에 이어서 받는다. 서버에 없는 파일(404)은 건너뛴다 — 하나 때문에 새 버전이 영영 켜지지 않으면 안 된다
 self.addEventListener('install', e => {
-  // 하나라도 못 받으면 설치 전체가 실패하므로 따로따로 (폴더 주소 './' 를 index.html 로 안 돌려주는 서버도 있다)
-  e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all([...['./', './index.html', './manifest.webmanifest'].map(u => first(c, u).catch(() => {})),
-      files()]))
-    .then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE), page = await first(c, './index.html');
+    await Promise.all([first(c, './'), first(c, './manifest.webmanifest'), files(), ...codeOf(page.ok ? await page.text() : '').map(u => code(c, u))]);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
@@ -66,7 +86,7 @@ const mine = req => req.method === 'GET' && new URL(req.url).origin === location
 
 // 저장은 화면에 돌려준 뒤에 이어진다. 브라우저에 알려 두지(waitUntil) 않으면 화면을 바로 닫을 때 워커가 먼저 꺼져 저장이 끊기고, 다음에 또 받는다
 function store(e, res) {
-  if (res && res.ok && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {})); }
+  if (res && res.ok && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => put(c, e.request, copy)).catch(() => {})); }
   return res;
 }
 // 버전 꼬리표(?v=)가 없는 주소는 브라우저가 최대 10분 옛 파일을 줄 수 있다 → 지문으로 저장할 때는 서버에 확인한다
@@ -102,7 +122,7 @@ self.addEventListener('fetch', e => {
     //  → 매번 꼬리표를 붙여 서버에서 새로 받는다. 첫 화면 한 장뿐이라 부담이 없다
     const u = new URL(req.url); u.searchParams.set('_sw', Date.now());
     e.respondWith(fetch(u, { cache: 'no-store', credentials: 'same-origin' }).then(res => store(e, res))
-      .catch(async () => (await caches.match(req, { ignoreSearch: true })) || caches.match('./index.html')));
+      .catch(async () => { const c = await caches.open(CACHE); return await c.match(req, { ignoreSearch: true }) || await c.match('./index.html') || caches.match('./index.html'); }));
     return;
   }
   e.respondWith(asset(e, req).then(res => res || caches.open(CACHE).then(c => c.match(req)).then(hit => hit || fetch(req).then(r => store(e, r)))));
@@ -113,5 +133,5 @@ self.addEventListener('message', e => {
   if (e.data?.type !== 'warm' || !Array.isArray(e.data.urls)) return;
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(e.data.urls
     .filter(u => { try { return new URL(u).origin === location.origin; } catch { return false; } })
-    .map(async u => { try { if (await asset(e, u, u)) return; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } } catch {} }))));
+    .map(async u => { try { if (await asset(e, u, u)) return; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await put(c, u, r); } } catch {} }))));
 });

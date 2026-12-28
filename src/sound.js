@@ -9,14 +9,14 @@
 //  믹서 값(소리 켜기·음악·환경음·효과음·발자국 음악)은 기기에 기억한다.
 //  브라우저는 사용자 동작 안에서만 소리를 열 수 있어서 unlock() 을 그때 부른다. 탭을 숨기면 멈춘다.
 
-import { Music } from './music.js?v=v30.54.0-144554e';
-import { STOCK_PLACES } from './maps-stock.js?v=v30.54.0-144554e';
-import { WATER_PLACES } from './maps-water.js?v=v30.54.0-144554e';
-import { WATER_MIX, airOf, airTick } from './place-air.js?v=v30.54.0-144554e';
+import { Music } from './music.js?v=v30.55.0-f67e3ac';
+import { STOCK_PLACES } from './maps-stock.js?v=v30.55.0-f67e3ac';
+import { WATER_PLACES } from './maps-water.js?v=v30.55.0-f67e3ac';
+import { WATER_MIX, airOf, airTick } from './place-air.js?v=v30.55.0-f67e3ac';
 
 // v16 아이템 소리·곡은 오픈소스 녹음 — 목록·출처는 카탈로그 한 곳 (src/tracks/index.js). assets/audio/ 에서 처음 고를 때 받는다
 //  STEP_SAMPLES: 0.5초 칸마다 한 걸음 · NATURE_LOOPS: 끝과 처음을 겹쳐 이음매 없이 도는 고리 · SONG_TRACKS: 곡 고리
-import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.54.0-144554e';
+import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.55.0-f67e3ac';
 export { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, NATURAL_STEPS };
 const AUDIO = 'assets/audio/';
 // 곡·자연 배경 고리는 풀어 두면 한 곡에 수십 MB(48kHz 기준 최대 약 96MiB)라, 고리 자리마다 지금 것 + 바로 전 것만 들고 있는다 (2026-10-19)
@@ -33,6 +33,7 @@ export const VOY_FX = {
 };
 export const VOY_BED = ['voy-boat-a.mp3', 'voy-boat-b.mp3'];
 // v30.22 효과음 6 (재고 stock/sound 2026-10-21 Seedance 소리, −22 LUFS 근처) — 한 판씩. 섬 쪽 소리는 미리 안 받아 두므로 처음엔 받는 대로(1.5초 안) 낸다
+const HAND_FX = new Set(['chart', 'build', 'fire', 'letter', 'journal', 'confirm', 'tap']);   // 「효과음」 묶음
 export const MORE_FX = {
   dolphins: 'fx-dolphins.mp3',   // 돌고래 무리가 나타날 때 (sea-life.js onStart)
   seabird: 'fx-seabird.mp3',     // 사건 「물 위에서 쉬는 새」
@@ -101,7 +102,10 @@ export class Sound {
   setOn(v) {
     this.mix.on = v; this.saveMix();
     if (!this.ctx) { if (v) this.unlock(); return; }
-    if (v) this.ctx.resume(); else this.ctx.suspend();
+    // 바로 멈추면 파도와 음악이 뚝 끊긴다 → 0.2초 동안 줄인 뒤에 멈춘다 (2026-12-28)
+    clearTimeout(this.offT); const t = this.ctx.currentTime, g = this.master?.gain;
+    if (v) { this.ctx.resume(); g?.setTargetAtTime(this.hush === 'all' ? 0 : 0.9, t, 0.08); }
+    else { g?.setTargetAtTime(0, t, 0.05); this.offT = setTimeout(() => { if (!this.mix.on) this.ctx.suspend(); }, 220); }
   }
   setMix(part) {
     Object.assign(this.mix, part); this.saveMix();
@@ -479,9 +483,11 @@ const wm = this.onVoyage ? WATER_MIX.sea : WATER_MIX[airOf(this.place).water];  
   }
   voyLoad() { if (this.ctx) for (const f of [...Object.values(VOY_FX).flat(), MORE_FX.dolphins, MORE_FX.seabird, MORE_FX.bell, MORE_FX.oar]) this.loadBuf(f); }
   // v30.22 효과음 한 번 (MORE_FX). 받아 둔 게 없으면 받기 시작해 1.5초 안에 오면 그때 낸다 — 늦게 오면 이번은 조용히
+  //  손으로 한 일과 게임의 사건은 「효과음」, 바다와 새는 「파도와 날씨」 크기를 따른다 (2026-12-28, 예전엔 모두 「파도와 날씨」라 효과음을 0 으로 해도 편지 소리가 났다). 기본 크기에서는 들리는 크기가 같다
   moreFx(kind, vel = 0.6) {
+    const hand = HAND_FX.has(kind), bus = hand ? 'sfx' : 'amb', lv = hand ? vel * DEFAULT_MIX.amb / DEFAULT_MIX.sfx : vel;
     const f = MORE_FX[kind]; if (!f || !this.ctx) return false;
-    const play = b => { const ctx = this.ctx, src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = vel; src.connect(g); this.route(g, 'amb', 0, 0.2); src.start(ctx.currentTime); };
+    const play = b => { const ctx = this.ctx, src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = lv; src.connect(g); this.route(g, bus, 0, 0.2); src.start(ctx.currentTime); };
     if (this.got?.[f]) { play(this.got[f]); return true; }
     const t0 = Date.now(); Promise.resolve(this.loadBuf(f)).then(b => { if (b && Date.now() - t0 < 1500) play(b); });
     return false;
@@ -637,6 +643,7 @@ const wm = this.onVoyage ? WATER_MIX.sea : WATER_MIX[airOf(this.place).water];  
     else if (kind === 'on') { this.pluck(n(5), 0.03, 0, 0.3); this.pluck(n(7), 0.034, 0.07, 0.45); }      // 스위치 켬: 올라가는 두 음
     else if (kind === 'off') { this.pluck(n(7), 0.028, 0, 0.28); this.pluck(n(5), 0.026, 0.07, 0.35); }   // 끔: 내려오는 두 음
     else if (kind === 'miss') { this.pluck(this.scaleNote(4), 0.05, 0, 0.3); this.pluck(this.scaleNote(3), 0.045, 0.12, 0.45); }   // 아쉬움: 낮고 부드럽게
+    else if (kind === 'news') { const t = this.ctx.currentTime; [5, 7, 9].forEach((d, i) => this.bell(this.scaleNote(d) + 12, 0.03 - i * 0.004, t + i * 0.13)); }   // 좋은 소식(해도에 새 섬, 새 길): 멀리서 종 셋
     else if (kind === 'photo') { this.noise(0.035, 3200, 1.4, 0.1); this.noise(0.06, 1700, 1.1, 0.09, 0.075); }   // 찰칵
     else if (kind === 'rake') for (let i = 0; i < 3; i++) this.noise(0.55, 2100 - i * 350, 0.7, 0.045, i * 0.42, 'bandpass', (i - 1) * 0.5, 'amb');   // 갈퀴가 모래를 긋는다
     else return false;

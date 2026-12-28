@@ -1,8 +1,8 @@
-import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.54.0-144554e';
-import { BoatPreview } from './boat-preview.js?v=v30.54.0-144554e';
-import { KiwiStage } from './kiwi-stage.js?v=v30.54.0-144554e';
-import { mountJump } from './jump.js?v=v30.54.0-144554e';
-import { ITEMS } from '../items.js?v=v30.54.0-144554e';
+import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.55.0-f67e3ac';
+import { BoatPreview } from './boat-preview.js?v=v30.55.0-f67e3ac';
+import { KiwiStage } from './kiwi-stage.js?v=v30.55.0-f67e3ac';
+import { mountJump } from './jump.js?v=v30.55.0-f67e3ac';
+import { ITEMS } from '../items.js?v=v30.55.0-f67e3ac';
 // src/ui/shell.js — 2026-10-24 UI 구조 개편 (결정 10개: _views/html-views/2026-10-24_kiwi-ui-restructure.html)
 //
 //  마크업은 index.html 에 제자리로 있고(예전 src/ia/ia.js 처럼 뜬 뒤에 옮기지 않는다), 여기는 새 창 셋의 동작만 맡는다.
@@ -124,7 +124,7 @@ export function mountShell(env) {
       if (!save && draft) { if (changed()) { restore(draft); env.toast('바꾼 것을 되돌렸어요'); } if (journalOn) env.wardrobeJournal.recover(); }
       else if (save && draft) {
         if (journalOn && !env.wardrobeJournal.commit(snap())) { env.toast('저장하지 못했어요. 다시 시도해 주세요'); return; }
-        if (changed()) env.toast('저장했어요');
+        if (changed()) { env.toast('저장했어요'); env.sound?.ui('on'); }
       }
       draft = null; paintCollection();
     }
