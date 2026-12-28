@@ -1,18 +1,18 @@
 // letters/index.js — 편지 시스템 (v29.28): 키위 쪽지와 손님 동물 편지를 한곳에서
 //
 //  보내는 이   kiwi 성격 4가지(temper.js) · 손님 동물(guests.js 의 id) · 이름 박힌 손님 키위(쪽지 by)
-//  상황 칸     cheer 응원(키위) · visit 방문(동물, 순서대로) · thanks 보통 선물 고마움(동물, 묶음) · liked 좋아하는 것 맞힘(동물) · bond 사이 단계(동물, BOND_AT 번째 선물에 한 번)
+//  상황 칸     cheer 응원(키위) · visit 방문(동물, 순서대로) · thanks 보통 선물 고마움(동물, 묶음) · liked 좋아하는 것 맞힘(동물) · bond 사이 단계(동물, BOND_AT 번째 선물에 한 번) · season 계절(동물, 철마다 한 번) · again 좋아하는 같은 물건을 또 받았을 때
 //  고르는 방식 pool 묶음에서 고르기(안 본 것 · 상황 · 주제) · seq 순서대로 · once 조건 처음 채울 때 한 번(사이 단계 — 2단계)
 //  글          지금은 한국어만 (letters/ko/). 엔진·정보는 언어와 무관하게, 글은 번호로 찾는다 — 나중에 다른 언어는 번호 → 글 파일만 더한다
 //  자세한 규칙·새 동물 붙이는 법: docs/LETTERS.md · 자동 검사: test/letters-lint.test.mjs
 
-import todak from './ko/kiwi/todak.js?v=v30.53.1-88fa622';
-import jan from './ko/kiwi/jan.js?v=v30.53.1-88fa622';
-import hd from './ko/kiwi/hd.js?v=v30.53.1-88fa622';
-import bs from './ko/kiwi/bs.js?v=v30.53.1-88fa622';
-import ANIMALS from './ko/animals/index.js?v=v30.53.1-88fa622';
-import common from './ko/common.js?v=v30.53.1-88fa622';
-import { eul, iga } from './josa.js?v=v30.53.1-88fa622';
+import todak from './ko/kiwi/todak.js?v=v30.54.0-144554e';
+import jan from './ko/kiwi/jan.js?v=v30.54.0-144554e';
+import hd from './ko/kiwi/hd.js?v=v30.54.0-144554e';
+import bs from './ko/kiwi/bs.js?v=v30.54.0-144554e';
+import ANIMALS from './ko/animals/index.js?v=v30.54.0-144554e';
+import common from './ko/common.js?v=v30.54.0-144554e';
+import { eul, iga } from './josa.js?v=v30.54.0-144554e';
 
 export { ANIMALS };
 export const THEMES = {
@@ -30,6 +30,7 @@ export const MAX_LEN = { kiwi: 90, animal: 120 };
 export const BANNED = ['벌레', '지렁이', '모기', '파리', '개미', '바퀴벌레', '구더기', 'MBTI'];   // 키위 세계 금지 소재 (반딧불·나비는 예외로 허용)
 export const MIN = { kiwi: 20, visit: 10, liked: 1, bond: 3 };   // v29.33 방문 이야기 10통 · 사이 단계 3통 — 새 동물도
 // v29.33 사이 단계: 그 동물에게 준 선물이 이만큼 쌓인 날 한 번씩 오는 특별한 편지 (bond[0] · [1] · [2])
+export const SEASONS4 = ['spring', 'summer', 'autumn', 'winter'];   // 2026-12-28 계절 편지(season): 손님마다 이 순서로 한 통씩 (번호 <동물>-s1 ~ s4)
 export const BOND_AT = [3, 7, 15];   // 최소 분량 — 새 동물도 이만큼은 써야 시험을 통과한다
 
 // 키위 응원 쪽지 (성격은 파일이 정한다)
@@ -51,26 +52,23 @@ export function fill(t, v = {}) {
 // ── 손님 동물 ──
 export const visitTexts = id => (ANIMALS[id]?.visit || []).map(l => l.t);   // 순서대로 (guests.js 가 손님 편지로 쓴다)
 // 고마움 편지: liked 면 그 물건 전용(없으면 그 동물 공통, 그것도 없으면 첫 줄) 한 줄, 아니면 그 동물 고마움 글(없으면 모두의 글) — n 으로 고정해 다시 읽어도 같다
-export function thanksLetter(id, gift, liked, n = 0, key = '') {
-  const a = ANIMALS[id] || {};
-  if (liked) {
-    const L = a.liked || [], l = L.find(x => x.key === key) || L.find(x => !x.key) || L[0];   // 그 물건 전용 → 공통 → 아무거나
-    return `${eul(gift)} 받았어요!\n${l ? fill(l.t, { gift }) : ''}`;
-  }
-  const pool = a.thanks?.length ? a.thanks : COMMON_THANKS;
-  return fill(pool[n % pool.length].t, { gift });
+// same: 좋아하는 같은 물건을 전에 몇 번 받았나. 처음은 그 물건 전용 글, 또 받으면 again 을 돌려 준다 (2026-12-28 — 예전에는 줄 때마다 글자까지 같은 편지였다)
+function thanksPick(id, liked, n, key, same) {
+  const a = ANIMALS[id] || {}, again = a.again || [], r = same % (again.length + 1);
+  if (liked && r) return again[r - 1];
+  if (liked) { const L = a.liked || []; return L.find(x => x.key === key) || L.find(x => !x.key) || L[0]; }   // 그 물건 전용 → 공통 → 아무거나
+  const pool = a.thanks?.length ? a.thanks : COMMON_THANKS; return pool[n % pool.length];
+}
+export function thanksLetter(id, gift, liked, n = 0, key = '', same = 0) {
+  const l = thanksPick(id, liked, n, key, same), t = l ? fill(l.t, { gift }) : '';
+  return liked && !ANIMALS[id]?.again?.includes(l) ? `${eul(gift)} 받았어요!\n${t}` : t;
 }
 
 // v29.32 번호로 편지 찾기 (평가 복사 · 나중 번역) — 키위 쪽지 · 동물 편지 · 모두의 글
-const ALL_LETTERS = new Map([...CHEERS, ...COMMON_THANKS, ...Object.values(ANIMALS).flatMap(a => [...(a.visit || []), ...(a.thanks || []), ...(a.liked || []), ...(a.bond || [])])].map(l => [l.id, l]));
+const ALL_LETTERS = new Map([...CHEERS, ...COMMON_THANKS, ...Object.values(ANIMALS).flatMap(a => [...(a.visit || []), ...(a.thanks || []), ...(a.liked || []), ...(a.bond || []), ...(a.season || []), ...(a.again || [])])].map(l => [l.id, l]));
 export const letterById = id => ALL_LETTERS.get(id) || null;
 // 고마움 편지가 어느 번호였나 (thanksLetter 와 같은 규칙)
-export function thanksId(id, liked, n = 0, key = '') {
-  const a = ANIMALS[id] || {};
-  if (liked) { const L = a.liked || []; return (L.find(x => x.key === key) || L.find(x => !x.key) || L[0])?.id || ''; }
-  const pool = a.thanks?.length ? a.thanks : COMMON_THANKS;
-  return pool[n % pool.length]?.id || '';
-}
+export function thanksId(id, liked, n = 0, key = '', same = 0) { return thanksPick(id, liked, n, key, same)?.id || ''; }
 
 // ── 고르는 방식: pool ──
 //  list 중 안 본 것(seen)에서, 지금 상황 꼬리표(ctx)가 맞는 것을 60% 먼저(값 2 인 「꼭」 상황은 95%), 바로 전 주제(lastTh)는 피한다.

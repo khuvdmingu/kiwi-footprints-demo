@@ -162,7 +162,7 @@ export const WEAR_GROUPS = [
   ] },
 ];
 
-export const WEAR_MORE = WEAR_GROUPS.flatMap(g => g.list.map(([id, name, note, x, y, w, h, part]) => ({ id, name, note, group: g.name, part, at: { file: 'wear/' + id + '.webp?v=v30.53.1-88fa622', x, y, w, h } })));
+export const WEAR_MORE = WEAR_GROUPS.flatMap(g => g.list.map(([id, name, note, x, y, w, h, part]) => ({ id, name, note, group: g.name, part, at: { file: 'wear/' + id + '.webp?v=v30.54.0-144554e', x, y, w, h } })));
 // 머리에 얹는 것과 몸에 두르는 것의 자리표 (headwear.js, bodywear.js 가 제 표에 더한다)
 export const MORE_HEAD = Object.fromEntries(WEAR_MORE.filter(o => !o.part).map(o => [o.id, o.at]));
 export const MORE_BODY = Object.fromEntries(WEAR_MORE.filter(o => o.part).map(o => [o.id, { ...o.at, part: o.part }]));

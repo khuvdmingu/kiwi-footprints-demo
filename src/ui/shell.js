@@ -1,7 +1,8 @@
-import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.53.1-88fa622';
-import { BoatPreview } from './boat-preview.js?v=v30.53.1-88fa622';
-import { KiwiStage } from './kiwi-stage.js?v=v30.53.1-88fa622';
-import { ITEMS } from '../items.js?v=v30.53.1-88fa622';
+import { wireTabs, rememberOpener, returnFocus, installDialogKeyboard } from './a11y.js?v=v30.54.0-144554e';
+import { BoatPreview } from './boat-preview.js?v=v30.54.0-144554e';
+import { KiwiStage } from './kiwi-stage.js?v=v30.54.0-144554e';
+import { mountJump } from './jump.js?v=v30.54.0-144554e';
+import { ITEMS } from '../items.js?v=v30.54.0-144554e';
 // src/ui/shell.js — 2026-10-24 UI 구조 개편 (결정 10개: _views/html-views/2026-10-24_kiwi-ui-restructure.html)
 //
 //  마크업은 index.html 에 제자리로 있고(예전 src/ia/ia.js 처럼 뜬 뒤에 옮기지 않는다), 여기는 새 창 셋의 동작만 맡는다.
@@ -53,6 +54,12 @@ export function mountShell(env) {
   const chartView = $('chartView'), chartBtn = $('chartBtn');
   const basketTab = wireTabs(basket, 'basket', { load: get, save: put, first: 'photo' });
   const wardTab = wireTabs(ward, 'ward', { load: get, save: put, first: 'kiwi' });
+  // 긴 칸의 바로 가기 줄 (jump.js): 창이나 탭이 열릴 때마다 지금 보이는 제목으로 다시 만든다
+  for (const [win, name] of [[basket, 'letter'], [basket, 'dex'], [ward, 'kiwi'], [ward, 'boat']]) {
+    const pane = win.querySelector(`[data-pane="${name}"]`); if (!pane || !globalThis.MutationObserver) continue;
+    const paint = mountJump(pane), later = () => requestAnimationFrame(() => requestAnimationFrame(paint)), mo = new MutationObserver(later);
+    for (const el of [win, pane]) mo.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  }
 
   // ── 바구니 ──
   function openBasket(open) {
@@ -79,7 +86,7 @@ export function mountShell(env) {
   const kiwiStage = new KiwiStage($('kiwiPreview'), $('kiwiPreviewNote'));
   // v29.12 한 창 두 얼굴: 꾸미기(dress) = 키위 · 배·돛 / 소리(sound) = 배경 소리 · 키위 소리
   const MODES = { dress: { title: '꾸미기', sub: '눌러서 바로 입혀 봐요. 저장해야 남아요', first: 'kiwi' },
-    sound: { title: '소리', sub: '눌러서 들어 봐요. 고르는 소리만 들려요. 저장해야 남아요', first: 'bg' } };
+    sound: { title: '소리', sub: '눌러서 바로 들어 봐요. 저장해야 남아요', first: 'bg' } };
   let mode = 'dress';
   const curTab = () => ward.querySelector('[role="tab"][aria-selected="true"]')?.dataset.tab;
   function setMode(m) {

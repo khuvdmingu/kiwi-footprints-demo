@@ -9,13 +9,14 @@
 //  믹서 값(소리 켜기·음악·환경음·효과음·발자국 음악)은 기기에 기억한다.
 //  브라우저는 사용자 동작 안에서만 소리를 열 수 있어서 unlock() 을 그때 부른다. 탭을 숨기면 멈춘다.
 
-import { Music } from './music.js?v=v30.53.1-88fa622';
-import { STOCK_PLACES } from './maps-stock.js?v=v30.53.1-88fa622';
-import { WATER_PLACES } from './maps-water.js?v=v30.53.1-88fa622';
+import { Music } from './music.js?v=v30.54.0-144554e';
+import { STOCK_PLACES } from './maps-stock.js?v=v30.54.0-144554e';
+import { WATER_PLACES } from './maps-water.js?v=v30.54.0-144554e';
+import { WATER_MIX, airOf, airTick } from './place-air.js?v=v30.54.0-144554e';
 
 // v16 아이템 소리·곡은 오픈소스 녹음 — 목록·출처는 카탈로그 한 곳 (src/tracks/index.js). assets/audio/ 에서 처음 고를 때 받는다
 //  STEP_SAMPLES: 0.5초 칸마다 한 걸음 · NATURE_LOOPS: 끝과 처음을 겹쳐 이음매 없이 도는 고리 · SONG_TRACKS: 곡 고리
-import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.53.1-88fa622';
+import { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, FX_SAMPLES, NATURAL_STEPS, KIWI_VOICES, TRACK } from './tracks/index.js?v=v30.54.0-144554e';
 export { STEP_SAMPLES, NATURE_LOOPS, SONG_TRACKS, NATURAL_STEPS };
 const AUDIO = 'assets/audio/';
 // 곡·자연 배경 고리는 풀어 두면 한 곡에 수십 MB(48kHz 기준 최대 약 96MiB)라, 고리 자리마다 지금 것 + 바로 전 것만 들고 있는다 (2026-10-19)
@@ -49,6 +50,7 @@ export const MORE_FX = {
 
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 const MIX_KEY = 'kiwi-footprints.mix';
+const BUSES = ['music', 'amb', 'sfx'];
 const DEFAULT_MIX = { on: true, music: 0.55, amb: 0.8, sfx: 0.85, steps: true, stepPack: 'music', nature: 'none', song: 'auto', voice: 'inst', natStep: 'place', findPack: 'base' };
 // v18.7 키위 소리 두 갈래 (사용자 2026-10-17): voice 'inst' = 악기 소리(발자국 음악·바닥별 악기·나무 콕, 지금까지 그대로)
 //  · 'natural' = 자연스러운 소리(녹음 — 걷기·종종걸음·콕). natStep 'place' 면 장소를 따라 바뀐다
@@ -104,15 +106,19 @@ export class Sound {
   setMix(part) {
     Object.assign(this.mix, part); this.saveMix();
     if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    for (const b of ['music', 'amb', 'sfx']) this.bus[b].gain.setTargetAtTime(this.solo && !this.solo.includes(b) ? 0 : this.mix[b], t, 0.1);
+    this.level(0.1);
   }
   // v29.12 소리 고르는 창: 고르는 갈래만 들린다 (['music', 'amb'] 배경 소리 · ['sfx'] 키위 소리 · null 평소대로)
   setSolo(list) {
     this.solo = list && list.length ? list : null;
-    if (!this.ctx) return;
+    if (this.ctx) this.level(0.15);
+  }
+  // 묶음마다 크기 둘: 소리 그대로(bus)와 잔향으로 보내는 몫(wet). 잔향은 묶음을 거치지 않아서 크기를 0 으로 해도 희미하게 남았다 (2026-12-28). 기본 크기부터는 예전과 같은 울림
+  gainOf(b) { return this.solo && !this.solo.includes(b) ? 0 : this.mix[b]; }
+  wetOf(b) { return Math.min(1, this.gainOf(b) / DEFAULT_MIX[b]); }
+  level(ease) {
     const t = this.ctx.currentTime;
-    for (const k of ['music', 'amb', 'sfx']) this.bus[k].gain.setTargetAtTime(this.solo && !this.solo.includes(k) ? 0 : this.mix[k], t, 0.15);
+    for (const b of BUSES) { this.bus[b].gain.setTargetAtTime(this.gainOf(b), t, ease); this.wet[b].gain.setTargetAtTime(this.wetOf(b), t, ease); }
   }
 
   unlock() {
@@ -120,13 +126,13 @@ export class Sound {
     if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
-    const ctx = (this.ctx = new C());
+    let ctx; try { ctx = this.ctx = new C(); } catch (e) { return; }   // 소리 장치를 못 여는 기기: 소리 없이 간다 (예외가 새면 누른 것까지 멈췄다)
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 3;
     comp.connect(ctx.destination);
     this.master = ctx.createGain(); this.master.gain.value = this.hush === 'all' ? 0 : 0.9; this.master.connect(comp);
-    this.bus = {};
-    for (const b of ['music', 'amb', 'sfx']) { const g = ctx.createGain(); g.gain.value = this.mix[b]; g.connect(this.master); this.bus[b] = g; }
+    this.bus = {}; this.wet = {};
+    for (const b of BUSES) { const g = ctx.createGain(); g.gain.value = this.gainOf(b); g.connect(this.master); this.bus[b] = g; }
     // 잔향: 양쪽 채널에 따로 감쇠하는 잡음으로 충격 응답을 만든다
     this.verb = ctx.createConvolver();
     const len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -134,6 +140,7 @@ export class Sound {
     this.verb.buffer = ir;
     const vg = ctx.createGain(); vg.gain.value = 0.5;
     this.verb.connect(vg); vg.connect(this.master);
+    for (const b of BUSES) { const g = ctx.createGain(); g.gain.value = this.wetOf(b); g.connect(this.verb); this.wet[b] = g; }
 
     // 잡음 버퍼
     const n3 = ctx.sampleRate * 3;
@@ -161,6 +168,14 @@ export class Sound {
       this.route(swell, 'amb', pan, 0.15);
       this.sea.push({ f, g });
     }
+    // 개울: 잔 거품이 구르듯 높낮이가 다른 두 줄기가 서로 다른 빠르기로 떨린다
+    this.brookG = ctx.createGain(); this.brookG.gain.value = 0;
+    for (const [freq, rate, off] of [[620, 3.1, 0.4], [1150, 4.7, 1.9]]) {
+      const src = this.loop(this.brown, off), f = ctx.createBiquadFilter(), v = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), lf = ctx.createGain();
+      f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 2.2; v.gain.value = 1.6; lfo.frequency.value = rate; lg.gain.value = 0.7; lf.gain.value = freq * 0.22;
+      lfo.connect(lg); lg.connect(v.gain); lfo.connect(lf); lf.connect(f.frequency); lfo.start(); src.connect(f); f.connect(v); v.connect(this.brookG);
+    }
+    this.route(this.brookG, 'amb', 0.15, 0.15);
     // 비
     const rain = this.loop(this.white);
     const rh = ctx.createBiquadFilter(); rh.type = 'highpass'; rh.frequency.value = 1400;
@@ -195,11 +210,10 @@ export class Sound {
   }
   route(node, bus = 'sfx', pan = 0, rev = 0.25) {
     if (this.hush && bus === 'sfx') return;
-    if (this.solo && !this.solo.includes(bus)) return;   // 잔향까지 (잔향은 묶음을 거치지 않는다)
     const p = this.ctx.createStereoPanner();
     p.pan.value = Number.isFinite(pan) ? Math.max(-1, Math.min(1, pan)) : 0;   // 폭 0 인 창에서 x / W 가 NaN — 가운데로 (2026-11-22)
     node.connect(p); p.connect(this.bus[bus]);
-    if (rev > 0) { const s = this.ctx.createGain(); s.gain.value = rev; p.connect(s); s.connect(this.verb); }
+    if (rev > 0) { const s = this.ctx.createGain(); s.gain.value = rev; p.connect(s); s.connect(this.wet[bus] || this.wet.music); }   // gen(생성 음악)은 음악 묶음 앞의 한 단이라 울림도 음악을 따른다
   }
 
   gap(name, sec) {
@@ -221,19 +235,12 @@ export class Sound {
     high = fin(high); rain = fin(rain); wind = fin(wind);
     const t = this.ctx.currentTime;
     const duck = this.mix.nature !== 'none' ? 0.5 : 1;   // 자연 배경을 고르면 파도는 절반 (고른 소리가 앞으로)
-    for (const s of this.sea) { s.g.gain.setTargetAtTime((0.14 + high * 0.24) * duck, t, 0.25); s.f.frequency.setTargetAtTime(330 + high * 900, t, 0.25); }
+const wm = this.onVoyage ? WATER_MIX.sea : WATER_MIX[airOf(this.place).water];   // 물가마다 다른 물소리 (place-air.js)
+    for (const s of this.sea) { s.g.gain.setTargetAtTime((wm.base + high * wm.high) * duck, t, 0.25); s.f.frequency.setTargetAtTime(wm.tone + high * 900, t, 0.25); }
+    this.brookG?.gain.setTargetAtTime(wm.brook * duck, t, 0.8);
     this.rainG.gain.setTargetAtTime(rain * 0.16, t, 0.5);
     this.windG.gain.setTargetAtTime(wind * 0.55, t, 0.5);
-    // 밤 귀뚜라미: 여기저기서 짧은 찌르르 세 번
-    if (this.mix.nature === 'none' && night > 0.5 && rain < 0.3 && this.gap('cricket', 0.5 + Math.random() * 1.2)) {
-      const f = 4100 + Math.random() * 500, pan = Math.random() * 2 - 1;
-      for (let i = 0; i < 3; i++) {
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain(), w = t + i * 0.07;
-        o.frequency.value = f;
-        g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(0.014 * night, w + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, w + 0.05);
-        o.connect(g); this.route(g, 'amb', pan, 0.3); o.start(w); o.stop(w + 0.06);
-      }
-    }
+    if (this.mix.nature === 'none' && !this.onVoyage) airTick(this, { night, hour, rain, weather });   // 낮의 새, 밤의 귀뚜라미와 개구리
     if (!this.loopsOn) { this.loopsOn = true; if (NATURE_LOOPS[this.mix.nature]) this.setNature(this.mix.nature); if (SONG_TRACKS[this.mix.song]) this.setSong(this.mix.song); }
     if (this.mix.nature !== 'none') this.natureTick(night);
     this.music.tick();
@@ -622,6 +629,20 @@ export class Sound {
   }
   jingle() { this.chorus(); }
 
+  // 화면을 만지는 소리 (2026-12-28): 아주 작게, 지금 곡의 화음 안에서. 집중 중 「사건 소리만 끔」이면 쉰다
+  ui(kind) {
+    if (!this.ready() || !this.gap('ui', 0.06)) return false;
+    const n = i => this.scaleNote(i) + 12;
+    if (kind === 'pick') this.wood(n(6), 0.022);                                                        // 탭 · 하나 고르기
+    else if (kind === 'on') { this.pluck(n(5), 0.03, 0, 0.3); this.pluck(n(7), 0.034, 0.07, 0.45); }      // 스위치 켬: 올라가는 두 음
+    else if (kind === 'off') { this.pluck(n(7), 0.028, 0, 0.28); this.pluck(n(5), 0.026, 0.07, 0.35); }   // 끔: 내려오는 두 음
+    else if (kind === 'miss') { this.pluck(this.scaleNote(4), 0.05, 0, 0.3); this.pluck(this.scaleNote(3), 0.045, 0.12, 0.45); }   // 아쉬움: 낮고 부드럽게
+    else if (kind === 'photo') { this.noise(0.035, 3200, 1.4, 0.1); this.noise(0.06, 1700, 1.1, 0.09, 0.075); }   // 찰칵
+    else if (kind === 'rake') for (let i = 0; i < 3; i++) this.noise(0.55, 2100 - i * 350, 0.7, 0.045, i * 0.42, 'bandpass', (i - 1) * 0.5, 'amb');   // 갈퀴가 모래를 긋는다
+    else return false;
+    return true;
+  }
+
   // 갈매기 (v7): 멀리서 짧게 내려가는 "꺄-" 두세 번
   gull(x = this.stage.W / 2) {
     if (!this.ready() || !this.gap('gull', 4)) return;
@@ -674,6 +695,21 @@ export class Sound {
     const pan = x != null ? this.panOf(x) : 0;
     this.noise(0.14, 380, 1.1, 0.085 * k, 0, 'bandpass', pan);
     this.pluck(this.scaleNote(5 + Math.floor(Math.random() * 4)) + 12, 0.04 * k, 0.05, 0.55, pan, 'sfx', 0.45);
+  }
+  // 편지를 여는 소리 (2026-12-28, letter-open.js): 끈이 풀리는 스르륵 · 마개가 빠지는 퐁 · 접은 편지가 바구니에 담기는 톡
+  untie() {
+    if (!this.ready() || !this.gap('untie', 0.2)) return;
+    this.noise(0.16, 3200, 0.9, 0.035); this.noise(0.2, 2100, 0.9, 0.03, 0.09);
+    this.pluck(this.scaleNote(8) + 12, 0.035, 0.02, 0.35); this.pluck(this.scaleNote(6) + 12, 0.03, 0.12, 0.5);
+  }
+  uncork() {
+    if (!this.ready() || !this.gap('uncork', 0.2)) return;
+    this.noise(0.05, 900, 1.6, 0.16); this.pluck(this.root + 7, 0.16, 0, 0.12); this.pluck(this.root + 19, 0.07, 0.03, 0.22);
+    this.noise(0.3, 5200, 0.7, 0.012, 0.05);
+  }
+  tuck() {
+    if (!this.ready() || !this.gap('tuck', 0.2)) return;
+    this.noise(0.07, 1300, 0.9, 0.05); this.pluck(this.scaleNote(5) + 12, 0.045, 0.02, 0.5);
   }
   poof(x) {
     if (!this.ready()) return;

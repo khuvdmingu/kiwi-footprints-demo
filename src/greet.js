@@ -4,7 +4,7 @@
 //  · 이름이 없으면 null → 예전 인사(main.js welcome: 보고 싶었어 · 좋은 아침 · 어서 와)가 그대로 나온다.
 //  · 이름은 이 기기에만 (localStorage 'me'). 모래 글씨가 너무 작아지지 않게 8자까지.
 
-import { keep } from './fresh.js?v=v30.53.1-88fa622';
+import { keep } from './fresh.js?v=v30.54.0-144554e';
 
 export const MAX_NAME = 8;
 export function cleanName(s) {

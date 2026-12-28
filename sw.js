@@ -9,7 +9,7 @@
 //    files.json 이 없으면(개발 중·옛 배포) 예전처럼 버전 저장소에 넣는다.
 //  - 새 버전을 올린 뒤 처음 열 때는 화면이 새 버전이고 워커는 아직 옛 버전이다. 그래서 주소의 꼬리표(?v=)가 가리키는
 //    버전의 목록을 보고 찾는다 — 옛 목록으로 찾으면 새 코드가 옛 그림을 받는다.
-const VERSION = 'v30.53.1-88fa622';
+const VERSION = 'v30.54.0-144554e';
 const CACHE = 'kiwi-footprints-' + VERSION, ASSETS = 'kiwi-footprints-assets', LIST = './files.json';
 
 // 그 버전의 지문 목록. 이 버전 것은 설치할 때 받아 저장소에 넣어 둔다(워커가 다시 켜지면 거기서 읽고, 못 넣었으면 다시 받는다)
@@ -34,10 +34,16 @@ const ROOT = new URL('./', self.location).href;
 // 이 파일의 저장 이름 (지문을 모르면 null)
 const keyOf = (map, url) => { const u = new URL(url); u.search = ''; u.hash = ''; const p = u.href.startsWith(ROOT) ? decodeURIComponent(u.href.slice(ROOT.length)) : '', h = map && Object.hasOwn(map, p) ? map[p] : null; return h ? u.href + '?h=' + h : null; };
 
+// 첫 화면은 꼬리표를 붙여 서버에서 새로 받는다 (2026-12-28). c.add 는 브라우저나 길목에 최대 10분 남은 옛 첫 화면을 이 버전 저장소에 넣을 수 있었다
+//  → 옛 화면이 부르는 옛 모듈은 이미 지워져서, 새 버전을 처음 연 뒤 인터넷 없이 다시 열면 앱이 켜지지 않았다
+async function first(c, u) {
+  const r = await fetch(u + '?_sw=' + Date.now(), { cache: 'no-store' });
+  if (r.ok) await c.put(u, r);
+}
 self.addEventListener('install', e => {
   // 하나라도 못 받으면 설치 전체가 실패하므로 따로따로 (폴더 주소 './' 를 index.html 로 안 돌려주는 서버도 있다)
   e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all([...['./', './index.html', './manifest.webmanifest'].map(u => c.add(u).catch(() => {})),
+    .then(c => Promise.all([...['./', './index.html', './manifest.webmanifest'].map(u => first(c, u).catch(() => {})),
       files()]))
     .then(() => self.skipWaiting()));
 });

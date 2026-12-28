@@ -8,222 +8,226 @@
   <meta name="description" content="밝은 열대 해변, 날지 못하는 키위들이 천천히 걸어 나와 발자국으로 글씨를 쓰고 파도가 지웁니다. 켜 두고 감상하는 작은 인터랙티브 공간." />
   <!-- v30.37 3D 그래픽(설정 › 화면)이 three.js 를 읽을 때 쓰는 주소 지도. 켜기 전에는 아무것도 받지 않는다 -->
   <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
-  <link rel="stylesheet" href="style.css?v=v30.53.1-88fa622" />
-  <link rel="stylesheet" href="memos.css?v=v30.53.1-88fa622" />
-  <link rel="stylesheet" href="theme-paper.css?v=v30.53.1-88fa622" />
-  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.53.1-88fa622" />
-  <link rel="stylesheet" href="src/ui/parts.css?v=v30.53.1-88fa622" />
-  <link rel="stylesheet" href="src/ui/shell.css?v=v30.53.1-88fa622" />
+  <link rel="stylesheet" href="style.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="memos.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="theme-paper.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="src/ui/tokens.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="src/ui/parts.css?v=v30.54.0-144554e" />
+  <link rel="stylesheet" href="src/ui/shell.css?v=v30.54.0-144554e" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" />
   <!-- modulepreload: tools/preload.mjs 가 쓴다 -->
-  <link rel="modulepreload" href="src/main.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/credits.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/taps.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sea-life.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/hangul.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/beach.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/kiwi.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sound.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/kiwi-react.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/weather/index.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/plate.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/maps.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/water.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/headwear.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/bodywear.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/acts.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/act-sheet.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/bottles.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/note-archive.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/album.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/breath.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/doze.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/zip.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/voyage.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/voyage-scene.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/voyage-extras.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/chart.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/shell.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/album-view.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/photo-viewer.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/journey-book.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/memos.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/greet.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/memo-ui.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/items.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/leaves.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/zen.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/clouds.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/gulls.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/darters.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/beach3d/game.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sea-glow.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/glitter.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/critters.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/act-cues.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/halloween.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/seasons.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/place-props.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/illus.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/cutscene.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/dock.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/bubbles.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/moments.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/prints.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/atmos.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/content.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/poems.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/day.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ask.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/chain.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/quiz.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/draw.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracing.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/pics.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/postcard.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/later.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/mode-ui.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sweep.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/util.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/focus.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/flock.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/temper.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/index.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/mail.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/guests.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/shadow.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/glass-bottle.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/gifts.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/guest-acts.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/config.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/wardrobe-journal.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/a11y.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/shore.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/fishing.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/render-diagnostics.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tint.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/home-fullscreen.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/index.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tokens.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/act-heads.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/act-wear.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/music.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/maps-stock.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/maps-water.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/plate-facts.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/wear-more.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/fresh.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/wx-kind.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/voyage-water.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/build.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sheet.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/boat-preview.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/ui/kiwi-stage.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/painted/kinds.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/extra.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/drift.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/place-weather.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/bits.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sky/events.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracing-points.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/kiwi/todak.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/kiwi/jan.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/kiwi/hd.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/kiwi/bs.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/index.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/common.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/josa.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/sheet-boxes.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/cc0-v16.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/oga-2026-10.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/fs-2026-10.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/kiwi-voices-2026-10.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/oga-2026-10b.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/voyage-2026-10.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/storm-2026-11.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/fx-2026-11.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/tracks/codex-fx-2026-11.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/plate-facts-list.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/gull.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/crab.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/weka.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/hedgehog.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/duck.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/fox.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/rabbit.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/deer.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/sparrow.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/cat.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/squirrel.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/whiteeye.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/frog.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/egret.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/fennec.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/hoopoe.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/gecko.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/gerbil.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/camel.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/raccoon.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/penguin.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/seaotter.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/seal.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/seaturtle.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/hermit.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/sandpiper.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/pelican.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/puffin.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/oystercatcher.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/tui.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/kea.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/fantail.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/pukeko.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ruru.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/tuatara.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/snowyowl.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ptarmigan.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ermine.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/reindeer.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/snowmonkey.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/crane.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/swan.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/marten.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/pondturtle.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/riverotter.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/kingfisher.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/swallow.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/wagtail.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/waterdeer.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/chipmunk.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/meerkat.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/tortoise.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/sandcat.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/wind.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/maple.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ginkgo.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/petals.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/wave.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/raincloud.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/moon.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/snow.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/dandelion.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/octopus.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/albatross.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/cormorant.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/kereru.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/takahe.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/badger.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/mole.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/mandarin.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/woodpecker.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/magpie.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/pheasant.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/boarlet.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ibis.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/ostrich.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/gazelle.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/conch.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/mushroom.js?v=v30.53.1-88fa622" />
-  <link rel="modulepreload" href="src/letters/ko/animals/star.js?v=v30.53.1-88fa622" />
+  <link rel="modulepreload" href="src/main.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/credits.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/taps.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sea-life.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/hangul.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/beach.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/kiwi.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sound.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/kiwi-react.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/weather/index.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/plate.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/maps.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/water.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/headwear.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/bodywear.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/acts.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/act-sheet.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/bottles.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/note-archive.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/album.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/breath.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/doze.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/zip.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/voyage.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/voyage-scene.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/voyage-extras.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/chart.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/shell.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/album-view.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/photo-viewer.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/journey-book.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/memos.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/greet.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/memo-ui.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/items.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/leaves.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/zen.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/clouds.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/gulls.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/darters.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/beach3d/game.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sea-glow.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/glitter.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/critters.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/act-cues.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/halloween.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/seasons.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/place-props.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/illus.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/cutscene.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/dock.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/bubbles.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/moments.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/prints.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/atmos.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/content.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/poems.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/day.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ask.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/chain.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/quiz.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/draw.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracing.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/pics.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/postcard.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/later.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/mode-ui.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sweep.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/util.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/focus.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/flock.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/temper.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/index.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/mail.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letter-open.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/guests.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/shadow.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/glass-bottle.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/gifts.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/guest-acts.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/config.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/wardrobe-journal.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/a11y.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/shore.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/fishing.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/render-diagnostics.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tint.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/home-fullscreen.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/index.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tokens.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/act-heads.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/act-wear.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/music.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/maps-stock.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/maps-water.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/place-air.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/plate-facts.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/wear-more.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/fresh.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/wx-kind.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/voyage-water.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/build.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sheet.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/boat-preview.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/kiwi-stage.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/ui/jump.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/painted/kinds.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/extra.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/drift.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/place-weather.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/bits.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sky/events.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracing-points.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/todak.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/jan.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/hd.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/kiwi/bs.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/index.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/common.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/josa.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letter-parts.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/cc0-v16.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/oga-2026-10.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/fs-2026-10.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/kiwi-voices-2026-10.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/oga-2026-10b.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/voyage-2026-10.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/storm-2026-11.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/fx-2026-11.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/tracks/codex-fx-2026-11.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/plate-facts-list.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/sheet-boxes.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gull.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/crab.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/weka.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hedgehog.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/duck.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fox.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/rabbit.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/deer.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sparrow.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/cat.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/squirrel.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/whiteeye.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/frog.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/egret.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fennec.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hoopoe.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gecko.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gerbil.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/camel.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/raccoon.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/penguin.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seaotter.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seal.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/seaturtle.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/hermit.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sandpiper.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pelican.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/puffin.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/oystercatcher.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tui.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kea.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/fantail.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pukeko.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ruru.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tuatara.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snowyowl.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ptarmigan.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ermine.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/reindeer.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snowmonkey.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/crane.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/swan.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/marten.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pondturtle.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/riverotter.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kingfisher.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/swallow.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wagtail.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/waterdeer.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/chipmunk.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/meerkat.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/tortoise.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/sandcat.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wind.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/maple.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ginkgo.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/petals.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/wave.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/raincloud.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/moon.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/snow.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/dandelion.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/octopus.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/albatross.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/cormorant.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/kereru.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/takahe.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/badger.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mole.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mandarin.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/woodpecker.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/magpie.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/pheasant.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/boarlet.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ibis.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/ostrich.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/gazelle.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/conch.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/mushroom.js?v=v30.54.0-144554e" />
+  <link rel="modulepreload" href="src/letters/ko/animals/star.js?v=v30.54.0-144554e" />
   <!-- /modulepreload -->
   <!-- 홈 화면 설치(PWA) -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -511,9 +515,6 @@
       <p class="k-hint">바닷가, 가을 호숫가, 빙하 호숫가, 고산 호숫가, 자작나무 호숫가, 연꽃 연못, 수국 연못, 사막 오아시스, 벚꽃 강변, 한강 버드나무 둔치, 뉴질랜드 숲, 화산 온천</p>
     </details>
     <p class="k-hint">끄면 기본 그림, 켜면 해변의 모래와 물을 3D로 그려요. 얕은 물 아래 모래가 비치고, 물이 빠진 자리가 젖었다 마르고, 노을과 밤에는 물 위에 빛길이 반짝여요. 키위와 글씨는 그대로예요. 처음 켤 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸리고, 폰에서는 배터리를 더 쓸 수 있어요. 물이 없는 곳과 눈밭은 기본 그림으로 나와요.</p>
-    <h2 class="k-h sep">그래픽 시험판 (3D)</h2>
-    <div class="gfxLinks" style="display:flex; flex-wrap:wrap; gap:var(--k-s-2)"><a id="gfxVoyage" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=voyage">3D 항해</a><a id="gfxLight" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=lighthouse&amp;hour=23">3D 등대</a></div>
-    <p class="k-hint">three.js로 새로 그려 보는 항해와 등대 화면이에요(v30.36 시험판). 게임 화면은 그대로이고, 시험판 위쪽 「앱으로」를 누르면 돌아와요. 처음 열 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸려요.</p>
     </section>
     <section class="pane soundControls k-win-body" data-pane="sound" role="tabpanel" aria-label="소리" hidden>
     <h2 class="k-h">크기</h2>
@@ -571,7 +572,7 @@
     <p class="k-hint">섬: 진짜 사건을 일으켜 키위 반응을 봐요(창이 닫혀요).</p>
     <div class="k-chips"><button type="button" data-act="scMeteor">별똥별, 하늘 보기</button><button type="button" data-act="scTap">누름, 깜짝</button><button type="button" data-act="scJoy">집중 끝, 통통</button><button type="button" data-act="scGuest">손님, 두리번</button><button type="button" data-act="scSleep">잠들기</button><button type="button" data-act="scWake">깨우기, 기지개</button></div>
     <p class="k-hint">세상에 반응하기: 게, 잠자리, 갈매기, 물, 글, 간지럼은 지금 반응, 날씨 셋은 고른 날씨가 저장되고 반응은 빗줄기가 오르내릴 때 나와요(몇 초).</p>
-    <div class="k-chips"><button type="button" data-act="scCrab">게, 움찔</button><button type="button" data-act="scDarter">잠자리, 따라보기</button><button type="button" data-act="scGull">갈매기 울음, 따라 울기</button><button type="button" data-act="scDrink">물 마시기</button><button type="button" data-act="scText">글 보내기, 끄덕</button><button type="button" data-act="scTickle">간지럼</button><button type="button" data-act="scRain">비 시작, 고개 젓기</button><button type="button" data-act="scClear">맑게, 안도의 숨과 햇볕</button><button type="button" data-act="scSnow">눈, 눈송이 받기</button></div>
+    <div class="k-chips"><button type="button" data-act="scCrab">게, 움찔</button><button type="button" data-act="scDarter">잠자리, 따라보기</button><button type="button" data-act="scGull">갈매기 울음, 따라 울기</button><button type="button" data-act="scDuet">둘이 주고받기</button><button type="button" data-act="scDrink">물 마시기</button><button type="button" data-act="scText">글 보내기, 끄덕</button><button type="button" data-act="scTickle">간지럼</button><button type="button" data-act="scRain">비 시작, 고개 젓기</button><button type="button" data-act="scClear">맑게, 안도의 숨과 햇볕</button><button type="button" data-act="scSnow">눈, 눈송이 받기</button></div>
     <p class="k-hint">항해: 먼저 「항해 시험 시작」, 바다에서 사건을 골라 배 위 키위 동작을 봐요.</p>
     <div class="k-chips"><button type="button" data-act="voySail">항해 시험 시작 (1분)</button><button type="button" data-act="voySail10">항해 시험 시작 (10분)</button><button type="button" data-act="voyClear">항해 지우기 (멈춘 배 포함)</button><button type="button" data-act="voy:whale">고래, 손 흔들기</button><button type="button" data-act="voy:meteor">별똥별</button><button type="button" data-act="voy:doze">조는 키위</button><button type="button" data-act="voy:seabird">바닷새</button><button type="button" data-act="voy:lighthouse">등대</button><button type="button" data-act="voy:leaf">잎 우산</button></div>
     <p class="k-hint">바다 생물: 항해 중에 눌러요. A = Claude 판, B = Codex 판. 「무작위 무리」는 실제처럼 1~3종을 골라 바로 띄워요(평소엔 무리 사이 25~70초).</p>
@@ -586,6 +587,9 @@
     <div class="k-chips"><button type="button" data-act="defaults">조절값 기본으로</button><button type="button" data-act="wipe" class="warn">테스트 기록 지우기</button></div>
     <p class="k-hint"><a href="seed.html" style="color:inherit">더미 데이터 채우기 페이지</a>: 집중 달력, 일지, 무리, 손님, 병, 도감을 가짜 기록으로 채워 보기 (게임 창을 닫고 채운 뒤 돌아와요, 되돌리기 있음)</p>
     <p class="k-hint">기록 지우기는 무리, 손님 방명록, 편지, 집중 기록을 지워요. 모은 아이템과 설정은 그대로예요.</p>
+    <h2 class="k-h sep">그래픽 시험판 (3D)</h2>
+    <div class="gfxLinks" style="display:flex; flex-wrap:wrap; gap:var(--k-s-2)"><a id="gfxVoyage" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=voyage">3D 항해</a><a id="gfxLight" class="k-btn" style="display:inline-flex; align-items:center; text-decoration:none; color:inherit" href="gfx-lab.html?scene=lighthouse&amp;hour=23">3D 등대</a></div>
+    <p class="k-hint">three.js로 새로 그려 보는 항해와 등대 화면이에요(v30.36 시험판). 게임 화면은 그대로이고, 시험판 위쪽 「앱으로」를 누르면 돌아와요. 처음 열 때 그래픽 파일(약 2MB)을 받느라 몇 초 걸려요.</p>
     </section>
   </div>
   <div id="basket" class="uiWindow basket k-win" role="dialog" aria-label="바구니" hidden>
@@ -718,11 +722,11 @@
   <!-- v28.18 부두 장면 (출항 · 도착) — 누르면 건너뛴다 (src/cutscene.js) -->
   <div id="cutscene" hidden aria-label="부두 장면"><video muted playsinline preload="none"></video><p class="cutCaption"></p><button type="button">건너뛰기</button></div>
   <div id="found" class="k-modal--center" role="dialog" aria-modal="true" aria-labelledby="foundTitle" hidden>
-    <div class="card k-dialog">
+    <div class="card k-dialog" tabindex="-1">
       <div class="art"></div>
       <h2 id="foundTitle" class="k-dialog-title"></h2>
       <p class="body"></p>
-      <div class="btns"><button id="foundShare" class="k-btn--share" type="button" hidden>공유</button><button id="foundGift" class="k-btn--gift" type="button" hidden>답장 선물</button><button id="foundUp" type="button" hidden aria-pressed="false">좋아요</button><button id="foundDown" type="button" hidden aria-pressed="false">별로</button><button id="foundWear" class="k-btn--primary" type="button"></button><button id="foundVoyage" class="k-btn--primary" type="button" hidden>첫 항해 일지 보기</button><button id="foundClose" type="button">닫기</button></div>
+      <div class="btns"><div class="rate" role="group" aria-label="이 편지 평가" hidden><button id="foundUp" type="button" aria-pressed="false">좋아요</button><button id="foundDown" type="button" aria-pressed="false">별로</button></div><button id="foundShare" class="k-btn--share" type="button" hidden>공유</button><button id="foundGift" class="k-btn--gift" type="button" hidden>답장 선물</button><button id="foundWear" class="k-btn--primary" type="button"></button><button id="foundVoyage" class="k-btn--primary" type="button" hidden>첫 항해 일지 보기</button><button id="foundClose" type="button">닫기</button></div>
     </div>
   </div>
   <dialog id="photoViewer" class="k-viewer" aria-labelledby="photoViewerTitle">
@@ -787,10 +791,10 @@
 
   <div id="boot" aria-hidden="true"></div>
   <noscript><p class="noscript">이 작품은 JavaScript가 필요합니다.</p></noscript>
-  <script type="module" src="src/main.js?v=v30.53.1-88fa622"></script>
-  <script type="module" src="src/credits.js?v=v30.53.1-88fa622"></script>
+  <script type="module" src="src/main.js?v=v30.54.0-144554e"></script>
+  <script type="module" src="src/credits.js?v=v30.54.0-144554e"></script>
   <!-- 테스트 탭 누름 세기(src/taps.js) -->
-  <script type="module" src="src/taps.js?v=v30.53.1-88fa622"></script>
+  <script type="module" src="src/taps.js?v=v30.54.0-144554e"></script>
   <script>
   // 홈 화면 설치(PWA) — 서비스 워커(sw.js)를 켠다.
   //  개발 중(localhost)에는 저장본이 고친 코드를 가리므로 꺼 두고, ?sw=1 일 때만 켠다. ?sw=0 이면 이 앱의 워커와 저장본을 지운다.

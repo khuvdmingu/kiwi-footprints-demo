@@ -21,11 +21,14 @@ export function wireTabs(panel, key, { load, save, first } = {}) {
     tab.id ||= `${panel.id}-tab-${tab.dataset.tab}`; pane.id ||= `${panel.id}-pane-${tab.dataset.tab}`;
     tab.setAttribute('aria-controls', pane.id); pane.setAttribute('aria-labelledby', tab.id);
   }
+  // 탭마다 내용 길이가 달라 창이 한 번에 늘고 줄었다 → 높이가 이어지게 (2026-12-28). 움직임 줄이기에서는 바로 바뀐다
+  const glide = from => { const to = panel.getBoundingClientRect().height; if (!panel.animate || from < 1 || Math.abs(to - from) < 8 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; panel.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 220, easing: 'cubic-bezier(.2, .7, .3, 1)' }); };
   const show = name => {
+    const from = panel.hidden ? 0 : panel.getBoundingClientRect?.().height || 0;
     if (!tabs.some(t => t.dataset.tab === name)) name = first || tabs[0].dataset.tab;
     for (const t of tabs) { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
     for (const p of panes) { p.hidden = p.dataset.pane !== name; p.scrollTop = 0; }
-    panel.scrollTop = 0; save?.('tab.' + key, name);
+    panel.scrollTop = 0; if (from) glide(from); save?.('tab.' + key, name);
   };
   for (const t of tabs) t.addEventListener('click', () => show(t.dataset.tab));
   panel.querySelector(':scope > [role="tablist"], :scope > .bagHead > [role="tablist"], :scope > .k-win-head > [role="tablist"]').addEventListener('keydown', e => {
@@ -47,7 +50,7 @@ export function installDialogKeyboard(dialogs) {
     if (e.key !== 'Tab' || active.panel.getAttribute('aria-modal') !== 'true') return;
     const list = [...active.panel.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(visible);
     const first = list[0], last = list.at(-1); if (!first) return;
-    const outside = !active.panel.contains(document.activeElement);
+    const outside = !active.panel.contains(document.activeElement) || document.activeElement.tabIndex < 0;   // 카드 자체에 초점이 있을 때도 끝에서 돈다
     if (e.shiftKey && (document.activeElement === first || outside)) { last.focus(); e.preventDefault(); }
     else if (!e.shiftKey && (document.activeElement === last || outside)) { first.focus(); e.preventDefault(); }
   }, true);

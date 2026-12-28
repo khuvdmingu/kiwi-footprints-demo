@@ -5,8 +5,8 @@
 //  빈도(정한 값): 섬을 8분 넘게 보고 있을 때부터, 45초마다 한 번 8% — 한 번 나오면 25분 쉼, 같은 장면은 하루 한 번
 //  ctx = { hour, weather, map, night, kiwis(마리), rainbow(무지개 떠 있음), season(행사 id|null) }
 //  ?moment=<id> 면 3초 뒤 그 장면을 바로 (미리 보기)
-import { isRain, isWet } from './wx-kind.js?v=v30.53.1-88fa622';   // v30.1 천둥번개도 비
-import { keep } from './fresh.js?v=v30.53.1-88fa622';
+import { isRain, isWet } from './wx-kind.js?v=v30.54.0-144554e';   // v30.1 천둥번개도 비
+import { keep } from './fresh.js?v=v30.54.0-144554e';
 
 const water = m => m !== 'zen';
 export const MOMENTS = [

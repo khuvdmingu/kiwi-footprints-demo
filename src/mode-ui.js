@@ -2,9 +2,9 @@
 //
 //  DOM 만 만든다. 어디에 붙이고 저장한 뒤 무엇을 할지는 main.js 가 정한다.
 //  부품은 있는 것을 쓴다: 입력 줄 km-add, 목록 k-entries, 고르기 k-opts, 글 칸 k-field (docs/DESIGN_SYSTEM.md)
-import { MAX_DAYS, DAY_NAME_MAX, longDay } from './day.js?v=v30.53.1-88fa622';
-import { LETTER_MAX, WHEN, dateAfter, dayName } from './later.js?v=v30.53.1-88fa622';
-import { NOTE_MAX } from './postcard.js?v=v30.53.1-88fa622';
+import { MAX_DAYS, DAY_NAME_MAX, longDay } from './day.js?v=v30.54.0-144554e';
+import { LETTER_MAX, WHEN, dateAfter, dayName } from './later.js?v=v30.54.0-144554e';
+import { NOTE_MAX } from './postcard.js?v=v30.54.0-144554e';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const row = (title, note, act, label, onClick) => {
@@ -90,7 +90,7 @@ export function tracePicker({ list, now, done, onPick, onClose }) {
   for (const p of list) {
     const b = el('button', p.id === now ? 'on' : ''), full = done.includes(p.id); b.type = 'button';
     b.setAttribute('aria-pressed', String(p.id === now)); b.setAttribute('aria-label', full ? `${p.t}, 다 그렸어요` : p.t); b.title = p.t;
-    if (full) { const im = el('img'); im.src = `assets/trace-${p.id}.webp?v=v30.53.1-88fa622`; im.alt = ''; b.append(im); }
+    if (full) { const im = el('img'); im.src = `assets/trace-${p.id}.webp?v=v30.54.0-144554e`; im.alt = ''; b.append(im); }
     else { const i = el('i', 'line'), u = `url("assets/trace-${p.id}-line.webp")`; i.style.webkitMaskImage = u; i.style.maskImage = u; b.append(i); }
     b.addEventListener('click', () => onPick(p.id)); grid.append(b);
   }

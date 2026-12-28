@@ -3,7 +3,7 @@
 //  tools/plate-facts.mjs 가 게임 코드(plate.js analyze)로 한 번 재어 assets/facts/<판>.bin 에 넣어 둔다.
 //  FACTS: 판 이름 → 지문(그림 세 장, 재는 코드, 그 장소의 재는 설정). 그림이나 설정을 바꾸고 다시 안 재면 test/plate-facts.test.mjs 가 실패한다.
 //  파일이 없거나 지문이 다르거나 못 읽으면 예전처럼 그 자리에서 잰다.
-import { FACTS } from './plate-facts-list.js?v=v30.53.1-88fa622';
+import { FACTS } from './plate-facts-list.js?v=v30.54.0-144554e';
 
 const HEAD = 9;   // aw ah mw mh gw gh, 잎 토막 바이트, 바위 토막 바이트, 바위 가림막 그림이 있을 때 잰 것인지
 // 0/1 칸들을 이어진 길이로 (0 부터 시작, 7비트씩)
@@ -43,7 +43,7 @@ export function unpack(b) {
 export async function loadFacts(base, name) {
   try {
     if (!FACTS[name] || typeof DecompressionStream === 'undefined') return null;
-    const r = await fetch(base + 'facts/' + name + '.bin?v=v30.53.1-88fa622');
+    const r = await fetch(base + 'facts/' + name + '.bin?v=v30.54.0-144554e');
     if (!r.ok) return null;
     const f = unpack(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()));
     return f.key === FACTS[name] ? f : null;

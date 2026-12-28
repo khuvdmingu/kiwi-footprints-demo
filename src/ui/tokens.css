@@ -54,20 +54,26 @@ html[data-ui="modern"] { color-scheme: dark; }                      /* 모던 �
   --k-ico-gift-ring: 0 0 0 1px rgba(200, 105, 42, 0.35);
 
   /* ── 글자 (6단계 + 손글씨는 테마별) ── */
-  --k-fs-xs: 10.5px;   /* 칸 안 숫자·요일 */
+  --k-fs-xs: 11px;     /* 칸 안 숫자·요일 — HIG 가장 작은 글자 (2026-12-28: 10.5 → 11) */
+  --k-fs-field: 16px;  /* 적거나 고르는 칸 — 이보다 작으면 아이폰이 누를 때 화면을 확대한다 */
   --k-fs-s: 12px;      /* 안내·설명·칸 이름 */
   --k-fs-m: 13px;      /* 본문·버튼 */
   --k-fs-body: 14px;   /* 창 안 기본 글자 — 따로 크기를 정하지 않은 글 (2026-11-30: 옛 층 .uiWindow · #focusPanel 의 14px 을 토큰으로) */
   --k-fs-l: 15px;      /* 강조 숫자 */
+  --k-fs-cta: 17px;    /* 화면에 하나뿐인 주 행동 단추 (HIG 큰 단추) */
   --k-fs-xl: 18px;     /* 제목 */
   --k-font: var(--font);
   --k-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Batang', serif;
   --k-floating-icon: 30px;
   --k-composer-size: clamp(17px, min(4.4vw, 3.2vh), 28px);
 
+  /* 하는 단추의 채운 면 (2026-12-28): 글자색을 옅게 섞는다 → 낮에는 종이보다 조금 짙고 밤에는 종이보다 밝아, 두 테마 모두 파인 자리(--k-paper-2)로 보이지 않는다 */
+  --k-fill: color-mix(in srgb, var(--k-ink) 10%, transparent);
+
   /* ── 둥글기 단계 (창 모서리 모양 --k-r-win 만 테마별) ── */
-  --k-r-s: 8px;        /* 작은 칸 (달력 날) */
-  --k-r-m: 12px;       /* 칸 · 카드 */
+  --k-r-xs: 4px;       /* 이름표 · 글쇠처럼 아주 작은 것 — 모서리 모양을 바꿔도 그대로 */
+  --k-r-s: 8px;        /* 작은 칸 (달력 날 · 탭) */
+  --k-r-m: 12px;       /* 칸 · 카드 · 입력칸 (글 · 시각 · 날짜 · 고르기 모두) */
   --k-r-l: var(--win-r, 16px);   /* 창 */
   --k-r-pill: 999px;   /* 알약 · 동그라미 버튼 — 창·메뉴 안 글자 단추에는 쓰지 않는다 */
   --k-r-btn: 12px;     /* 단추 (2026-11-22 사용자: 창·메뉴 안 알약 단추도 이 둥글기로) — 스쿼클은 parts.css 「단추 모서리」 */
@@ -238,3 +244,5 @@ html[data-corner="round"][data-ui="paper"] { --k-r-win: 30px 26px 30px 22px / 22
 @media (prefers-reduced-motion: reduce) {
   :root { --k-t-move: 0ms; --k-press: 1; --k-press-wide: 1; --k-rise: 0px; --k-drop-from: 1; --k-pop-from: 1; --k-ease-pop: var(--k-ease); }
 }
+/* 마우스에서는 확대가 없으니 칸 글자를 본문에 가깝게 */
+@media (pointer: fine) { :root { --k-fs-field: 14px; } }

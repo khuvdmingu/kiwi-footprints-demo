@@ -5,7 +5,7 @@
 //  · 두 판의 색이 조금 다른 곳(숲 개울·벚꽃 강변의 노을 등)은 바위 둘레에서 잰 색 차이를 안쪽으로 번지게 해 맞춘다
 //  · 절반 크기로 만든다: 바위 둘레에서만 쓰이고, 그림 한 장(23MB) 대신 6MB 다
 //  · 바위 둘레 띠만 몇 줄씩 읽고 고치며 사이사이 화면에 자리를 내준다 (한 번에 하면 PC 에서도 110ms 멈췄다)
-import { unpackImage, nextFrame } from '../plate.js?v=v30.53.1-88fa622';
+import { unpackImage, nextFrame } from '../plate.js?v=v30.54.0-144554e';
 
 export const CELL = 10;   // 색 차이를 재는 칸 (절반 크기 그림의 픽셀)
 

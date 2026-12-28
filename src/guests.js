@@ -10,8 +10,8 @@
 //    그림: assets/guests.webp (4×3 격자 — 동물 10 + 쪽지 2, Higgsfield Nano Banana Pro 2k + 배경 제거, docs/GRAPHICS-PROMPTS.md)
 //    v28.13: 새 손님 10은 assets/guests2.webp (같은 4×3 규격, pic: 2). 발자국은 그린 도장(prints.js)
 
-import { visitTexts } from './letters/index.js?v=v30.53.1-88fa622';
-import { keep } from './fresh.js?v=v30.53.1-88fa622';
+import { ANIMALS, visitTexts } from './letters/index.js?v=v30.54.0-144554e';
+import { keep, rows } from './fresh.js?v=v30.54.0-144554e';
 
 export const GUESTS = {
   gull: { name: '갈매기', shape: 'web', maps: ['beach'], size: 1.15, gait: 'bird', from: 'land', cell: 0, note: 'pebble' },
@@ -103,6 +103,9 @@ for (const [id, g] of Object.entries(GUESTS)) g.letters = visitTexts(id);
 export const GUEST_IDS = Object.keys(GUESTS);
 export const NOTE_CELL = { leaf: 10, pebble: 11 };   // guests.webp 격자 칸: 잎으로 묶은 편지 · 두루마리 단 조약돌
 export const LETTER_TOTAL = GUEST_IDS.reduce((n, id) => n + GUESTS[id].letters.length, 0);
+// 2026-12-28 계절 편지: 방문 편지를 SEASON_FROM 통 읽은 손님이 철마다 한 통. 달은 한국 기준, 겨울은 12월이 든 해로 센다 (1월과 2월은 앞 해의 겨울)
+export const SEASON_FROM = 3;
+export const seasonAt = d => { const m = d.getMonth() + 1; return { k: m < 3 || m === 12 ? 3 : m < 6 ? 0 : m < 9 ? 1 : 2, year: d.getFullYear() - (m < 3 ? 1 : 0) }; };
 export const AWAY_MIN = 15;   // 분: 이보다 짧게 비우면 아무도 안 온다
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -195,33 +198,63 @@ export function leaveTracks(beach, id, foot) {
 }
 
 // 손님 방명록 (이 기기에만)
+//  계절 편지(받은 해, 모래에 놓인 계절 쪽지)만 저장 칸이 따로다(more). 공개된 옛 판(v30.53까지)은 방명록 칸을 자기가 아는 것만으로 다시 쓴다:
+//  브라우저 탭에 옛 판이 남아 있으면 계절 기록이 지워져 같은 편지가 또 오고, 계절 쪽지는 옛 판에서 빈 글로 열렸다 (2026-12-28)
+const kept = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => ok(v)));   // 모양이 깨진 줄만 뺀다 (모르는 동물은 둔다: 더 새 판이 적은 것일 수 있다)
+const count1 = v => Number.isInteger(v) && v >= 0;
 export class Guestbook {
-  constructor(load, save) {
-    this.save = save;
+  constructor(load, save, more) {
+    if (!more?.load) { let v = null; more = { load: () => v, save: s => { v = s; } }; }
+    this.save = save; this.more = more; this.pending = [];
     this.disk = keep(load, 'guests', s => this.fill(s));
+    this.disk2 = keep(more.load, 'guestSeasons', s => this.fillSeasons(s));
   }
   fill(s) {   // read 는 읽은 편지 수라서 이름이 다르다
-    this.count = s.count && typeof s.count === 'object' ? s.count : {};
-    this.first = s.first && typeof s.first === 'object' ? s.first : {};   // 처음 온 날
-    this.read = s.read && typeof s.read === 'object' ? s.read : {};
-    this.bonds = s.bonds && typeof s.bonds === 'object' ? s.bonds : {};   // v29.33 동물마다 받은 사이 단계 편지 [0, 1, 2]       // 동물마다 읽은 편지 수
-    this.pending = Array.isArray(s.pending) ? s.pending.filter(p => p && GUESTS[p.id] && (p.gift ? p.gift.key : p.n < GUESTS[p.id].letters.length)) : [];   // 모래 위에 놓인 안 읽은 쪽지 { id, n, rx, ry }
+    this.count = kept(s.count, count1);
+    this.first = kept(s.first, v => typeof v === 'string');   // 처음 온 날
+    this.read = kept(s.read, count1);   // 동물마다 읽은 편지 수
+    this.bonds = kept(s.bonds, Array.isArray);   // v29.33 동물마다 받은 사이 단계 편지 [0, 1, 2]
+    // 모래 위에 놓인 안 읽은 쪽지 { id, n, rx, ry }
+    const ok = p => GUESTS[p.id] && p.season == null && (p.gift ? p.gift.key : p.bond != null ? ANIMALS[p.id]?.bond?.[p.bond] : count1(p.n) && p.n < GUESTS[p.id].letters.length);
+    this.pending = [...rows(s.pending).filter(ok), ...this.pending.filter(p => p.season != null)];
   }
-  store() { this.save(JSON.stringify({ count: this.count, first: this.first, read: this.read, bonds: this.bonds, pending: this.pending })); this.disk.mark(); }
-  // 이 동물이 다음에 남길 편지 번호 (다 남겼으면 -1)
-  nextLetter(id) { const n = (this.read[id] || 0) + this.pending.filter(p => p.id === id && !p.gift && p.bond == null).length; return n < GUESTS[id].letters.length ? n : -1; }
-  leave(id, rx, ry) { this.disk.sync(); const n = this.nextLetter(id); if (n < 0) return null; const p = { id, n, rx, ry, at: Date.now() };   // v29.30 at = 들어온 순서 (땅 쪽지 자리)
+  fillSeasons(s) {
+    this.seasons = kept(s.years, v => v && typeof v === 'object');   // 동물마다 계절 편지를 받은 해 { 0(봄)~3(겨울): 해 }
+    this.pending = [...this.pending.filter(p => p.season == null), ...rows(s.pending).filter(p => ANIMALS[p.id]?.season?.[p.season])];
+  }
+  sync() { this.disk.sync(); this.disk2.sync(); }
+  store() {
+    const season = p => p.season != null, more = JSON.stringify({ years: this.seasons, pending: this.pending.filter(season) });
+    this.save(JSON.stringify({ count: this.count, first: this.first, read: this.read, bonds: this.bonds, pending: this.pending.filter(p => !season(p)) })); this.disk.mark();
+    if (more !== this.more.load() && (Object.keys(this.seasons).length || this.more.load())) this.more.save(more); this.disk2.mark();
+  }
+  // 이 동물이 다음에 남길 편지 번호 (다 남겼으면 -1). 모래에 두 통이 있을 때 나중 것을 먼저 열어도 번호를 건너뛰지 않는다
+  nextLetter(id) { const n = Math.max(this.read[id] || 0, ...this.pending.filter(p => p.id === id && p.n >= 0).map(p => p.n + 1)); return n < GUESTS[id].letters.length ? n : -1; }
+  // 이번 철에 이 동물이 아직 안 남긴 계절 편지 (0 봄 ~ 3 겨울, 없으면 -1)
+  nextSeason(id, now = new Date()) { const { k, year } = seasonAt(now); return (this.read[id] || 0) >= SEASON_FROM && ANIMALS[id]?.season?.[k] && this.seasons[id]?.[k] !== year ? k : -1; }
+  // 방문 이야기가 남았으면 반은 이야기, 반은 계절 편지. 이야기를 다 읽은 손님은 계절 편지만 (예전에는 다 읽은 뒤로 발자국만 남겼다)
+  leave(id, rx, ry, { now = new Date(), rnd = Math.random } = {}) { this.sync(); const n = this.nextLetter(id), k = this.nextSeason(id, now);
+    if (k >= 0 && (n < 0 || rnd() < 0.5)) { (this.seasons[id] ||= {})[k] = seasonAt(now).year; const p = { id, n: -1, season: k, rx, ry, at: Date.now() }; this.pending.push(p); this.store(); return p; }
+    if (n < 0) return null; const p = { id, n, rx, ry, at: Date.now() };   // v29.30 at = 들어온 순서 (땅 쪽지 자리)
     this.pending.push(p); this.store(); return p; }
   // v29.6 답장 선물을 가져간 손님이 남기는 고맙다는 쪽지 (편지 번호와 따로) — gift = { key, liked, n }
-  thank(id, gift, rx, ry) { this.disk.sync(); const p = { id, n: -1, gift, rx, ry, at: Date.now() }; this.pending.push(p); this.store(); return p; }
+  thank(id, gift, rx, ry) { this.sync(); const p = { id, n: -1, gift, rx, ry, at: Date.now() }; this.pending.push(p); this.store(); return p; }
   // v29.33 사이 단계 편지: 선물이 BOND_AT 번째로 쌓인 날 한 번 (놓는 순간 받은 것으로 친다 — 다시 오지 않게)
   bonded(id, k) { return (this.bonds[id] || []).includes(k); }
-  bond(id, k, rx, ry) { this.disk.sync(); (this.bonds[id] ||= []).push(k); const p = { id, n: -1, bond: k, rx, ry, at: Date.now() }; this.pending.push(p); this.store(); return p; }
+  bond(id, k, rx, ry) { this.sync(); (this.bonds[id] ||= []).push(k); const p = { id, n: -1, bond: k, rx, ry, at: Date.now() }; this.pending.push(p); this.store(); return p; }
+  // 이 동물에게서 받아 읽은 편지 전부: 방문 이야기 · 사이 단계 · 계절 (바구니에서 넘겨 본다). 아직 모래에 놓인 것은 빼고
+  shelf(id) {
+    const lying = (k, v) => this.pending.some(p => p.id === id && p[k] === v), n = Math.min(this.read[id] || 0, GUESTS[id].letters.length);
+    return [...Array.from({ length: n }, (_, i) => ({ n: i })).filter(o => !lying('n', o.n)),
+      ...(this.bonds[id] || []).filter(b => ANIMALS[id]?.bond?.[b] && !lying('bond', b)).sort((a, b) => a - b).map(bond => ({ bond })),
+      ...Object.keys(this.seasons[id] || {}).map(Number).filter(k => ANIMALS[id]?.season?.[k] && !lying('season', k)).sort((a, b) => a - b).map(season => ({ season }))];
+  }
   // 다른 창 때문에 목록을 다시 읽으면 같은 쪽지도 새 물건이 된다 → 놓은 때와 번호로 견준다
-  open(p) { this.disk.sync(); this.pending = this.pending.filter(o => o !== p && !(o.id === p.id && o.at === p.at && o.n === p.n && o.bond === p.bond)); if (p.gift || p.bond != null) { this.store(); return; } this.read[p.id] = Math.max(this.read[p.id] || 0, p.n + 1); this.store(); }
+  open(p) { this.sync(); this.pending = this.pending.filter(o => o !== p && !(o.id === p.id && o.at === p.at && o.n === p.n && o.bond === p.bond && o.season === p.season)); if (p.gift || p.bond != null || p.season != null) { this.store(); return; } this.read[p.id] = Math.max(this.read[p.id] || 0, p.n + 1); this.store(); }
   get lettersRead() { return GUEST_IDS.reduce((n, id) => n + Math.min(this.read[id] || 0, GUESTS[id].letters.length), 0); }
-  clearNotes(read = this.read) { this.disk.sync(); this.pending = []; this.read = read; this.store(); }
-  add(id, day) { this.disk.sync(); this.count[id] = (this.count[id] || 0) + 1; this.first[id] ??= day; this.store(); }
+  clearNotes(read) { this.sync(); this.pending = []; if (read) { this.read = read; this.seasons = {}; } this.store(); }   // read 를 주면 편지도 처음부터
+  wipe() { this.sync(); this.count = {}; this.first = {}; this.read = {}; this.bonds = {}; this.seasons = {}; this.pending = []; this.store(); }   // 테스트 기록 지우기
+  add(id, day) { this.sync(); this.count[id] = (this.count[id] || 0) + 1; this.first[id] ??= day; this.store(); }
   get kinds() { return GUEST_IDS.filter(id => this.count[id]).length; }
 }
 

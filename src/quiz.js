@@ -2,9 +2,9 @@
 //
 //  맞히면 키위들이 그 낱말을 써 준다. 두 번 틀리면 첫 글자를 알려 주고, 「몰라」라고 적거나 한참 답이 없으면 답을 써 준다(켜 두기만 해도 넘어간다).
 //  낱말 = 도움말 한 줄. 더할 때: 두 글자에서 다섯 글자, 도움말만 보고 하나로 정해질 것, 도움말에 답을 적지 않을 것, 겁주거나 놀리는 말은 빼기.
-import { CHO } from './hangul.js?v=v30.53.1-88fa622';
-import { Deck } from './content.js?v=v30.53.1-88fa622';
-import { topScore } from './fresh.js?v=v30.53.1-88fa622';
+import { CHO } from './hangul.js?v=v30.54.0-144554e';
+import { Deck } from './content.js?v=v30.54.0-144554e';
+import { topScore } from './fresh.js?v=v30.54.0-144554e';
 
 export const ITEMS = `
 나비=꽃을 찾아 팔랑팔랑 날아다녀요
@@ -100,7 +100,7 @@ export const chosung = w => [...w].map(ch => { const c = ch.charCodeAt(0) - 0xac
 //  뒤돌아보기 정규식은 쓰지 않는다: iOS 16.4 전 사파리에서는 문법 오류라 이 파일 하나로 게임이 켜지지 않는다 (2026-12-28)
 const clean = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '').replace(/^(.+?)[ㄱ-ㅎㅏ-ㅣ]+$/u, '$1').replace(/^(정답|답)은(?=.)/, '');
 const ASKS = /^[\s?？]*[?？][\s?？]*$/, GIVE = /^((잘|나|나는|난|저|저는|전|음|아|진짜|하나도)*(몰라|몰랐|모르겠|모르는|모릅).*|모름|패스|정답)$/;
-const TAIL = /^(이?에요|이?예요|이?요|입니다|이?다|이?네요?|이?죠|이?지요?|이?야|인가요?|인가봐요?|일까요?|같아요?|같은데요?|맞[지죠]|아니야|아닌가요?|아니에요)$/;
+const TAIL = /^(이?에요|이?예요|이?요|입니다|이?다|이?네요?|이?죠|이?지요?|이?야|인가요?|인가봐요?|일까요?|같아요?|같은데요?|맞[지죠]|아니야|아닌가요?|아니에요|인데요?|인[것거]같[아네]요?|인듯해?요?|이?겠[지죠네]요?|이?라고생각해요?)$/;
 export const ASK_HOLD = 90, TELL_HOLD = 10;
 
 export class Quiz {

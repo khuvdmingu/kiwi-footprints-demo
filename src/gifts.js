@@ -9,9 +9,9 @@
 //  item key: 'f:<주운 것 id>' · 'c:<낚은 것 id>'
 //  규칙·저장만 — 화면은 main.js (편지 카드 「답장 선물」 · 고르기 칸 · 모래 위 고맙다는 쪽지).
 
-import { thanksLetter } from './letters/index.js?v=v30.53.1-88fa622';
-import { eul, ro } from './letters/josa.js?v=v30.53.1-88fa622';
-import { keep, rows } from './fresh.js?v=v30.53.1-88fa622';
+import { thanksLetter } from './letters/index.js?v=v30.54.0-144554e';
+import { eul, ro } from './letters/josa.js?v=v30.54.0-144554e';
+import { keep, rows } from './fresh.js?v=v30.54.0-144554e';
 
 export const LIKES = {
   gull: { likes: ['c:kelp', 'f:scallop', 'f:feather'] },
@@ -100,7 +100,7 @@ export const SCRAPS = 2;   // 지도 조각 몇 개면 섬 하나
 
 // v29.28 고맙다는 편지 글은 편지 시스템(letters) — 동물마다 thanks · liked, 없으면 모두의 글(letters/ko/common.js)
 export { eul };
-export function thanksText(guest, name, liked, n = 0, key = '') { return thanksLetter(guest, name, liked, n, key); }
+export function thanksText(guest, name, liked, n = 0, key = '', same = 0) { return thanksLetter(guest, name, liked, n, key, same); }
 
 // 답례 한 줄 (편지 끝에 붙인다): r = { island: 열린 섬 이름, scrap, left: 남은 조각 수 }
 export function rewardText(r) {
@@ -136,13 +136,13 @@ export class Gifts {
   waits(guest) { this.disk.sync(); return !!this.waiting[guest]; }
   // 놓아 두기 — 이미 하나 기다리는 중이면 false
   put(guest, key, at = Date.now()) { this.disk.sync(); if (this.waiting[guest]) return false; this.waiting[guest] = { key, at }; this.store(); return true; }
-  // 그 동물이 들렀다: 기다리던 선물을 가져간다 → { key, liked, n } | null
+  // 그 동물이 들렀다: 기다리던 선물을 가져간다 → { key, liked, n, same } | null (same = 이 물건을 전에 받은 횟수)
   collect(guest, at = Date.now()) {
     this.disk.sync(); const w = this.waiting[guest]; if (!w) return null;
     delete this.waiting[guest];
-    const liked = this.isLiked(guest, w.key), list = (this.given[guest] ||= []);
+    const liked = this.isLiked(guest, w.key), list = (this.given[guest] ||= []), same = list.filter(g => g.key === w.key).length;
     list.push({ key: w.key, at, liked }); this.store();
-    return { key: w.key, liked, n: list.length - 1 };
+    return { key: w.key, liked, n: list.length - 1, same };
   }
   count(guest) { return (this.given[guest] || []).length; }
   get total() { return Object.values(this.given).reduce((n, l) => n + l.length, 0); }

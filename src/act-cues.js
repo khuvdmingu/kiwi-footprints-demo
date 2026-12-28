@@ -7,18 +7,19 @@
 //   · 비가 그치면 → 안도의 숨(sigh) · 손님이 오면 → 한 마리는 인사(bow), 나머지는 두리번
 //   · 비가 오기 시작하면 → 고개 젓기(no) · 글을 보내면 → 구경하던 키위가 끄덕(yes) · 빠르게 세 번 누르면 간지럼(tickle), 다섯 번부터 고개 젓기
 //   · 킁킁·땅 파기 뒤엔 가끔 부리 닦기(beakwipe) — 햇볕 쬐기(sunbathe)·헛디딤(trip)은 acts.js 쉬는 동작 가중치
+//   · 둘이 가까이 있으면 → 마주 보고 주고받기(duet, 2026-12-28): 인사에 인사, 노래에 춤, 하품은 옮는다
 //  변형으로 붙은 것(acts.js variantOf): 부끄러움 = 숨기 · 빙글 = 통통 · 노래 = 울음 — 같은 사건에서 모습만 무작위로 바뀐다
 //  눈송이 받아먹기(snowcatch)·밤 울음(call)·딸꾹(hiccup)은 acts.js 의 쉬는 동작 가중치로 고른다 (사건 없음).
 //  main.js 는 매 프레임 cueTick 과 사건 함수(gullCalled·guestsCame)·onCueAct 만 부른다. 그림 자리 값은 acts.js.
-import { ACTS } from './acts.js?v=v30.53.1-88fa622';
+import { ACTS } from './acts.js?v=v30.54.0-144554e';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const IDLE = ['idle', 'free', 'wander'];
-const ready = k => !k.gone && !k.asleep && !k.job && !k.focus && !k.flying && !k.busy && IDLE.includes(k.state) && !k.cueChain;
+const ready = k => !k.gone && !k.asleep && !k.job && !k.focus && !k.flying && !k.busy && !k.boarding && !k.photoAt && IDLE.includes(k.state) && !k.cueChain;
 const has = id => !!ACTS[id];
 const SHY = ['crab', 'hermit'];   // 키위가 움찔하는 물가 생물 (모래 위를 걷는 것만)
 
-const T = { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0 };   // 다음에 그 반응을 허락하는 시각(초, cueTick 누적)
+const T = { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0, duet: 14 };   // 다음에 그 반응을 허락하는 시각(초, cueTick 누적)
 let clock = 0, wetPeak = 0, lastWet = 0;
 
 // 가장 가까운 한가한 키위 (거리 상한은 키위 몸 크기 k 의 배수)
@@ -55,6 +56,26 @@ function runChains(kiwis) {
   }
 }
 
+// 둘이 마주 보고 주고받기: [먼저, 답] · 답은 앞 동작이 반쯤 지났을 때. 밤에는 졸린 것만
+export const DUETS = [['bow', 'bow'], ['sing', 'groove'], ['nuzzle', 'joy'], ['tilt', 'tilt'], ['giggle', 'giggle'], ['sneeze', 'startle'], ['ideapop', 'yes'], ['yawn', 'yawn']];
+const NIGHT_DUETS = [['yawn', 'yawn'], ['nuzzle', 'nuzzle'], ['doze', 'nuzzle']];
+export function duetPair(kiwis, reach = 2.4) {
+  const free = kiwis.filter(ready); let best = null, bd = reach;
+  for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
+    const a = free[i], b = free[j], k = a.k || 1, d = Math.hypot(a.x - b.x, a.y - b.y) / k;
+    if (d > 0.7 && d < bd && Math.abs(a.y - b.y) < k) { bd = d; best = Math.random() < 0.5 ? [a, b] : [b, a]; }   // 너무 겹치면 하나로 보이고, 위아래로 떨어지면 마주 보는 것 같지 않다
+  }
+  return best;
+}
+function duet(kiwis, night, reach) {
+  const p = duetPair(kiwis, reach); if (!p) return false;
+  const list = (night > 0.6 ? NIGHT_DUETS : DUETS).filter(x => x.every(has)), d = list[Math.floor(Math.random() * list.length)]; if (!d) return false;
+  const [a, b] = p; faceTo(a, b.x); faceTo(b, a.x);
+  if (!a.act(d[0])) return false;
+  const wait = ACTS[d[0]].n / ACTS[d[0]].fps * rnd(0.35, 0.5);
+  b.state = 'idle'; b.timer = wait + 0.6; b.v = 0; b.later(d[1], wait); return true;   // 답할 때까지 마주 보고 서 있는다
+}
+
 // 매 프레임 — o = { kiwis, critters, darters, beach, mood, water }
 //  water: 이 장소에 물가선이 있는가 (모래 정원처럼 갈퀴로 지우는 곳은 false)
 export function cueTick(dt, o) {
@@ -87,6 +108,9 @@ export function cueTick(dt, o) {
     const k = nearest(kiwis, sw.x, sw.y, 3 + (sw.r || 0) / ((kiwis[0]?.k) || 40));
     if (k) { faceTo(k, sw.x); k.act('follow'); T.follow = clock + rnd(12, 22); }
   }
+
+  // 둘이 주고받기: 35~80초에 한 번. 마땅한 둘이 없으면 6초 뒤에 다시 본다
+  if (clock > T.duet) T.duet = clock + (duet(kiwis, o.mood?.night || 0) ? rnd(35, 80) : 6);
 
   // 물 마시기: 70~140초에 한 번, 물가선에서 3 몸 안의 한가한 키위를 물가로 보내 부리를 담그고 꿀꺽
   if (o.water && clock > T.drink && o.beach?.edge) {
@@ -133,6 +157,7 @@ export function cueScene(name, kiwis, o = {}) {
   const free = kiwis.filter(ready), k = free[Math.floor(Math.random() * free.length)];
   if (name === 'gull') return gullCalled(kiwis, o.x ?? (k ? k.x : 0), true);
   if (name === 'text') { if (!k) return false; textSent(kiwis); return true; }
+  if (name === 'duet') return duet(kiwis, 0, Infinity);
   if (name === 'drink') return !!o.water && sendToDrink(kiwis, o.beach, Infinity);
   if (!k) return false;
   if (name === 'crab' && has('wary')) { faceTo(k, k.x + (Math.random() < 0.5 ? -1 : 1) * k.k); return k.act('wary'); }
@@ -183,4 +208,4 @@ export function onCueAct(kw, id, sound) {
 }
 
 // 시험용 (node --test)
-export const _cue = { reset() { clock = 0; wetPeak = 0; lastWet = 0; Object.assign(T, { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0 }); }, T };
+export const _cue = { reset() { clock = 0; wetPeak = 0; lastWet = 0; Object.assign(T, { wary: 0, follow: 0, drink: 25, sigh: 0, no: 0, prints: 0, duet: 14 }); }, T };

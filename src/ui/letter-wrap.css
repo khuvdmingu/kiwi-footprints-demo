@@ -1,0 +1,51 @@
+/* 편지 꾸러미 (시험, ?wrap=1) — src/ui/letter-wrap.js. 간격과 크기는 4의 배수. 종이 물건이라 낮과 밤, 테마에 따라 색이 바뀌지 않는다 */
+.k-wrap { --wp: #f6ecd6; --wp-lit: #fffaf0; --wp-dim: #e4d4b4; --wp-edge: #c9b38a; --wp-ink: #5b4632; --tw: #8a6842; --tw-lit: #d3b078; --tw-dark: #5f4527;
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--k-s-4); padding: var(--k-s-4);
+  overflow: hidden; background: transparent; }
+.k-wrap:focus { outline: none; }
+#found.wrapped > .card { visibility: hidden; animation: none; }
+#found.unwrapped > .card { animation: k-wrap-card 0.36s var(--k-ease); }
+@keyframes k-wrap-card { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.k-wrap-pack { position: relative; width: 248px; height: 340px; perspective: 1200px; touch-action: none; cursor: grab; }
+.k-wrap-pack:active { cursor: grabbing; }
+.k-wrap-tilt { position: absolute; inset: 0; transform: rotate(-3deg); transform-style: preserve-3d; }
+.k-wrap-top { transform-style: flat; pointer-events: none; }
+.k-wrap-back { position: absolute; inset: 0; border-radius: var(--k-r-paper); background: linear-gradient(150deg, var(--wp), var(--wp-dim)); box-shadow: 0 2px 4px rgba(20, 14, 6, 0.24), 0 20px 48px rgba(20, 14, 6, 0.4); }
+.k-wrap-sheet { position: absolute; inset: 12px 12px 8px; border-radius: var(--k-r-xs); background: repeating-linear-gradient(transparent 0 27px, var(--k-letter-line) 27px 28px) 0 20px / 100% 100% no-repeat, var(--k-letter-paper); box-shadow: 0 1px 4px rgba(40, 28, 12, 0.32); }
+.k-wrap-flap, .k-wrap-shade { position: absolute; top: 0; width: 152px; height: 340px; }
+.k-wrap-flap { transform-style: preserve-3d; }
+.k-wrap-flap.left { left: 0; transform-origin: 0 50%; }
+.k-wrap-flap.right, .k-wrap-shade { right: 0; transform-origin: 100% 50%; }
+.k-wrap-shade { transform: translate(-3px, 3px); filter: blur(4px); opacity: 1; }
+.k-wrap-shade path { fill: rgba(58, 40, 18, 0.34); }
+.k-wrap-flap > div { position: absolute; inset: 0; }
+.k-wrap-flap svg, .k-wrap-shade svg { display: block; width: 100%; height: 100%; }
+.k-wrap-flap > .out { transform: translateZ(0.6px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.k-wrap-flap path { stroke: var(--wp-edge); stroke-width: 0.8; }
+.k-wrap-flap.left > .out > svg:first-child > path:first-child { fill: var(--wp); }
+.k-wrap-flap.right > .out > svg:first-child > path:first-child { fill: var(--wp-lit); }
+.k-wrap-flap .fold { stroke: none; }
+.k-wrap-flap .fiber path { fill: none; stroke: #8a6a3c; stroke-width: 0.5; opacity: 0.28; }
+.k-wrap-flap > .in path { fill: var(--wp-dim); }
+.k-wrap-prints.k-wrap-prints { position: absolute; left: 12px; bottom: 20px; width: 72px; height: 60px; }
+.k-wrap-prints path { fill: none; stroke: var(--wp-ink); stroke-width: 2; stroke-linecap: round; opacity: 0.24; }
+.k-wrap-names { position: absolute; right: 16px; bottom: 28px; display: grid; gap: 4px; text-align: right; color: var(--wp-ink); max-width: 108px; word-break: keep-all; }
+.k-wrap-names b { font-family: var(--k-hand); font-size: 20px; line-height: 24px; font-weight: 700; }
+.k-wrap-names span { font-size: 12px; line-height: 16px; opacity: 0.84; }
+.k-wrap-twine { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.k-wrap-twine path { fill: none; stroke-linecap: round; }
+.k-wrap-twine .shade { stroke: rgba(58, 40, 18, 0.28); stroke-width: 4; }
+.k-wrap-twine .core { stroke: var(--tw); stroke-width: 3.2; }
+.k-wrap-twine .ply { stroke: var(--tw-lit); stroke-width: 1.8; stroke-dasharray: 2.4 2.8; stroke-linecap: butt; }
+.k-wrap-twine .knot { fill: var(--tw); stroke: var(--tw-dark); stroke-width: 0.8; }
+.k-wrap-bloom { position: absolute; left: 144px; top: 76px; width: 80px; height: 128px; transform: rotate(14deg); background: url(../../assets/flower.webp) center / contain no-repeat; filter: drop-shadow(1px 3px 2px rgba(58, 40, 18, 0.36)); pointer-events: none; }
+.k-wrap-bloom.blossom { top: 128px; width: 72px; height: 76px; background: url(../../assets/petals.webp) 33.33% 100% / 400% 200% no-repeat; }
+.k-wrap-hint { margin: var(--k-s-2) 0 0; color: var(--k-viewer-ink); font-size: 14px; line-height: 20px; text-shadow: var(--k-text-shadow-scrim); }
+#found .k-wrap-open { min-width: 120px; min-height: 44px; font-size: 16px; background: var(--k-accent); color: var(--k-on-accent); }
+.k-wrap.opening :is(.k-wrap-hint, .k-wrap-open) { opacity: 0; transition: opacity 0.2s; }
+/* 가로로 누인 폰: 꾸러미 옆에 안내와 단추 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .k-wrap { display: grid; grid-template: 1fr auto auto 1fr / auto auto; justify-content: center; column-gap: var(--k-s-6, 32px); row-gap: var(--k-s-3); }
+  .k-wrap-pack { grid-row: 1 / -1; align-self: center; zoom: 0.92; }
+  .k-wrap-hint { grid-area: 2 / 2; margin: 0; text-align: center; } #found .k-wrap-open { grid-area: 3 / 2; justify-self: center; }
+}

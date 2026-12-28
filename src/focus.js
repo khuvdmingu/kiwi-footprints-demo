@@ -11,7 +11,7 @@
 //    탭을 닫거나 새로 고친 뒤 열면 "떠났다"로 처리하고 마지막으로 확인한 때까지 걸음을 쳐 준다.
 //  · v19: 날마다 기록(log)을 남긴다 — 집중 걸음·분·횟수·끝까지 한 횟수·켜 두기 걸음. 집중 창의 발자국 달력이 읽는다.
 
-import { keep } from './fresh.js?v=v30.53.1-88fa622';
+import { keep } from './fresh.js?v=v30.54.0-144554e';
 
 export const STEPS_PER_MIN = 100;
 export const IDLE_STEPS_PER_MIN = 10;   // v13 켜 두기만 해도 (집중의 1/10)

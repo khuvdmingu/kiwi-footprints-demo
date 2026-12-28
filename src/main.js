@@ -16,91 +16,92 @@
 //     시간대·날씨에 따라 바뀌는 배경 음악(music.js), 좌우 위치·잔향, 다 쓰면 키위 합창, 믹서(소리 버튼).
 // v6 에서 픽셀 모드는 뺐다 (어떤 해상도에서도 선명한 벡터 원칙과 충돌). v2~v5 브랜치에 남아 있다.
 
-import { SeaLife, LIFE } from './sea-life.js?v=v30.53.1-88fa622';
-import { layoutText, strokesOf, glyph, handText, drawable } from './hangul.js?v=v30.53.1-88fa622';
-import { Beach, WAVES } from './beach.js?v=v30.53.1-88fa622';
-import { Kiwi } from './kiwi.js?v=v30.53.1-88fa622';
-import { Sound, SONG_TRACKS } from './sound.js?v=v30.53.1-88fa622';
-import { KiwiWeather } from './sky/kiwi-react.js?v=v30.53.1-88fa622';
-import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.53.1-88fa622';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
-import { loadPlate, nextFrame } from './plate.js?v=v30.53.1-88fa622';
-import { MAPS, MAP_IDS, plateOpts } from './maps.js?v=v30.53.1-88fa622';
-import { WaterGL, FlatWater, warmWaterGL, warmDone } from './water.js?v=v30.53.1-88fa622';
-import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, warmAct, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, setKiwiBodywear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.53.1-88fa622';
-import { HEADWEAR } from './headwear.js?v=v30.53.1-88fa622';
-import { BODYWEAR } from './bodywear.js?v=v30.53.1-88fa622';
-import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.53.1-88fa622';
-import { loadActSheet } from './act-sheet.js?v=v30.53.1-88fa622';
-import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.53.1-88fa622';
-import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.53.1-88fa622';
-import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.53.1-88fa622';
-import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.53.1-88fa622';
-import { Doze } from './doze.js?v=v30.53.1-88fa622';
-import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.53.1-88fa622';
-import { Voyage, PLACES, SIGHTS, distanceText, hourOf } from './voyage.js?v=v30.53.1-88fa622';   // 항해 모드 (docs/VOYAGE.md)
-import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.53.1-88fa622';
-import { mountExtras } from './voyage-extras.js?v=v30.53.1-88fa622';
-import { BIG } from './chart.js?v=v30.53.1-88fa622';
-import { mountShell, EXIT_MS } from './ui/shell.js?v=v30.53.1-88fa622';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
-import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.53.1-88fa622';
-import { mountPhotoViewer } from './photo-viewer.js?v=v30.53.1-88fa622';
-import { mountJourneyBook } from './journey-book.js?v=v30.53.1-88fa622';
-import { Memos } from './memos.js?v=v30.53.1-88fa622';
-import { Greeter } from './greet.js?v=v30.53.1-88fa622';
-import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.53.1-88fa622';
-import { ITEMS, ITEM, Collection, Drifters, ShoreLog } from './items.js?v=v30.53.1-88fa622';
-import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.53.1-88fa622';
-import { Rake } from './zen.js?v=v30.53.1-88fa622';
-import { Clouds } from './clouds.js?v=v30.53.1-88fa622';
-import { Gulls } from './gulls.js?v=v30.53.1-88fa622';
-import { Darters } from './darters.js?v=v30.53.1-88fa622';
-import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.53.1-88fa622';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
-import { SeaGlow } from './sea-glow.js?v=v30.53.1-88fa622';   // 2026-11-29 야광 바다 (반딧불 바다 해변: 밤에 물가선·발자국이 푸르게)
-import { Glitter } from './glitter.js?v=v30.53.1-88fa622';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
-import { Critters } from './critters.js?v=v30.53.1-88fa622';
-import { cueTick, gullCalled, guestsCame, onCueAct, textSent, tapReact, cueScene } from './act-cues.js?v=v30.53.1-88fa622';   // v30.43 세상에 반응하는 키위 동작
-import { Halloween, isHalloween } from './halloween.js?v=v30.53.1-88fa622';
-import { Season, pickSeason } from './seasons.js?v=v30.53.1-88fa622';
-import { propSpots, drawProps } from './place-props.js?v=v30.53.1-88fa622';
-import { GUEST_STORY, GUEST_BOND } from './illus.js?v=v30.53.1-88fa622';   // v28.18 손님 마지막 편지의 이야기 그림
-import { Cutscene } from './cutscene.js?v=v30.53.1-88fa622';   // v28.18 덮개 영상 (지금은 드문 순간만)
-import { Dock } from './dock.js?v=v30.53.1-88fa622';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
-import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.53.1-88fa622';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
-import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.53.1-88fa622';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
-import { Stamps } from './prints.js?v=v30.53.1-88fa622';
-import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.53.1-88fa622';
-import { MODES, MODE_NAME, MODE_GROUPS, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.53.1-88fa622';
-import { PoemReader, NATIVE } from './poems.js?v=v30.53.1-88fa622';
-import { Days, DayReader } from './day.js?v=v30.53.1-88fa622';
-import { Asker } from './ask.js?v=v30.53.1-88fa622';
-import { Chain } from './chain.js?v=v30.53.1-88fa622';
-import { Quiz } from './quiz.js?v=v30.53.1-88fa622';
-import { Sketch, split } from './draw.js?v=v30.53.1-88fa622';
-import { TRACES, TRACE, NEED, Tracing, shapeOf, place, moved, traced } from './tracing.js?v=v30.53.1-88fa622';
-import { PicReader, picText, picOf, trace } from './pics.js?v=v30.53.1-88fa622';
-import { cardCrop, drawCard } from './postcard.js?v=v30.53.1-88fa622';
-import { Later, sandPages, dayName, laterArt } from './later.js?v=v30.53.1-88fa622';
-import { mountDaysPanel, mountLaterPanel, letterCard, tracePicker, postcardForm } from './mode-ui.js?v=v30.53.1-88fa622';
-import { sweepPath, SWEEP_MAX } from './sweep.js?v=v30.53.1-88fa622';
-import { clamp, dist } from './util.js?v=v30.53.1-88fa622';
-import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.53.1-88fa622';
-import { Flock } from './flock.js?v=v30.53.1-88fa622';
-import { TEMPERS, temperName } from './temper.js?v=v30.53.1-88fa622';
-import { ANIMALS, letterById, thanksId, BOND_AT, cheerById } from './letters/index.js?v=v30.53.1-88fa622';
-import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.53.1-88fa622';
-import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.53.1-88fa622';
-import { dropShadow } from './shadow.js?v=v30.53.1-88fa622';
-import { bottleIcon } from './glass-bottle.js?v=v30.53.1-88fa622';   // v30.24 목록의 유리병도 코드로 그린 새 병
-import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.53.1-88fa622';
-import { animateGuest } from './guest-acts.js?v=v30.53.1-88fa622';
-import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.53.1-88fa622';
-import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.53.1-88fa622';
-import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.53.1-88fa622';
-import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.53.1-88fa622';
-import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.53.1-88fa622';
-import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.53.1-88fa622';
-import { renderTint } from './tint.js?v=v30.53.1-88fa622';
-import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.53.1-88fa622';
+import { SeaLife, LIFE } from './sea-life.js?v=v30.54.0-144554e';
+import { layoutText, strokesOf, glyph, handText, drawable } from './hangul.js?v=v30.54.0-144554e';
+import { Beach, WAVES } from './beach.js?v=v30.54.0-144554e';
+import { Kiwi } from './kiwi.js?v=v30.54.0-144554e';
+import { Sound, SONG_TRACKS } from './sound.js?v=v30.54.0-144554e';
+import { KiwiWeather } from './sky/kiwi-react.js?v=v30.54.0-144554e';
+import { RealWeather, WX_MODES, WX_MODE_NAME, CITIES, cityOf } from './weather/index.js?v=v30.54.0-144554e';   // v29.37 실제 날씨 (설정 › 풍경 › 날씨)   // v23 날씨에 반응하는 키위 (잎 우산·비 피하기 · 바람에 기우뚱·깃털)
+import { loadPlate, nextFrame } from './plate.js?v=v30.54.0-144554e';
+import { MAPS, MAP_IDS, plateOpts } from './maps.js?v=v30.54.0-144554e';
+import { WaterGL, FlatWater, warmWaterGL, warmDone } from './water.js?v=v30.54.0-144554e';
+import { setKiwiSprite, setKiwiSkins, setKiwiSleep, setKiwiActs, warmAct, setActRate, setActOnly, setIdleScale, setKiwiHeadwear, setKiwiBodywear, stiffSkin, setKiwiOnAct } from './kiwi.js?v=v30.54.0-144554e';
+import { HEADWEAR } from './headwear.js?v=v30.54.0-144554e';
+import { BODYWEAR } from './bodywear.js?v=v30.54.0-144554e';
+import { ACTS, ACT_NAME, PHOTO_POSES, GAZE, pickIdleAct } from './acts.js?v=v30.54.0-144554e';
+import { loadActSheet } from './act-sheet.js?v=v30.54.0-144554e';
+import { Bottles, CHEERS, MIN_DAYS, PACE, paceOf, mineTitle, mineNote, noteText } from './bottles.js?v=v30.54.0-144554e';
+import { RECENT, dayKeyOf, monthCounts, notesOn, oldestOffset, latestPick } from './ui/note-archive.js?v=v30.54.0-144554e';
+import { Album, capture, stamp, sandDate, longDate, shortReason, voyageAlbumEntry, albumPhotos } from './album.js?v=v30.54.0-144554e';
+import { breathAt, ringSpot, ROUNDS, SQUASH } from './breath.js?v=v30.54.0-144554e';
+import { Doze } from './doze.js?v=v30.54.0-144554e';
+import { zipStore, zipBlob, shotNames } from './zip.js?v=v30.54.0-144554e';
+import { Voyage, PLACES, SIGHTS, distanceText, hourOf } from './voyage.js?v=v30.54.0-144554e';   // 항해 모드 (docs/VOYAGE.md)
+import { VoyageScene, BOATS, SAILS } from './voyage-scene.js?v=v30.54.0-144554e';
+import { mountExtras } from './voyage-extras.js?v=v30.54.0-144554e';
+import { BIG } from './chart.js?v=v30.54.0-144554e';
+import { mountShell, EXIT_MS } from './ui/shell.js?v=v30.54.0-144554e';   // 2026-10-24 UI 개편: 바구니 · 꾸미기 · 해도 창 · 시점 줄 · 창 투명도 (예전 src/ia/ia.js 를 대신)   // v28 해도 · 낚싯줄 · 섬 짓기
+import { groupBy, groupNote, ALBUM_BY, shareCard, shareFile } from './album-view.js?v=v30.54.0-144554e';
+import { mountPhotoViewer } from './photo-viewer.js?v=v30.54.0-144554e';
+import { mountJourneyBook } from './journey-book.js?v=v30.54.0-144554e';
+import { Memos } from './memos.js?v=v30.54.0-144554e';
+import { Greeter } from './greet.js?v=v30.54.0-144554e';
+import { mountMemoPanel, missedCard, nameCard } from './memo-ui.js?v=v30.54.0-144554e';
+import { ITEMS, ITEM, Collection, Drifters, ShoreLog } from './items.js?v=v30.54.0-144554e';
+import { Leaves, leafPlace, spritesFor, cut } from './leaves.js?v=v30.54.0-144554e';
+import { Rake } from './zen.js?v=v30.54.0-144554e';
+import { Clouds } from './clouds.js?v=v30.54.0-144554e';
+import { Gulls } from './gulls.js?v=v30.54.0-144554e';
+import { Darters } from './darters.js?v=v30.54.0-144554e';
+import { BeachGfx, canUse3D } from './beach3d/game.js?v=v30.54.0-144554e';   // v30.37 설정 「3D 그래픽」 — 해변의 모래·물 층을 three.js 로 (작은 연결부만 읽고, three.js 는 켤 때 읽는다)
+import { SeaGlow } from './sea-glow.js?v=v30.54.0-144554e';   // 2026-11-29 야광 바다 (반딧불 바다 해변: 밤에 물가선·발자국이 푸르게)
+import { Glitter } from './glitter.js?v=v30.54.0-144554e';   // v30.32.4 윤슬 반짝임 (노을 금빛·달빛 길)
+import { Critters } from './critters.js?v=v30.54.0-144554e';
+import { cueTick, gullCalled, guestsCame, onCueAct, textSent, tapReact, cueScene } from './act-cues.js?v=v30.54.0-144554e';   // v30.43 세상에 반응하는 키위 동작
+import { Halloween, isHalloween } from './halloween.js?v=v30.54.0-144554e';
+import { Season, pickSeason } from './seasons.js?v=v30.54.0-144554e';
+import { propSpots, drawProps } from './place-props.js?v=v30.54.0-144554e';
+import { GUEST_STORY, GUEST_BOND } from './illus.js?v=v30.54.0-144554e';   // v28.18 손님 마지막 편지의 이야기 그림
+import { Cutscene } from './cutscene.js?v=v30.54.0-144554e';   // v28.18 덮개 영상 (지금은 드문 순간만)
+import { Dock } from './dock.js?v=v30.54.0-144554e';   // 2026-11-02 바닷가에 배를 대고 키위가 타고 내린다 (부두 영상 대신)
+import { Bubbles, ACT_EMOTE } from './bubbles.js?v=v30.54.0-144554e';   // v28.21 머리 위 감정 표시 · 꿈 말풍선
+import { Moments, MOMENTS, MOMENT } from './moments.js?v=v30.54.0-144554e';   // v28.21 드문 순간   // v28.15 크리스마스·설날·봄·여름 축제
+import { Stamps } from './prints.js?v=v30.54.0-144554e';
+import { Atmos, WEATHERS, WEATHER_NAME, timeLight, artAt, isWet } from './atmos.js?v=v30.54.0-144554e';
+import { MODES, MODE_NAME, MODE_GROUPS, QUOTES, WORDS, cheerDecks, cheerFor, Deck, clockText, isClock, isAuto, CLOCK_FMTS } from './content.js?v=v30.54.0-144554e';
+import { PoemReader, NATIVE } from './poems.js?v=v30.54.0-144554e';
+import { Days, DayReader } from './day.js?v=v30.54.0-144554e';
+import { Asker } from './ask.js?v=v30.54.0-144554e';
+import { Chain } from './chain.js?v=v30.54.0-144554e';
+import { Quiz } from './quiz.js?v=v30.54.0-144554e';
+import { Sketch, split } from './draw.js?v=v30.54.0-144554e';
+import { TRACES, TRACE, NEED, Tracing, shapeOf, place, moved, traced } from './tracing.js?v=v30.54.0-144554e';
+import { PicReader, picText, picOf, trace } from './pics.js?v=v30.54.0-144554e';
+import { cardCrop, drawCard } from './postcard.js?v=v30.54.0-144554e';
+import { Later, sandPages, dayName, laterArt } from './later.js?v=v30.54.0-144554e';
+import { mountDaysPanel, mountLaterPanel, letterCard, tracePicker, postcardForm } from './mode-ui.js?v=v30.54.0-144554e';
+import { sweepPath, SWEEP_MAX } from './sweep.js?v=v30.54.0-144554e';
+import { clamp, dist } from './util.js?v=v30.54.0-144554e';
+import { Focus, Awake, LENGTHS, customMinutes, today } from './focus.js?v=v30.54.0-144554e';
+import { Flock } from './flock.js?v=v30.54.0-144554e';
+import { TEMPERS, temperName } from './temper.js?v=v30.54.0-144554e';
+import { ANIMALS, letterById, thanksId, BOND_AT, SEASONS4, SITUATIONS, cheerById } from './letters/index.js?v=v30.54.0-144554e';
+import { mailSlots, GROUND_MAX, SHORE_MAX, IDLE_GUEST } from './mail.js?v=v30.54.0-144554e';
+import { warmLetterOpen, canOpen, playOpen, finishOpen, unfoldAgain, tuckAway, opening as letterOpening } from './letter-open.js?v=v30.54.0-144554e';   // 2026-12-28 편지를 여는 움직임
+import { GUESTS, GUEST_IDS, Guestbook, guestCount, pickGuests, leaveTracks, NOTE_CELL, LETTER_TOTAL } from './guests.js?v=v30.54.0-144554e';
+import { dropShadow } from './shadow.js?v=v30.54.0-144554e';
+import { bottleIcon } from './glass-bottle.js?v=v30.54.0-144554e';   // v30.24 목록의 유리병도 코드로 그린 새 병
+import { Gifts, invite, thanksText, rewardText, eul as giftEul } from './gifts.js?v=v30.54.0-144554e';
+import { animateGuest } from './guest-acts.js?v=v30.54.0-144554e';
+import { UNLOCK_ALL, MOMENTS_ON } from './config.js?v=v30.54.0-144554e';
+import { WardrobeJournal } from './ui/wardrobe-journal.js?v=v30.54.0-144554e';
+import { wireTabs as bindTabs, rememberOpener, returnFocus } from './ui/a11y.js?v=v30.54.0-144554e';
+import { Shore, Finds, FINDS, FIND, RARITY, FIND_ROWS } from './shore.js?v=v30.54.0-144554e';
+import { CATCHES, CATCH, MATERIAL_MIN } from './fishing.js?v=v30.54.0-144554e';
+import { mountRenderDiagnostics } from './render-diagnostics.js?v=v30.54.0-144554e';
+import { renderTint } from './tint.js?v=v30.54.0-144554e';
+import { mountHomeFullscreen, isHomeApp } from './home-fullscreen.js?v=v30.54.0-144554e';
 
 // Sound·Collection·Flock 이 저장값을 읽기 전에 저장하지 않은 꾸미기만 복원한다.
 let wardrobeJournal = null;
@@ -192,11 +193,11 @@ const cloudCanvas = document.getElementById('clouds'), cctx = cloudCanvas.getCon
 const glowEl = document.getElementById('glow');
 const clouds = new Clouds();
 const gulls = new Gulls();   // v7: 바다 위 갈매기
-const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.53.1-88fa622'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
+const darters = new Darters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/darters.webp?v=v30.54.0-144554e'; }));   // v30.26 물 위 잠자리 떼 (그림은 그 장소에 처음 갈 때 읽는다)
 const glitter = new Glitter();
 const seaGlow = new SeaGlow();
 const gfx3d = new BeachGfx();   // v30.37 3D 그래픽 (설정에서 켜기 전에는 아무것도 읽지 않는다)
-const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.53.1-88fa622'; }));   // v30.26 물가 작은 생물
+const critters = new Critters(() => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/critters.webp?v=v30.54.0-144554e'; }));   // v30.26 물가 작은 생물
 const beach = new Beach(SEED);
 beach.stamps = new Stamps();   // v28.13 그린 발자국 도장 — ?prints=line 이면 예전 선 발자국
 if (q.get('prints') !== 'line') beach.stamps.load();
@@ -347,7 +348,7 @@ let visitMoment = (() => {
   const day0 = seen0 ? new Date(seen0).setHours(0, 0, 0, 0) : (([y, m, d]) => new Date(y, m - 1, d).getTime())(flock.last.split('-').map(Number));
   return Math.round((new Date().setHours(0, 0, 0, 0) - day0) / 864e5) >= 3 ? 'back' : null;
 })();
-const guestbook = new Guestbook(() => saved('guests'), v => save('guests', v));
+const guestbook = new Guestbook(() => saved('guests'), v => save('guests', v), { load: () => saved('guestSeasons'), save: v => save('guestSeasons', v) });
 const gifts = new Gifts(() => saved('gifts'), v => save('gifts', v));   // v29.6 답장 선물
 // 이 장소에 올 손님 n 마리 — 답장 선물이 기다리는 동물은 꼭 온다
 const guestsFor = n => { const m = MAPS[mapId].like || mapId; return invite(pickGuests(m, n, { weather: atmos.weather, night: atmos.night }), GUEST_IDS.filter(id => GUESTS[id].maps.includes(m) && (!GUESTS[id].when || GUESTS[id].when({ weather: atmos.weather, night: atmos.night, map: m }))), gifts); };
@@ -557,7 +558,7 @@ function wash() {
     }
     spawnQ = [];
     phase = 'washing';
-    washAt = beach.t + rake.start(beach) + 0.6;
+    washAt = beach.t + rake.start(beach) + 0.6; sound.ui('rake');
     return;
   }
   const top = box ? box.y0 - S * 0.5 : beach.shoreY - beach.H * 0.3;
@@ -677,6 +678,10 @@ function drawJobs(list) {
   }
   phase = 'writing'; sound.setStage(W, box.y0, box.y1);
   for (const k of kiwis) if (!k.focus && !k.gone && !k.job && (k.state === 'idle' || k.state === 'act' || (k.state === 'wander' && k.after !== 'dig'))) k.state = 'free';
+  callWriters();
+}
+// 남은 획만큼 쓸 키위를 숲에서 부른다 (이미 있는 키위와 오는 중인 키위는 빼고)
+function callWriters() {
   const active = kiwis.filter(k => !k.gone && k.state !== 'flee').length + spawnQ.length, todo = jobs.filter(j => !j.done).length;
   const need = clamp(Math.ceil(todo / crowd().per), Math.min(2, crowd().max), crowd().max) - active;
   for (let i = 0; i < need; i++) spawnQ.push(beach.t + (i * 0.25) / Math.sqrt(SPEED));
@@ -712,7 +717,7 @@ const guideImg = src => { const im = new Image(); im.src = src; return im; }, se
 function setGuide() {
   const id = tracing.id; Object.assign(guide, { id, a: 0, color: 0, full: false, told: false, box: null, tinted: null }); drawHint = false;
   if (!id) return;
-  guide.shape = shapeOf(id); guide.line = guideImg(`assets/trace-${id}-line.webp?v=v30.53.1-88fa622`); guide.paint = guideImg(`assets/trace-${id}.webp?v=v30.53.1-88fa622`); layGuide();
+  guide.shape = shapeOf(id); guide.line = guideImg(`assets/trace-${id}-line.webp?v=v30.54.0-144554e`); guide.paint = guideImg(`assets/trace-${id}.webp?v=v30.54.0-144554e`); layGuide();
 }
 function layGuide() {
   if (!guide.id || !(W > 0)) return;
@@ -757,7 +762,7 @@ function writeLetter() {
   showCard(letterCard({ draft: laterDraft, onDraft: t => { laterDraft = t; save('laterDraft', t); }, onClose: closeFound, onSend: ({ text, due, sand }) => {
     const m = later.send(text, due); if (m.error) return m;
     laterDraft = ''; save('laterDraft', ''); closeFound(); laterPanel?.paint();
-    toast(`편지를 띄웠어요. ${dayName(due)}에 돌아와요`, 4200);
+    toast(`편지를 띄웠어요. ${dayName(due)}에 돌아와요`, 4200); sound.plop(W / 2);
     if (sand) { const { pages, cut } = sandPages(m.t, 9, 4); sayPages(pages.filter(drawable), cut); }
     return null;
   } }), '나중의 나에게', '', true);
@@ -784,7 +789,7 @@ function laterTick() {
 
 // 뜻풀이 위의 그림: 낱말을 고를 때 받아 두고, 다 쓴 뒤에 함께 보인다. 못 받았으면 글만 보인다
 const captionPic = captionEl.querySelector('img');
-function loadPic(id) { const pic = new Image(); pic.decoding = 'async'; pic.src = `assets/native-${id}.webp?v=v30.53.1-88fa622`; return pic; }
+function loadPic(id) { const pic = new Image(); pic.decoding = 'async'; pic.src = `assets/native-${id}.webp?v=v30.54.0-144554e`; return pic; }
 function paintPic(pic) {
   const ok = !!pic?.naturalWidth;
   if (ok && captionPic.getAttribute('src') !== pic.getAttribute('src')) captionPic.src = pic.getAttribute('src');
@@ -850,7 +855,7 @@ function spawn() {
 
 function assign() {
   const open = jobs.filter(j => !j.done && !j.taken && !(j.notBefore > beach.t));
-  for (const kw of kiwis.filter(k => k.state === 'free' && !k.gone && !k.focus)) {
+  for (const kw of kiwis.filter(k => k.state === 'free' && !k.gone && !k.focus && !k.flying && !k.boarding)) {
     if (!open.length) break;
     const first = open[0].i;
     let best = null, bestScore = Infinity, rev = false;
@@ -1255,7 +1260,7 @@ async function arriveVoyage() {
   };
   toast(`${PLACES[e.to].ko}에 닿았어요, ${distanceText(e.min * 60000)}${e.kind !== 'quiet' ? '. 항해 일기는 바구니 › 일지에 있어요' : ''}`, 4200);
   extras.arrived(e);   // v28 낚은 것 · 새로 찾은 곳 · 섬 공사 알림
-  if (e.catch) setTimeout(() => sound.voyFx('reel', 0.7), 4400);   // v28.14 낚은 것 알림(4.4초 뒤)과 같이
+  if (e.catch) setTimeout(() => { sound.voyFx('reel', 0.7); basketCatch(); }, 4400);   // v28.14 낚은 것 알림(4.4초 뒤)과 같이
   if (viaDock) go();   // 다 내렸다 — 내린 키위들이 바로 쓴다
   else { kiwis.forEach((k, i) => k.hop(2, i * 0.07)); setTimeout(go, moving ? 900 : 0); }
 }
@@ -1433,6 +1438,11 @@ function orbit() {
   return `translate(${W / 2 + ox}px, ${H / 2 + oy}px) scale(${s.toFixed(4)}) translate(${-W / 2}px, ${-H / 2}px) `;
 }
 
+// 세계 좌표 → 화면 좌표 (그 반대는 아래 toWorld)
+function toScreen(x, y) {
+  const m = new DOMMatrix(getComputedStyle(worldEl).transform), w = x * m.m14 + y * m.m24 + m.m44;
+  return [(x * m.m11 + y * m.m21 + m.m41) / w, (x * m.m12 + y * m.m22 + m.m42) / w];
+}
 // 화면 좌표 → 세계 좌표 (시점 변환을 거꾸로: z = 0 평면과 만나는 점)
 function toWorld(sx, sy) {
   const m = new DOMMatrix(getComputedStyle(worldEl).transform);
@@ -1528,6 +1538,8 @@ function tick(dt) {
     for (const j of jobs) if (j.kind === 'sweep' && !j.released && beach.t > j.deadline) endSweep(j);   // 발로 지우기가 너무 늦으면 모래가 마저
     assign();
     for (const j of jobs) if (j.taken && (j.taken.gone || j.taken.job !== j) && !j.done) j.taken = null;
+    // 쓰던 키위가 모두 배를 타고 떠난 뒤 바다에서 멈추면 남은 획을 쓸 키위가 없었다 → 섬에 돌아오면 다시 부른다
+    if (!voyage.active && !dock.run && !spawnQ.length && jobs.some(j => !j.done) && !kiwis.some(k => !k.gone && k.state !== 'flee')) callWriters();
     if (jobs.every(j => j.done)) {
       phase = 'hold'; holdUntil = beach.t + holdFor();
       if (memo?.caption && current === memo.text) meta = memo.caption;
@@ -1542,6 +1554,7 @@ function tick(dt) {
   //  걷는 키위가 있으면 셔터를 미루고(자세 잡을 시간만큼 앞을 남겨), 끝내 못 오는 키위가 있어도 10초 뒤엔 찍는다
   if (card) cardTick();
   const pose = memo?.shotAt && !memo.shot ? memo : card?.shotAt ? card : null;
+  if (!pose) for (const k of kiwis) k.photoAt = null;   // 찍기 전에 취소됐으면 줄 자리 표시도 지운다 (act-cues.js 가 이 표시가 있는 키위는 건드리지 않는다)
   if (pose) {
     pose.shotCap ??= pose.shotAt + 10;
     pose.walking = beach.t < pose.shotCap && kiwis.some(k => k.photoAt && !k.gone && k.state === 'wander' && dist(k.x, k.y, k.photoAt.x, k.photoAt.y) > k.k * 0.3);
@@ -1561,7 +1574,7 @@ function tick(dt) {
     const from = (p.from || 0) / a.fps, hold = p.hold / a.fps;
     if (beach.t >= pose.shotAt - (hold - from) - 0.15) { k.posed = true; k.act(p.id, true, { from, hold, holdUntil: k.clock + (hold - from) + 1.4 }); }
   }
-  if (pose && !pose.walking && beach.t >= pose.shotAt) { if (pose === card) { card = null; shotWanted = 'card'; } else { memo.shot = true; shotWanted = true; } for (const k of kiwis) { k.photoPose = null; k.photoAt = null; } }
+  if (pose && !pose.walking && beach.t >= pose.shotAt) { sound.ui('photo'); if (pose === card) { card = null; shotWanted = 'card'; } else { memo.shot = true; shotWanted = true; } for (const k of kiwis) { k.photoPose = null; k.photoAt = null; } }
   if (memo && beach.t > memo.until) memo = null;   // 안전장치: 끝내 다 못 썼으면 그만
   // 대답을 쓰는 중이거나 선을 긋는 중이면 파도가 기다린다
   if (phase === 'hold' && beach.t >= holdUntil && !memo && (answering() || sketch.busy)) holdUntil = beach.t + 8;
@@ -1764,21 +1777,32 @@ function giftIcon(key) {
   if (giftIcons.has(key)) return giftIcons.get(key);
   const [t, id] = key.split(':'), px = 96;
   if (t === 'c') { const cv = extras.catchIcon(id, px); giftIcons.set(key, cv); return cv; }
-  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.53.1-88fa622'; }
+  if (!findSheetIm) { findSheetIm = new Image(); findSheetIm.onload = () => giftIcons.clear(); findSheetIm.src = 'assets/finds.webp?v=v30.54.0-144554e'; }
   if (!findSheetIm.complete || !findSheetIm.naturalWidth) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
   const c = FIND[id].cell, cw = findSheetIm.naturalWidth / 4, ch = findSheetIm.naturalHeight / FIND_ROWS;
   cv.getContext('2d').drawImage(findSheetIm, (c % 4) * cw, Math.floor(c / 4) * ch, cw, ch, 0, 0, px, px);
   giftIcons.set(key, cv); return cv;
 }
+// 방금 놓은 선물은 살짝 떨어져 한 번 통 튀고 앉는다 (창이 닫힌 뒤에 보이게 0.2초 늦게. 움직임 줄이기면 바로 놓인다)
+const giftDrop = new Map();   // 동물 → 떨어지기 시작하는 때(beach.t)
+function putGift(gid, key) {
+  gifts.put(gid, key);
+  if (noteCalm.matches) { sound.found(W / 2); return; }
+  giftDrop.set(gid, beach.t + 0.2); setTimeout(() => sound.found(W / 2), 480);
+}
 function drawGifts() {
   const s = noteSize() * 0.9, t = beach.t;
   for (const [gid, gw] of Object.entries(gifts.waiting)) {
     const im = giftIcon(gw.key); if (!im) continue;
+    const a = giftDrop.has(gid) ? t - giftDrop.get(gid) : 9; if (a < 0) continue;
+    if (a > 0.7) giftDrop.delete(gid);
+    const hop = a < 0.28 ? 1.1 * (1 - (a / 0.28) ** 2) : a < 0.5 ? 0.56 * ((a - 0.28) / 0.22) * (1 - (a - 0.28) / 0.22) : 0;   // 떨어지기 → 통
+    const flat = 1 - 0.12 * Math.max(0, 1 - Math.abs(a - 0.3) / 0.07) - 0.05 * Math.max(0, 1 - Math.abs(a - 0.54) / 0.08);    // 닿을 때 살짝 눌림
     const { x, y } = noteAt(giftSpot(gid));
-    const bob = Math.sin(t * 1.6 + x) * s * 0.012, w = s * 0.84, top = y - s * 0.62;
-    dropShadow(ctx, im, x, top + w, w, w, { alpha: 0.24, squash: 0.2, lean: 0.8, lift: Math.max(0, -bob) });
-    ctx.drawImage(im, x - w / 2, top + bob, w, w);
+    const bob = Math.sin(t * 1.6 + x) * s * 0.012, w = s * 0.84, top = y - s * 0.62, h = w * flat, near = 1 - Math.min(0.8, hop);   // near: 땅에 가까울수록 그림자가 진하다
+    dropShadow(ctx, im, x, top + w, w, w, { alpha: 0.24 * near, contact: 0.5 * near, squash: 0.2, lean: 0.8, lift: Math.max(0, -bob) });
+    ctx.save(); if (a < 0.12) ctx.globalAlpha *= a / 0.12; ctx.drawImage(im, x - w / 2 - (w - h) / 2, top + bob - hop * s + w - h, w + (w - h), h); ctx.restore();
   }
 }
 // v29.30 땅 쪽지: 손님 쪽지(guestbook.pending) + 키위 쪽지(bottles.ground)를 들어온 순서대로, 글씨 칸·선물·버튼을 피한 자리에(mail.js)
@@ -1817,7 +1841,7 @@ const noteCells = {};
 // v30.24 땅 쪽지 새 그림(assets/note-leaf·note-pebble.webp): 흰 크림 종이가 밝은 모래·눈에 묻히고 봉투 종이가 비쳐 보였다
 //  → 붓 질감은 그대로, 종이를 크라프트지 색으로 · 비침 메움 · 옅은 갈색 테두리. 읽기 전엔 예전 격자 칸
 const noteArt = {};
-for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.53.1-88fa622`; }
+for (const [k, cell] of Object.entries(NOTE_CELL)) { const im = new Image(); im.onload = () => { noteArt[cell] = im; }; im.src = `assets/note-${k}.webp?v=v30.54.0-144554e`; }
 function noteCell(cell, cw, ch) {
   if (noteArt[cell]) return noteArt[cell];
   if (noteCells[cell]) return noteCells[cell];
@@ -1825,7 +1849,11 @@ function noteCell(cell, cw, ch) {
   c.getContext('2d').drawImage(guestSheet, (cell % 4) * cw, Math.floor(cell / 4) * ch, cw, ch, 0, 0, c.width, c.height);
   return (noteCells[cell] = c);
 }
+const noteCalm = matchMedia('(prefers-reduced-motion: reduce)');
+let noteBloom = null;
 function drawNotes() {
+  if (drifters.list.length || groundNotes().length) warmLetterOpen();   // 열 것이 있으면 여는 그림을 미리 받는다
+  if (guestbook.pending.some(p => p.bond != null)) warmWrap();
   if (Object.keys(gifts.waiting).length) drawGifts();
   const list = groundNotes();
   if (!guestSheet || !list.length) return;
@@ -1840,7 +1868,12 @@ function drawNotes() {
     // v30.24 그림자: 진하기 일정한 또렷한 타원 → 키위·갈매기·선물처럼 그림 실루엣을 흐리게 눕힌 그림자 + 발밑 접지 그림자
     ctx.globalAlpha = pop;
     dropShadow(ctx, im, x, top + h, w, h, { alpha: 0.24, squash: 0.2, lean: 0.8 });
+    // 이따금 바람에 들썩인다: 몇 초에 한 번, 놓인 자리를 축으로 살짝. 저마다 다른 때에, 바람이 세면 더 (움직임 줄이기면 가만히)
+    const stir = noteCalm.matches ? 0 : clamp((Math.sin(t * 0.8 + x * 0.05 + i * 1.7) - 0.84) / 0.16, 0, 1) * Math.sin(t * 13) * 0.035 * Math.min(2, 0.8 + (atmos.windK || 0));
+    if (stir) { ctx.translate(x, top + h * 0.86); ctx.rotate(stir); ctx.translate(-x, -top - h * 0.86); }
     ctx.drawImage(im, x - w / 2, top, w, h);
+    // 사이 단계 편지는 꽃 한 송이를 얹어 여느 편지와 다르게 보인다 (열면 꾸러미에도 같은 꽃 — letter-wrap.js)
+    if (n.p.bond != null) { noteBloom ||= Object.assign(new Image(), { src: 'assets/flower.webp?v=v30.54.0-144554e' }); if (noteBloom.naturalWidth) { const fh = h * 0.62, fw = fh * noteBloom.naturalWidth / noteBloom.naturalHeight; ctx.save(); ctx.translate(x - w * 0.02, top + h * 0.84); ctx.rotate(-0.62); ctx.drawImage(noteBloom, -fw / 2, -fh, fw, fh); ctx.restore(); } }
     // 눈길을 끄는 반짝임
     const g = Math.max(0, Math.sin(t * 2.2 + x * 0.01));
     ctx.globalAlpha = g * 0.9 * pop; ctx.fillStyle = '#fffbe6';
@@ -1865,22 +1898,33 @@ function openNote(p) {
   }
   if (p.kiwiNote) {   // v29.30 키위가 놓고 간 쪽지
     const g = p.kiwiNote, x = g.x ?? W / 2, y = g.y ?? H / 2;
-    bottles.pickUp(g); sound.found(x);
+    const from = noteFrom(x, y); bottles.pickUp(g); sound.found(x);
     const it = { id: g.id, kind: 'cheer', box: 'cheer', text: noteText({ kind: 'cheer', id: g.id }), by: g.by, p: g.p };
     bottles.receive(it);
     const u = beach.u, C = ['#fff6c9', '#ffd98a', '#ffffff', '#ffc2a8'];
     for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, sp = (50 + Math.random() * 100) * u; sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50 * u, r: (1.8 + Math.random() * 2.4) * u, c: C[i % 4], life: 0.7 + Math.random() * 0.5, age: 0 }); }
-    setTimeout(() => showFound(it, true), 320);
+    openCard(it, 'leaf', from);
     if (collShown()) paintCollection();
     return;
   }
   const x = p.x ?? noteAt(p).x, y = p.y ?? noteAt(p).y;
-  guestbook.open(p);
+  const from = noteFrom(x, y); guestbook.open(p);
   sound.found(x);
   const u = beach.u, C = ['#fff6c9', '#ffd98a', '#ffffff', '#ffc2a8'];
   for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, sp = (50 + Math.random() * 100) * u; sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50 * u, r: (1.8 + Math.random() * 2) * u, c: C[i % 4], age: 0, life: 0.7 + Math.random() * 0.5 }); }
-  setTimeout(() => showFound(p.gift ? { kind: 'guest', id: p.id, gift: p.gift } : p.bond != null ? { kind: 'guest', id: p.id, bond: p.bond } : { kind: 'guest', id: p.id, n: p.n }, true), 320);
+  openCard(p.gift ? { kind: 'guest', id: p.id, gift: p.gift } : p.bond != null ? { kind: 'guest', id: p.id, bond: p.bond } : p.season != null ? { kind: 'guest', id: p.id, season: p.season } : { kind: 'guest', id: p.id, n: p.n }, GUESTS[p.id].note, from);
   if (collShown()) paintCollection();
+}
+// 누른 쪽지가 화면 어디에 얼마만 하게 있었나 (drawNotes 와 같은 자리)
+function noteFrom(x, y) { const s = noteSize(), [sx, sy] = toScreen(x, y - s * 0.12), [ex] = toScreen(x + s, y - s * 0.12); return { x: sx, y: sy, w: ex - sx, turn: 0 }; }
+// 누른 자리에서 카드까지: 봉투 · 두루마리 · 병 · 상자가 열리는 움직임(letter-open.js). 못 하면 예전처럼 잠깐 뒤에 카드가 뜬다
+const OPEN_SOUND = { untie: () => sound.untie(), cork: () => sound.uncork(), unfold: () => sound.moreFx('letter', 0.4), knock: () => sound.wood(52, 0.07), out: () => sound.poof(W / 2) };
+function openCard(it, how, from, src, wait = 320) {
+  if (wraps(it) || !canOpen(how)) { setTimeout(() => showFound(it, true), wait); return; }
+  showFound(it, true, true);
+  // 모래를 누른 손짓이 끝나며 브라우저가 초점을 거둬 간다 → 곧바로 한 번(여는 도중 Enter 로 건너뛰게), 다 펴진 뒤에 또 한 번 카드로 옮긴다
+  setTimeout(() => { if (letterOpening()) focusCard(); }, 0);
+  if (!playOpen({ host: foundEl, how, from, src, cue: k => OPEN_SOUND[k]?.(), done: () => { if (!foundEl.hidden) focusCard(); } })) unfoldAgain(foundEl.querySelector('.art .paper'));
 }
 const iGa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '이' : '가'; };
 function guestPic(id) {
@@ -1888,8 +1932,8 @@ function guestPic(id) {
   i.className = 'gpic';
   i.style.backgroundPosition = ((c % 4) * 100 / 3) + '% ' + Math.floor(c / 4) * 50 + '%';
   if (id === 'gecko') {
-    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.53.1-88fa622')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
-  } else if (guest.pic) i.style.backgroundImage = `url('assets/guests${guest.pic}.webp?v=v30.53.1-88fa622')`;   // 2026-12-06 guests2~7
+    Object.assign(i.style, { backgroundImage: "url('assets/guest-gecko.webp?v=v30.54.0-144554e')", backgroundPosition: '0 0', backgroundSize: '100% 100%' });
+  } else if (guest.pic) i.style.backgroundImage = `url('assets/guests${guest.pic}.webp?v=v30.54.0-144554e')`;   // 2026-12-06 guests2~7
   return i;
 }
 
@@ -2002,10 +2046,10 @@ form.addEventListener('submit', e => {
   const a = line && mode === 'ask' ? asker.answer(line) : null;
   if (line && mode === 'chain') {   // 끝말잇기: 틀리면 까닭을 알려 주고 적은 말은 칸에 그대로 둔다
     const r = chain.play(line);
-    if (r.error) { toast(r.error, 2600); return; }
+    if (r.error) { toast(r.error, 2600); sound.ui('miss'); return; }
   } else if (line && mode === 'quiz') {   // 초성 맞히기: 두 번째 틀리면 첫 글자를 넣어 문제를 고쳐 쓴다
     const r = quiz.play(line);
-    if (r.error) { toast(r.error, 2600); if (r.again) { const [t, cap] = quiz.line(); submit(t, cap); paintSay(); } input.select(); return; }
+    if (r.error) { toast(r.error, 2600); sound.ui('miss'); if (r.again) { const [t, cap] = quiz.line(); submit(t, cap); paintSay(); } input.select(); return; }
     if (r.right) { sound.found(W / 2); kiwis.forEach((k, i) => k.hop(2, i * 0.07)); }
   } else if (a) bottles.keep(a.t, 'ask', Date.now(), a.q); else bottles.keep(typed, 'write');
   if (line) textSent(kiwis);   // v30.43 구경하던 키위 하나가 끄덕 (act-cues.js)
@@ -2024,6 +2068,9 @@ const paintSoundBtn = () => {
 function wireTabs(panel, key) { return bindTabs(panel, key, { load: saved, save }); }
 soundBtn.addEventListener('click', () => { unlock(); shell.openWard(true, { mode: 'sound' }); });   // v29.12 메뉴 › 소리 = 소리 고르기 창 (크기는 설정 › 소리)
 muteBtn.addEventListener('click', e => { e.stopPropagation(); unlock(); mixOn.checked = !mixOn.checked; mixOn.dispatchEvent(new Event('change', { bubbles: true })); });
+// 고르고 켜고 끄는 소리 (sound.ui): 소리를 들어 보며 고르는 창(소리)에서는 고른 소리만 들리게 쉰다
+document.addEventListener('click', e => { const b = e.target.closest?.('button[role="tab"], .k-seg button, .k-picker .opts button'); if (b && !b.disabled && !b.closest('#wardrobe')) sound.ui('pick'); });
+document.addEventListener('change', e => { const i = e.target; if (!e.isTrusted || i.closest?.('#wardrobe') || i.id === 'mixOn') return; if (i.type === 'checkbox') sound.ui(i.checked ? 'on' : 'off'); else if (i.type === 'radio') sound.ui('pick'); });
 const mixOn = document.getElementById('mixOn');
 mixOn.checked = sound.on;
 mixOn.addEventListener('change', () => { sound.setOn(mixOn.checked); paintSoundBtn(); });
@@ -2239,19 +2286,19 @@ async function boot() {
     }
     throw err;
   })();
-  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.53.1-88fa622'), img('assets/gull.webp?v=v30.53.1-88fa622'), img('assets/bottle.webp?v=v30.53.1-88fa622'), img('assets/crate.webp?v=v30.53.1-88fa622')]);
-  img('assets/finds.webp?v=v30.53.1-88fa622').then(im => {
+  const [p, kiwiImg, gullImg, bottle, crate] = await Promise.all([first, img('assets/kiwi.webp?v=v30.54.0-144554e'), img('assets/gull.webp?v=v30.54.0-144554e'), img('assets/bottle.webp?v=v30.54.0-144554e'), img('assets/crate.webp?v=v30.54.0-144554e')]);
+  img('assets/finds.webp?v=v30.54.0-144554e').then(im => {
     shore.setSheet(im);
     const c = document.createElement('canvas'), cw = im.naturalWidth / 4; c.width = c.height = cw;
     c.getContext('2d').drawImage(im, cw * 1.15, cw * 0.15, cw * 0.7, cw * 0.7, 0, 0, cw, cw);   // 1번 칸 = 소라 껍데기 (가운데 70% — 칸 안 여백을 덜어 병·상자만큼 보이게)
     drifters.setSprites({ ...drifters.imgs, conch: c });
   }).catch(() => {});
   drifters.setSprites({ ...drifters.imgs, bottle, crate });
-  img('assets/bottle-mine.webp?v=v30.53.1-88fa622').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
-  img('assets/bottle-cheer.webp?v=v30.53.1-88fa622').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
+  img('assets/bottle-mine.webp?v=v30.54.0-144554e').then(im => drifters.setSprites({ ...drifters.imgs, mine: im })).catch(() => {});
+  img('assets/bottle-cheer.webp?v=v30.54.0-144554e').then(im => drifters.setSprites({ ...drifters.imgs, cheer: im })).catch(() => {});
   // v28.20 물가에 닿은 병·상자는 모래에 반쯤 묻힌 그림으로 (재고 stock/drift-items)
-  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.53.1-88fa622').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
-  img('assets/kiwi-sleep.webp?v=v30.53.1-88fa622').then(setKiwiSleep).catch(() => {});
+  { const sunk = {}; for (const k of ['bottle', 'mine', 'cheer', 'crate']) img('assets/sunk-' + k + '.webp?v=v30.54.0-144554e').then(im => { sunk[k] = im; drifters.setSunk(sunk); }).catch(() => {}); }
+  img('assets/kiwi-sleep.webp?v=v30.54.0-144554e').then(setKiwiSleep).catch(() => {});
   // v27 동작 그림 (없으면 그냥 안 한다) · ?act=1 이면 멈출 때마다 거의 늘 동작, ?act=nod 처럼 이름이면 그 동작만 (시험용)
   //  묶음이 모두 합쳐 약 4MB 라 첫 화면과 다투지 않게 조금 뒤에 하나씩 읽는다
   setTimeout(async () => {
@@ -2261,10 +2308,10 @@ async function boot() {
   }, q.has('act') ? 0 : 4000);
   if (q.has('act')) { setActRate(q.get('act') === '0' ? 0 : 0.9); setActOnly(q.get('act')); }
   else applyActs();   // 설정 「키위 몸짓」 + 테스트 탭 「고른 것만 되풀이」 (주소의 ?act= 가 있으면 그쪽)
-  img('assets/leaves.webp?v=v30.53.1-88fa622').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/leaves-2.webp?v=v30.53.1-88fa622').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
-  img('assets/drift-seeds.webp?v=v30.53.1-88fa622').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
-  img('assets/guests.webp?v=v30.53.1-88fa622').then(im => { guestSheet = im; }).catch(() => {});
+  img('assets/leaves.webp?v=v30.54.0-144554e').then(im => { leafSheets.leaves = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/leaves-2.webp?v=v30.54.0-144554e').then(im => { leafSheets.leaves2 = cut(im); paintLeafPlace(); }).catch(() => {});   // v30.11 자작나무·낙우송 잎
+  img('assets/drift-seeds.webp?v=v30.54.0-144554e').then(im => { leafSheets.seeds = cut(im); paintLeafPlace(); }).catch(() => {});
+  img('assets/guests.webp?v=v30.54.0-144554e').then(im => { guestSheet = im; }).catch(() => {});
   // 옷 입은 키위 그림은 뒤에서 천천히 읽는다 (없어도 맨몸으로 그린다)
   for (const it of ITEMS) if (it.kind === 'wear' && !it.more) img('assets/' + it.img).then(im => setKiwiSkins({ [it.id]: im })).catch(() => {});
   halloween.load();
@@ -2438,15 +2485,30 @@ for (const b of lightOpts.querySelectorAll('.chips button')) b.addEventListener(
 const foundEl = document.getElementById('found'), foundWear = document.getElementById('foundWear'), foundShare = document.getElementById('foundShare'), foundGift = document.getElementById('foundGift');
 const photoViewer = mountPhotoViewer(document.getElementById('photoViewer'));
 let foundItem = null;
+// 편지 꾸러미 (src/ui/letter-wrap.js, 2026-12-28): 실을 당겨 여는 편지. 드물게 오는 사이 단계 편지에만 쓴다 — 자주 오는 편지는 letter-open.js 가 저절로 연다
+//  시험: ?wrap=1 처음 여는 손님 편지와 내 편지 모두, ?wrap=all 다시 읽을 때도. 쓸 일이 생길 때(모래에 그 편지가 있을 때) 파일을 받는다
+const letterWrap = { mode: q.get('wrap'), on: null, asked: false };
+let wrapLetter = null;
+function warmWrap() {
+  if (letterWrap.asked) return; letterWrap.asked = true;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./ui/letter-wrap.css' + new URL(import.meta.url).search, import.meta.url).href;
+  const styled = new Promise((r, x) => { css.onload = r; css.onerror = x; }); document.head.append(css);
+  Promise.all([import('./ui/letter-wrap.js?v=v30.54.0-144554e'), styled]).then(([m]) => { wrapLetter = m.wrapLetter; }).catch(() => {});
+}
+if (letterWrap.mode) warmWrap();
+const wraps = it => !!wrapLetter && (letterWrap.mode ? ['guest', 'mine'].includes(it.kind) : it.kind === 'guest' && it.bond != null);
+const wrapNames = it => ({ to: greeter.name ? `${greeter.name}에게` : '너에게', from: it.kind === 'guest' ? `${GUESTS[it.id].name}${iGa(GUESTS[it.id].name)}` : `${new Date(it.at).getFullYear()}년 ${new Date(it.at).getMonth() + 1}월 ${new Date(it.at).getDate()}일의 내가` });
 // v29.27 받은 쪽지 평가 { id: 1 | -1 } (테스트 기간) — 아래 paintNoteRate
 const noteRate = (() => { try { return JSON.parse(saved('noteRate') || '{}') || {}; } catch (e) { return {}; } })();
 const foundVoyage = document.getElementById('foundVoyage'), foundClose = document.getElementById('foundClose');
-const foundUp = document.getElementById('foundUp'), foundDown = document.getElementById('foundDown');
+const foundUp = document.getElementById('foundUp'), foundDown = document.getElementById('foundDown'), foundRate = foundUp.parentElement;
 // v29.30 물가에 닿아 안 연 병·상자 저장 (새로고침해도 남게)
 //  다른 창의 물가에만 있는 것도 같이 적는다(items.js ShoreLog). 이미 받은 것 = 모은 것에 있거나, 받은 쪽지에 있거나, 거둬들인 편지
 const shoreTaken = it => it.lid ? !later.list.some(m => m.id === it.lid) : it.kind === 'mine' || it.kind === 'cheer' ? bottles.got(it) : col.has(it.id);
 const saveShore = () => { for (const r of [later, bottles, col]) r.disk.sync(); shoreLog.store(drifters.snapshot(W), shoreTaken); };
 function openDrift(d) {
+  const lying = d.landT != null && !beach.still ? -0.9 + Math.sin(d.ph) * 0.25 : -1.15, [dx, dy] = toScreen(d.x, d.y - d.size * 0.1), [ex] = toScreen(d.x + d.size * 1.08, d.y - d.size * 0.1);
+  const from = { x: dx, y: dy, w: ex - dx, turn: { bottle: 1, cheer: 1, mine: 1 }[d.it.box] ? lying * 180 / Math.PI : 0 };
   drifters.open(d, beach.t); col.disk.sync();
   const mine = d.it.kind === 'mine' || d.it.kind === 'cheer';   // v20 돌아온 내 글 · 응원 쪽지는 모은 것에 넣지 않는다
   const fresh = mine || !col.has(d.it.id);
@@ -2464,12 +2526,20 @@ function openDrift(d) {
   sound.found(d.x);
   const u = beach.u, C = ['#fff6c9', '#ffd98a', '#ffffff', '#ffc2a8'];
   for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, sp = (60 + Math.random() * 120) * u; sparks.push({ x: d.x, y: d.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * u, r: (2 + Math.random() * 2.5) * u, c: C[i % 4], age: 0, life: 0.8 + Math.random() * 0.5 }); }
-  setTimeout(() => showFound(d.it, fresh), 380);
+  if (!fresh) { setTimeout(() => showFound(d.it, fresh), 380); return; }
+  const glass = { bottle: 'clear', cheer: 'green', mine: 'amber' }[d.it.box], paper = PAPER.includes(d.it.kind);
+  openCard(d.it, glass && paper ? glass : 'box', from, glass && paper ? '' : drifters.imgs[d.it.box]?.src, 380);
 }
-let journeyBook = null;
-function showFound(it, fresh = false) {
-  clearTimeout(foundTidy);
-  if (['guest', 'mine', 'cheer'].includes(it.kind)) sound.moreFx('letter', 0.4);   // v30.23 편지·쪽지 펼치는 소리
+// 이 손님에게서 받은 편지가 더 있으면 「다른 편지」로 넘겨 본다: 방문 이야기 다음에 사이 단계 편지, 계절 편지 (예전에는 사이 단계 편지를 닫으면 다시 볼 길이 없었다)
+function paintOthers(id) { foundWear.hidden = guestbook.shelf(id).length < 2; foundWear.textContent = '다른 편지'; }
+let journeyBook = null, foundFresh = false;
+const PAPER = ['guest', 'mine', 'cheer', 'letter'];   // 종이로 된 것
+function showFound(it, fresh = false, opens = false) {
+  clearTimeout(foundTidy); finishOpen(); foundFresh = fresh && PAPER.includes(it.kind) && !it.gift;   // 바구니에 남는 편지만 (고마움 편지는 남지 않는다)
+ 
+  letterWrap.on?.remove(); letterWrap.on = null;
+  const wrapped = !opens && wraps(it) && (fresh || letterWrap.mode === 'all');
+  if (!opens && !wrapped && ['guest', 'mine', 'cheer'].includes(it.kind)) sound.moreFx('letter', 0.4);   // v30.23 편지·쪽지 펼치는 소리 (여는 움직임이 있으면 종이가 펴질 때 — letter-open.js)
   foundVoyage.hidden = true; foundVoyage.onclick = null; foundClose.textContent = '닫기';
   journeyBook?.destroy(); journeyBook = null; foundEl.querySelector('.btns .shotDel')?.remove();
   foundItem = it; foundEl.classList.remove('bare');
@@ -2482,30 +2552,37 @@ function showFound(it, fresh = false) {
   if (it.kind === 'guest' && it.gift) {
     // v29.6 답장 선물을 가져간 손님의 고맙다는 편지
     const g = GUESTS[it.id], gi = giftItem(it.gift.key), pic = guestPic(it.id); art.append(pic); animateGuest(pic, it.id);
-    const p = document.createElement('div'); p.className = 'paper'; p.textContent = thanksText(it.id, gi.name, it.gift.liked, it.gift.n, it.gift.key) + rewardText(it.gift.reward) + `\n— ${g.name}`; art.append(p);
+    const p = document.createElement('div'); p.className = 'paper'; p.textContent = thanksText(it.id, gi.name, it.gift.liked, it.gift.n, it.gift.key, it.gift.same) + rewardText(it.gift.reward) + `\n— ${g.name}`; art.append(p);
     title.textContent = `${g.name}${iGa(g.name)} 보낸 답장`;
-    body.textContent = (it.gift.liked ? `${g.name}${iGa(g.name)} 좋아하는 걸 맞혔어요` : `${g.name}${iGa(g.name)} 더 좋아하는 게 있는 눈치예요`) + `. 준 선물 ${gifts.count(it.id)}개`;
+    body.textContent = (it.gift.liked && it.gift.same ? `${giftEul(gi.name)} 또 받았어요` : it.gift.liked ? `${g.name}${iGa(g.name)} 좋아하는 걸 맞혔어요` : `${g.name}${iGa(g.name)} 더 좋아하는 게 있는 눈치예요`) + `. 준 선물 ${gifts.count(it.id)}개`;
     foundWear.hidden = true; paintGiftBtn(it.id);
   } else if (it.kind === 'guest' && it.bond != null) {
     // v29.33 사이 단계 편지 — 선물을 여러 번 주고받은 손님이 한 번씩 남기는 특별한 편지
     const g = GUESTS[it.id], l = ANIMALS[it.id]?.bond?.[it.bond], bart = GUEST_BOND[it.id]?.[it.bond];
-    if (bart) { const im = document.createElement('img'); im.className = 'story'; im.src = 'assets/' + bart; im.alt = `${g.name}${iGa(g.name) === '이' ? '과' : '와'} 키위`; art.append(im); }   // 2026-12-06 사이 그림
+    if (bart) { const im = document.createElement('img'); im.className = 'story'; im.width = 1100; im.height = 825; im.src = 'assets/' + bart; im.alt = `${g.name}${iGa(g.name) === '이' ? '과' : '와'} 키위`; art.append(im); }   // 2026-12-06 사이 그림
     else { const pic = guestPic(it.id); art.append(pic); animateGuest(pic, it.id); }
     const p = document.createElement('div'); p.className = 'paper'; p.textContent = (l?.t || '') + `\n— ${g.name}`; art.append(p);
     title.textContent = `${g.name}${iGa(g.name)} 남긴 특별한 편지`;
     body.textContent = `선물을 ${BOND_AT[it.bond]}번 줬더니 ${g.name}${iGa(g.name)} 한 뼘 더 가까워졌어요`;
-    foundWear.hidden = true; paintGiftBtn(it.id);
+    paintOthers(it.id); paintGiftBtn(it.id);
+  } else if (it.kind === 'guest' && it.season != null) {
+    // 2026-12-28 계절 편지: 방문 편지를 세 통 넘게 읽은 손님이 철마다 한 통씩 (guests.js nextSeason)
+    const g = GUESTS[it.id], l = ANIMALS[it.id]?.season?.[it.season], pic = guestPic(it.id); art.append(pic); animateGuest(pic, it.id);
+    const p = document.createElement('div'); p.className = 'paper'; p.textContent = (l?.t || '') + `\n— ${g.name}`; art.append(p);
+    title.textContent = `${g.name}${iGa(g.name)} 남긴 ${SITUATIONS[SEASONS4[it.season]]} 편지`;
+    body.textContent = '계절마다 한 통씩 오는 편지예요';
+    paintOthers(it.id); paintGiftBtn(it.id);
   } else if (it.kind === 'guest') {
     const g = GUESTS[it.id], read = Math.min(guestbook.read[it.id] || 0, g.letters.length);
     // v28.18 갈매기·웨카·고양이·게의 마지막 편지에는 손님 그림 대신 그 손님 이야기 그림
     // v29.33 편지가 3통보다 늘어도 이야기 그림은 원래 짝인 셋째 편지에
     if (GUEST_STORY[it.id] && it.n === g.letters.length - 1) {   // 2026-12-06 마지막 방문 편지 (편지가 3통이던 때의 it.n === 2 를 고침)
-      const im = document.createElement('img'); im.className = 'story'; im.src = 'assets/' + GUEST_STORY[it.id]; im.alt = `${g.name} 이야기 그림`; art.append(im); }
+      const im = document.createElement('img'); im.className = 'story'; im.width = 1100; im.height = 825; im.src = 'assets/' + GUEST_STORY[it.id]; im.alt = `${g.name} 이야기 그림`; art.append(im); }
     else { const pic = guestPic(it.id); art.append(pic); animateGuest(pic, it.id); }   // v28.22 손님 동작 (재고 영상 → 묶음 그림)
     const p = document.createElement('div'); p.className = 'paper'; p.textContent = g.letters[it.n] + `\n— ${g.name}`; art.append(p);
-    title.textContent = `${g.name}${iGa(g.name)} 남긴 편지 ${it.n + 1} / ${g.letters.length}`;
-    body.textContent = `손님 편지 ${guestbook.lettersRead} / ${LETTER_TOTAL}` + (read < g.letters.length ? `, ${g.name}${iGa(g.name)} 또 오면 다음 편지` : '');
-    foundWear.hidden = read < 2; foundWear.textContent = '다른 편지';
+    title.textContent = `${g.name}${iGa(g.name)} 남긴 편지\u00a0${it.n + 1}\u00a0/\u00a0${g.letters.length}`;
+    body.textContent = `손님 편지 ${guestbook.lettersRead}\u00a0/\u00a0${LETTER_TOTAL}` + (read < g.letters.length ? `, ${g.name}${iGa(g.name)} 또 오면 다음 편지` : '');
+    paintOthers(it.id);
     const likes = gifts.knownLikes(it.id).map(k => giftItem(k).name);
     if (gifts.count(it.id)) body.textContent += `, 준 선물 ${gifts.count(it.id)}개` + (likes.length ? `, 좋아하는 것: ${likes.join(', ')}` : '');
     paintGiftBtn(it.id);
@@ -2603,8 +2680,10 @@ function showFound(it, fresh = false) {
     title.textContent = (fresh ? (it.craft ? '새로 만든 ' : '상자 속 ') : '') + it.name; body.textContent = `${it.note} (${col.count} / ${ITEMS.length} 모음)`;
     foundWear.hidden = false; foundWear.textContent = col.wearing(it.id) ? '벗기기' : '입혀 보기';
   }
-  foundBack = document.activeElement;
-  foundEl.hidden = false; foundEl.querySelector('button:not([hidden])').focus();
+  keepBack();
+  foundEl.hidden = false; focusCard();
+  if (wrapped) letterWrap.on = wrapLetter(foundEl, { ...wrapNames(it), bloom: /cherry/.test(mapId) ? 'blossom' : 'thrift', onDismiss: closeFound, onUnfold: () => sound.moreFx('letter', 0.4), onDone: () => { if (!foundEl.hidden) focusCard(); } });
+  else if (!opens) unfoldAgain(art.querySelector('.paper'));
 }
 // ── v29.6 답장 선물 (src/gifts.js): 편지 카드 「답장 선물」 → 주운 것·낚은 것 하나 고르기 → 모래에 놓아 둠 ──
 let giftPick = null, giftTo = null;
@@ -2645,19 +2724,19 @@ foundGift.addEventListener('click', () => {
   if (foundItem?.kind === 'item') {   // v29.8 모은 것 카드에서 바로 주기
     const g = giftTo, gi = giftItem(foundItem.key); if (!g || gifts.waits(g)) return;
     if (!gi.give()) { toast('그건 이제 바구니에 없어요'); return; }
-    gifts.put(g, foundItem.key);
+    putGift(g, foundItem.key);
     toast(`모래 위에 ${giftEul(gi.name)} 놓아 뒀어요. ${GUESTS[g].name}${iGa(GUESTS[g].name)} 다음에 오면 가져가요`, 3200);
-    sound.found(W / 2); paintCollection(); closeFound(); return;
+    paintCollection(); closeFound(); return;
   }
   const gid = foundItem?.id; if (foundItem?.kind !== 'guest' || !gid) return;
   if (giftPick === null) { openGiftPick(gid); return; }
   if (!giftPick || gifts.waits(gid)) return;
   const gi = giftItem(giftPick);
   if (!gi.give()) { toast('그건 이제 바구니에 없어요'); return; }
-  gifts.put(gid, giftPick);
+  putGift(gid, giftPick);
   const g = GUESTS[gid];
   toast(`모래 위에 ${giftEul(gi.name)} 놓아 뒀어요. ${g.name}${iGa(g.name)} 다음에 오면 가져가요`, 3200);
-  sound.found(W / 2); paintCollection(); closeFound();
+  paintCollection(); closeFound();
 });
 function setWear(id, on) {
   col.setWear(id, on);
@@ -2667,24 +2746,30 @@ function setWear(id, on) {
 }
 foundWear.addEventListener('click', () => {
   if (foundItem?.kind === 'item') { closeFound(); shell.openWard(true, { mode: 'dress', tab: 'kiwi' }); setTimeout(() => document.getElementById('craftTitle')?.scrollIntoView({ block: 'start' }), 60); return; }
-  if (foundItem?.kind === 'guest') { const read = Math.min(guestbook.read[foundItem.id] || 0, GUESTS[foundItem.id].letters.length); showFound({ ...foundItem, n: (foundItem.n + 1) % Math.max(1, read) }); return; }
+  if (foundItem?.kind === 'guest') { stepLetter(1); return; }
   if (foundItem?.kind === 'shot') { const a = document.createElement('a'); a.href = foundItem.url; a.download = 'kiwi-focus_' + shotNames([foundItem])[0]; document.body.append(a); a.click(); a.remove(); return; }
   if (foundItem?.kind === 'map') { if (foundItem.map !== mapId) planVoyage(foundItem.map); }
   else if (foundItem?.kind === 'sound') { const g = foundItem.group, on = curPack(g) === foundItem.pack; unlock(); setPack(g, on ? PACK_BASE[g][0].pack : foundItem.pack); toast(on ? `${foundItem.name} 껐어요` : `${foundItem.name} 틀었어요. 소리 창에서 바꿀 수 있어요`, 2200); paintCollection(); }
   else if (foundItem) setWear(foundItem.id, !col.wearing(foundItem.id));
   foundEl.hidden = true;
 });
-let foundBack = null;
+let foundBack = null, foundKeyed = false;
+// 닫으면 돌아갈 자리. 떠 있는 카드에서 다음 것으로 넘길 때는 처음 열었던 자리를 그대로 둔다 (넘긴 카드의 단추로 돌아가려다 초점을 잃었다)
+function keepBack() { if (!foundEl.hidden) return; foundBack = document.activeElement; foundKeyed = !!foundBack?.matches?.(':focus-visible'); }
+// 키보드로 연 카드는 첫 단추에, 손이나 마우스로 연 카드는 카드 자체에 초점을 둔다 (단추에 두면 누르지도 않은 단추에 검은 테두리가 보였다)
+function focusCard() { (foundKeyed ? foundEl.querySelector('.btns > button:not([hidden])') : foundEl.querySelector(':scope > .k-dialog')).focus({ preventScroll: true }); }   // 바로 아래 것만: 여는 동안 뒤에 까는 빈 카드(k-open-card)도 같은 이름이다
 // 카드는 옅어지며 닫힌다(parts.css ④) → 단추와 그림은 다 사라진 뒤에 비운다. 그사이 새 카드를 열면 showFound, showCard 가 이어서 정리한다
 let foundTidy = 0;
-function resetFound() { clearTimeout(foundTidy); foundVoyage.hidden = true; foundVoyage.onclick = null; foundClose.textContent = '닫기'; journeyBook?.destroy(); journeyBook = null; foundEl.querySelector('.btns .shotDel')?.remove(); }
-function closeFound() { const was = !foundEl.hidden; photoViewer.close(); foundEl.hidden = true; clearTimeout(foundTidy); const tidy = () => { resetFound(); dropViewUrl(); }; if (was) foundTidy = setTimeout(tidy, EXIT_MS); else tidy(); if (foundBack && foundBack.isConnected && foundBack.offsetParent) foundBack.focus(); foundBack = null; }
+function resetFound() { clearTimeout(foundTidy); finishOpen(); if (foundEl.hidden) foundEl.classList.remove('is-opened'); letterWrap.on?.remove(); letterWrap.on = null; foundRate.hidden = true; foundGift.hidden = true; foundVoyage.hidden = true; foundVoyage.onclick = null; foundClose.textContent = '닫기'; journeyBook?.destroy(); journeyBook = null; foundEl.querySelector('.btns .shotDel')?.remove(); }
+function closeFound() { const was = !foundEl.hidden; finishOpen(); photoViewer.close(); if (was && foundFresh) tuckAway(foundEl.querySelector('.art .paper'), document.getElementById('basketBtn'), () => sound.tuck()); foundFresh = false; foundEl.hidden = true; clearTimeout(foundTidy); const tidy = () => { resetFound(); dropViewUrl(); }; if (was) foundTidy = setTimeout(tidy, EXIT_MS); else tidy(); if (foundBack && foundBack.isConnected && foundBack.offsetParent) foundBack.focus(); foundBack = null; }
 foundClose.addEventListener('click', closeFound);
 foundEl.addEventListener('click', e => { if (e.target === foundEl) closeFound(); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && !photoViewer.open && !foundEl.hidden) { closeFound(); e.stopImmediatePropagation(); } }, true);
 // ── v13 물가 줍기 ──
+// 바구니에 들어온 것을 바구니가 받는다: 살짝 튀었다 제자리로
+function basketCatch() { const b = document.getElementById('basketBtn'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; b.animate?.([{ scale: 1, translate: '0 0' }, { scale: 1.12, translate: '0 -4px', offset: 0.35 }, { scale: 0.96, translate: '0 0', offset: 0.7 }, { scale: 1, translate: '0 0' }], { duration: 420, delay: 160, easing: 'ease-out' }); }
 function pickUp(d) {
-  shore.take(d);
+  shore.take(d); basketCatch();
   const fresh = finds.add(d.f.id), u = beach.u;
   const C = d.f.r >= 2 ? ['#fff6c9', '#ffd98a', '#ffffff', '#c9f4ff'] : ['#ffffff', '#fff6dc'];
   for (let i = 0; i < (fresh ? 14 : 7); i++) { const a = Math.random() * 6.28, sp = (40 + Math.random() * 80) * u; sparks.push({ x: d.x, y: d.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50 * u, r: (1.5 + Math.random() * 2) * u, c: C[i % C.length], age: 0, life: 0.6 + Math.random() * 0.4 }); }
@@ -2723,7 +2808,7 @@ function paintMoments() {
     const n = moments.seen[m.id] || 0, open = n || UNLOCK_ALL;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
     if (open) {
-      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.53.1-88fa622`; im.alt = '';
+      const im = document.createElement('img'); im.src = `assets/moment-${m.id}.webp?v=v30.54.0-144554e`; im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = m.ko + (n > 1 ? ` ${n}번` : '');
       b.append(im, nm); b.setAttribute('aria-label', `${m.ko} 다시 보기`);
       b.addEventListener('click', () => { openSettings(false); showMoment(m, false); });
@@ -2779,7 +2864,7 @@ function paintFlock() {
   for (const m of flock.members.slice().reverse()) {   // 새로 들어온 키위가 위에
     const row = document.createElement('div'); row.className = 'mate';
     const im = document.createElement('img'); im.alt = '';
-    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.53.1-88fa622';
+    im.src = m.wear !== 'auto' && m.wear !== 'none' && ITEM[m.wear] ? 'assets/' + ITEM[m.wear].img : 'assets/kiwi.webp?v=v30.54.0-144554e';
     const nm = document.createElement('input'); nm.type = 'text'; nm.value = m.name; nm.maxLength = 8; nm.setAttribute('aria-label', `${m.name} 이름 바꾸기`);
     nm.addEventListener('input', e => { if (!e.isComposing) flock.rename(m.id, nm.value); });
     nm.addEventListener('change', () => { flock.rename(m.id, nm.value); nm.value = m.name; });
@@ -2817,21 +2902,21 @@ function paintGuests() {
     const b = document.createElement('button'); b.type = 'button';
     if (!(n || UNLOCK_ALL)) { b.className = 'locked'; b.textContent = '?'; b.setAttribute('aria-label', `아직 안 온 손님, ${where}`); b.title = where; b.addEventListener('click', () => toast(`아직 안 왔어요 (${where}에 사는 동물)`, 2200)); }
     else {
-      const read = Math.min(guestbook.read[id] || 0, g.letters.length);
+      const read = Math.min(guestbook.read[id] || 0, g.letters.length), got = guestbook.shelf(id), all = got.length;   // all = 사이 단계 · 계절 편지까지
       b.className = 'guest'; b.append(guestPic(id));
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name; b.append(nm);
       // v29.16 그림 / 이름 / 편지·선물 칩 하나 — 귀퉁이 표시가 얼굴을 가리던 것
       const gv = gifts.count(id), meta = document.createElement('span'); meta.className = 'meta';
       // 아직 편지도 선물도 없으면 같은 자리에 흐린 칩(편지 0) — 칸마다 높이·무게가 같게
-      const chip = document.createElement('span'); chip.className = 'chip' + (read || gv ? '' : ' empty');
-      chip.append(badgeBit(ICON_MAIL, read));
+      const chip = document.createElement('span'); chip.className = 'chip' + (all || gv ? '' : ' empty');
+      chip.append(badgeBit(ICON_MAIL, all));
       if (gv) chip.append(badgeBit(ICON_GIFT, gv));
       meta.append(chip);
       b.append(meta);
       b.classList.toggle('waiting', !!gifts.waiting[id]);
-      const tx = `${g.name}, ${where}, ${n}번 다녀감, 편지 ${read} / ${g.letters.length}` + (gifts.count(id) ? `, 준 선물 ${gifts.count(id)}개` : '') + (gifts.waiting[id] ? ', 선물이 기다리는 중' : '');
-      b.setAttribute('aria-label', tx + (read ? ', 눌러서 읽기' : '')); b.title = tx;
-      b.addEventListener('click', () => { if (read) showFound({ kind: 'guest', id, n: read - 1 }); else toast(tx, 2000); });
+      const tx = `${g.name}, ${where}, ${n}번 다녀감, 편지 ${read} / ${g.letters.length}` + (all > read ? `, 따로 온 편지 ${all - read}통` : '') + (gifts.count(id) ? `, 준 선물 ${gifts.count(id)}개` : '') + (gifts.waiting[id] ? ', 선물이 기다리는 중' : '');
+      b.setAttribute('aria-label', tx + (all ? ', 눌러서 읽기' : '')); b.title = tx;
+      b.addEventListener('click', () => { if (all) showFound({ kind: 'guest', id, ...(got.filter(o => o.n != null).at(-1) || got.at(-1)) }); else toast(tx, 2000); });
     }
     grid.append(b);
   }
@@ -2940,13 +3025,14 @@ function tuneInput(e) {
 function rateIdOf(it) {
   if (it?.kind === 'cheer') return it.id || '';
   if (it?.kind !== 'guest') return '';
-  if (it.gift) return thanksId(it.id, it.gift.liked, it.gift.n, it.gift.key);
+  if (it.gift) return thanksId(it.id, it.gift.liked, it.gift.n, it.gift.key, it.gift.same);
   if (it.bond != null) return ANIMALS[it.id]?.bond?.[it.bond]?.id || '';
+  if (it.season != null) return ANIMALS[it.id]?.season?.[it.season]?.id || '';
   return ANIMALS[it.id]?.visit?.[it.n]?.id || '';
 }
 function paintNoteRate(it) {
   const rid = rateIdOf(it), on = TEST && !!rid;
-  foundUp.hidden = foundDown.hidden = !on;
+  foundRate.hidden = !on;
   if (!on) return;
   const v = noteRate[rid] || 0;
   foundUp.setAttribute('aria-pressed', v > 0); foundDown.setAttribute('aria-pressed', v < 0);
@@ -3017,7 +3103,7 @@ function sceneAct(a) {
   else if (a === 'scSleep') on.forEach(k => k.sleep());
   else if (a === 'scWake') on.forEach(k => k.wake(Math.random() * 1.2));
   // v30.53 새 사건 장면 — 생물·갈매기·물 마시기·글·간지럼은 act-cues 반응을 지금, 날씨 셋은 날씨를 바꿔 자연스러운 반응(고개 젓기·안도의 숨·햇볕·눈송이)을 기다린다
-  else if (['scCrab', 'scDarter', 'scGull', 'scDrink', 'scText', 'scTickle'].includes(a)) {
+  else if (['scCrab', 'scDarter', 'scGull', 'scDuet', 'scDrink', 'scText', 'scTickle'].includes(a)) {
     if (!cueScene(a.slice(2).toLowerCase(), on, { beach, water: MAPS[mapId].eraser !== 'rake', x: W / 2 })) toast(a === 'scDrink' && MAPS[mapId].eraser === 'rake' ? '이 장소엔 물가가 없어요' : '지금 할 수 있는 키위가 없어요. 잠시 뒤 다시 눌러 보세요');
   }
   else if (a === 'scRain') pickWeather('rain');
@@ -3068,7 +3154,7 @@ function tuneAct(a) {
   else if (a === 'wipe') {
     if (!confirm('무리, 손님 방명록, 편지, 집중 기록을 지울까요? (모은 아이템과 설정은 그대로)')) return;
     flock.members = []; flock.seq = 0; flock.last = ''; flock.store(); for (const k of kiwis) k.member = null;
-    Object.assign(guestbook, { count: {}, first: {}, read: {}, pending: [] }); guestbook.store();
+    guestbook.wipe();
     Object.assign(focus, { log: {}, total: 0, todaySteps: 0, done: 0, idle: 0 }); focus.store();
     toast('테스트 기록을 지웠어요');
   }
@@ -3276,7 +3362,7 @@ function paintCollection() {
     const b = document.createElement('button'); b.type = 'button'; b.title = it.name;
     const im = document.createElement('img'); if (it.more) im.loading = 'lazy'; im.src = 'assets/' + it.img; im.alt = ''; b.append(im);
     const at = it.more && (HEADWEAR[it.id] || BODYWEAR[it.id]);   // 새 옷은 키위와 색이 같은 곳이 비어 있어 옷만 보면 조각나 보인다 → 맨 키위 위에 제자리로 얹어 보인다
-    if (at) { const k = document.createElement('img'), s = document.createElement('span'), pc = v => v / 6.4 + '%'; k.src = 'assets/kiwi.webp?v=v30.53.1-88fa622'; k.alt = ''; k.loading = 'lazy'; s.className = 'worn'; Object.assign(im.style, { left: pc(at.x), top: pc(at.y), width: pc(at.w), height: pc(at.h) }); s.append(k, im); b.append(s); }
+    if (at) { const k = document.createElement('img'), s = document.createElement('span'), pc = v => v / 6.4 + '%'; k.src = 'assets/kiwi.webp?v=v30.54.0-144554e'; k.alt = ''; k.loading = 'lazy'; s.className = 'worn'; Object.assign(im.style, { left: pc(at.x), top: pc(at.y), width: pc(at.w), height: pc(at.h) }); s.append(k, im); b.append(s); }
     b.classList.toggle('on', col.wearing(it.id)); b.setAttribute('aria-pressed', String(col.wearing(it.id))); b.setAttribute('aria-label', it.name + (col.wearing(it.id) ? ' 벗기기' : ' 입히기'));
     b.addEventListener('click', () => setWear(it.id, !col.wearing(it.id)));
     wg.append(b);
@@ -3301,7 +3387,7 @@ function paintCollection() {
     for (const bt of BOATS) {
       const open = UNLOCK_ALL || hrs >= bt.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.53.1-88fa622' : 'boat-' + bt.id + '.webp?v=v30.53.1-88fa622'); im.alt = '';
+      const im = document.createElement('img'); im.src = 'assets/' + (bt.id === 'dinghy' ? 'voyage-boat.webp?v=v30.54.0-144554e' : 'boat-' + bt.id + '.webp?v=v30.54.0-144554e'); im.alt = '';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? `${bt.name}, ${bt.seats?.length || 3}` : `항해 ${bt.hours}시간`;
       b.append(im, nm);
       const on = voyScene.boatId === bt.id;
@@ -3319,7 +3405,7 @@ function paintCollection() {
     for (const sl of SAILS) {
       const open = UNLOCK_ALL || hrs >= sl.hours; if (open) opened++;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'place';
-      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.53.1-88fa622' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.53.1-88fa622' : 'sail-' + sl.id + '.webp?v=v30.53.1-88fa622'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
+      const im = document.createElement('img'); im.src = 'assets/' + (sl.id === 'leaf' ? 'voyage-sail.webp?v=v30.54.0-144554e' : sl.id === 'none' ? 'voyage-boat.webp?v=v30.54.0-144554e' : 'sail-' + sl.id + '.webp?v=v30.54.0-144554e'); im.alt = ''; if (sl.id === 'none') im.style.opacity = '0.45';   // 돛 없음 = 빈 배
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = open ? sl.name : `항해 ${sl.hours}시간`;
       b.append(im, nm);
       const on = voyScene.sailId === sl.id;
@@ -3531,7 +3617,7 @@ function openPicker(btn, title, opts, cur, onPick) {
   picker.setAttribute('aria-label', title + ' 고르기');
   const h = document.createElement('p'); h.className = 'ttl'; h.textContent = title; picker.append(h);
   const body = document.createElement('div'); body.className = 'body'; picker.append(body);
-  const newGrid = () => { const g = document.createElement('div'); g.className = 'opts' + (opts.length === 4 ? ' two' : ' three'); body.append(g); return g; };
+  const newGrid = () => { const g = document.createElement('div'); g.className = 'opts' + (opts.length === 4 ? ' two' : opts.length > 9 ? ' four' : ' three');   /* 고를 것이 아홉을 넘으면(글 모드 · 날씨) 넷씩: 셋씩이면 폰에서 마지막 묶음이 화면 아래에 숨었다 (2026-12-28) */ body.append(g); return g; };
   let grid = opts[0]?.head ? null : newGrid();
   const svg = btn.querySelector('svg');
   for (const o of opts) {
@@ -3786,7 +3872,7 @@ function showCard(node, title, body = '', bare = false) {
   const art = foundEl.querySelector('.art'); art.textContent = ''; art.append(node);
   document.getElementById('foundTitle').textContent = title; foundEl.querySelector('.body').textContent = body;
   foundItem = null; foundWear.hidden = true; foundShare.hidden = true;
-  foundBack = document.activeElement; foundEl.hidden = false;
+  keepBack(); foundEl.hidden = false;
 }
 // v30.2 처음 이름 카드는 시작 가림막이 다 걷힌 뒤에 — 그림이 늦게 뜨는 기기에서 어두운 막 위에 흐리게 떠 있었다
 const afterVeil = fn => { const go = () => (ready && performance.now() - readyAt > 2000 ? fn() : setTimeout(go, 250)); go(); };
@@ -3917,10 +4003,9 @@ function showFirstVoyage(shot) {
   const preview = document.createElement('div'), photo = document.createElement('img'), seal = document.createElement('img');
   dropViewUrl(); viewUrl = URL.createObjectURL(shot.blob);
   photo.className = 'photo'; photo.src = viewUrl; photo.alt = '첫 항해 도착 사진';
-  seal.src = 'assets/diary-stamp-island.webp?v=v30.53.1-88fa622'; seal.alt = ''; seal.width = 52;
+  seal.src = 'assets/diary-stamp-island.webp?v=v30.54.0-144554e'; seal.alt = ''; seal.width = 52;
   preview.append(photo, seal);
   showCard(preview, '첫 항해를 마쳤어요', '도착한 순간을 키위가 일지에 남겼어요.');
-  foundGift.hidden = true; foundUp.hidden = true; foundDown.hidden = true;
   foundClose.textContent = '섬 둘러보기';
   foundVoyage.hidden = false;
   foundVoyage.onclick = () => { closeFound(); showFound({ kind: 'shot', ...shot }); };
@@ -3943,7 +4028,7 @@ function cardTick() {
   if (!card.shotAt) card.shotAt = beach.t + groupPhoto();
 }
 let sealImg = null;
-const seal = () => (sealImg ||= new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { sealImg = null; res(null); }; im.src = 'assets/diary-stamp-island.webp?v=v30.53.1-88fa622'; }));
+const seal = () => (sealImg ||= new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { sealImg = null; res(null); }; im.src = 'assets/diary-stamp-island.webp?v=v30.54.0-144554e'; }));
 async function takeCard() {
   const at = Date.now(), place = MAPS[mapId].name; let img = null;
   try { img = await createImageBitmap(await capture(worldEl, W, H, moonlit(), cardCrop(box, W, H, S))); } catch (e) { img = null; }
@@ -4037,7 +4122,7 @@ async function drawAlbum(seq, sig, grid, title) {
   document.getElementById('shotWarn').textContent = list.length >= ALBUM_WARN ? `${list.length}쪽이에요. 일지는 이 기기에만 저장돼요. 아끼는 건 내려받아 두고, 지난 쪽은 지워도 돼요.` : '';
   if (!list.length) {
     const e = document.createElement('div'); e.className = 'shotEmpty';
-    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.53.1-88fa622'; im.alt = '';
+    const im = document.createElement('img'); im.src = 'assets/flower.webp?v=v30.54.0-144554e'; im.alt = '';
     const t = document.createElement('span'); t.textContent = '아직 일지가 없어요.';   // v29.35 아래 안내와 같은 말이 두 번 나오던 것 — 설명은 아래 한 곳만
     e.append(im, t); grid.append(e); return;
   }
@@ -4068,6 +4153,15 @@ async function drawAlbum(seq, sig, grid, title) {
 }
 // v23.2 크게 보기: 좌우로 넘기기 · 공유
 function dropViewUrl() { if (viewUrl) { URL.revokeObjectURL(viewUrl); viewUrl = ''; } }
+// 손님 편지 카드 넘기기: 「다른 편지」, 옆으로 밀기, 화살표 키 (방문 이야기 → 사이 단계 → 계절, 끝에서 처음으로)
+const canStepLetter = () => !photoViewer.open && !foundEl.hidden && foundItem?.kind === 'guest' && !foundWear.hidden && !letterOpening() && !foundEl.querySelector('.k-wrap');   // 아직 안 푼 꾸러미도 안 넘긴다
+function stepLetter(dir) {
+  const { id, n, bond, season: k } = foundItem, all = guestbook.shelf(id); if (all.length < 2) return;
+  const at = all.findIndex(o => o.n === n && o.bond === bond && o.season === k);
+  showFound({ kind: 'guest', id, ...all[at < 0 ? (dir > 0 ? 0 : all.length - 1) : (at + dir + all.length) % all.length] });
+  // 넘긴 쪽에서 종이가 들어온다 (움직임 줄이기면 그냥 바뀐다)
+  if (!noteCalm.matches) foundEl.querySelector('.art').animate?.([{ translate: `${dir * 28}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+}
 function stepShot(dir) {
   if (photoViewer.open || foundEl.hidden || foundItem?.kind !== 'shot') return;
   if (journeyBook) { journeyBook.turn(dir); return; }
@@ -4077,14 +4171,16 @@ function stepShot(dir) {
   foundEl.querySelector(`.shotNav.${dir < 0 ? 'prev' : 'next'}:not(:disabled)`)?.focus();
 }
 window.addEventListener('keydown', e => {
+  if (canStepLetter() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { stepLetter(e.key === 'ArrowLeft' ? -1 : 1); e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (photoViewer.open || foundEl.hidden || foundItem?.kind !== 'shot') return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { stepShot(e.key === 'ArrowLeft' ? -1 : 1); e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 { let sx = 0, sy = 0, on = false;
   const art = foundEl.querySelector('.art');
-  art.addEventListener('pointerdown', e => { if (journeyBook || foundItem?.kind !== 'shot' || e.target.closest('button')) return; on = true; sx = e.clientX; sy = e.clientY; });
-  art.addEventListener('pointerup', e => { if (!on) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) stepShot(dx < 0 ? 1 : -1); });
+  art.addEventListener('pointerdown', e => { if (journeyBook || (foundItem?.kind !== 'shot' && !canStepLetter()) || e.target.closest('button')) return; on = true; sx = e.clientX; sy = e.clientY; });
+  art.addEventListener('pointerup', e => { if (!on) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) (canStepLetter() ? stepLetter : stepShot)(dx < 0 ? 1 : -1); });
   art.addEventListener('pointercancel', () => { on = false; });
+  art.addEventListener('dragstart', e => { if (on) e.preventDefault(); });   // 마우스로 밀 때 브라우저가 그림을 끌고 가면 밀기가 끊긴다
 }
 foundShare.addEventListener('click', async () => {
   const sh = foundItem; if (sh?.kind !== 'shot' || foundShare.disabled) return;

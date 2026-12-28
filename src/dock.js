@@ -45,6 +45,7 @@ export class Dock {
   stop() {
     const r = this.run; if (!r) return;
     for (const j of r.jumps) { j.kw.flying = false; j.kw.lift = 0; if (j.kind === 'on') j.kw.gone = true; }
+    for (const w of r.walkers) w.kw.boarding = false;   // 배로 걷던 키위: 표시가 남으면 다시는 글을 쓰지 않는다 (main.js assign)
     this.run = null; r.res(false); r.ended();
   }
   // 물결: 출렁임(위아래)·흘러감(옆)·뱃머리 흔들림. calm = 모래에 얹혀 있을 땐 작게
@@ -70,7 +71,7 @@ export class Dock {
   }
   // 포물선 뛰기: 땅 위 자리(x, y)는 곧게, 높이(lift)는 위로 볼록 — 그림자는 땅에 남는다
   jump(kw, from, to, kind, i) {
-    kw.flying = true; kw.job = null; kw.v = 0;
+    kw.flying = true; kw.job = null; kw.v = 0; if (kw.state === 'go' || kw.state === 'write' || kw.state === 'sweep') kw.state = 'free';
     kw.face = to().x >= from.x ? 1 : -1;
     this.run.jumps.push({ kw, from, to, kind, i, t: 0 });
   }
