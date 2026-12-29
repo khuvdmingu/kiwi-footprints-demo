@@ -6,8 +6,8 @@
 //  자리: x = 화면 폭 비율. 지은 것(build.js), 계절 장식(seasons.js), 할로윈 장식과 겹치면 그 동안은 비켜 준다.
 //  밤과 노을은 따로 그린 그림이 없다. 지은 것, 계절 장식과 같이 화면 위에 덮이는 시간 빛으로 어두워진다.
 //  ?props=0 이면 끈다 (견주어 보기).
-import { dropShadow } from './shadow.js?v=v30.56.0-99fcbd8';
-import { MAPS } from './maps.js?v=v30.56.0-99fcbd8';
+import { dropShadow } from './shadow.js?v=v30.57.0-154e1b3';
+import { MAPS } from './maps.js?v=v30.57.0-154e1b3';
 
 // 물건 높이 (화면 짧은 변 비율)
 export const PROP_H = {
@@ -67,7 +67,7 @@ export const propHeight = k => PROP_H[k.split('-').pop()];
 
 const IM = {};   // 이름 → 그림 (읽기 전엔 null). 다녀간 장소 것은 남겨 둔다 (한 장 10KB 안팎)
 function image(k) {
-  if (!(k in IM)) { IM[k] = null; const i = new Image(); i.onload = () => { IM[k] = i; }; i.src = `assets/props/${k}.webp?v=v30.56.0-99fcbd8`; }
+  if (!(k in IM)) { IM[k] = null; const i = new Image(); i.onload = () => { IM[k] = i; }; i.src = `assets/props/${k}.webp?v=v30.57.0-154e1b3`; }
   return IM[k];
 }
 

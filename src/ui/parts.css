@@ -19,11 +19,11 @@
 /* 아래 줄 (되돌리기 · 저장) */
 .k-win-foot { flex: none; display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--k-s-3); padding: var(--k-s-3) var(--win-pad) calc(var(--k-s-3) + env(safe-area-inset-bottom)); border-top: 1px dashed var(--k-edge); }
 @media (max-height: 520px) { .k-win-foot { padding-block: var(--k-s-2) calc(var(--k-s-2) + env(safe-area-inset-bottom)); } }   /* 가로로 눕힌 폰은 세로가 모자란다 */
-.k-win-foot--one { grid-template-columns: 1fr; }   /* 단추 하나 (떠나기의 시작) */
+.k-win-foot--one { grid-template-columns: 1fr; }   /* 단추 하나 (떠나기의 시작). 첫 항해 전에는 「1분으로 첫 항해」가 그 위에 한 줄 더 */
 .k-win-foot .k-btn { justify-self: stretch; min-height: var(--tap); }
 /* 제목 줄: 큰 손글씨 제목 + 옆에 한 줄 설명 */
 .k-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--k-s-2); margin: 0 var(--k-s-0) var(--k-s-3); }
-.k-title h2 { margin: 0; font-family: var(--k-hand); font-size: 24px; font-weight: 700; color: var(--k-ink); }
+.k-title h2 { margin: 0; font-family: var(--k-hand); font-size: var(--k-fs-title); font-weight: 700; color: var(--k-ink); }
 .k-title p { margin: 0; font-size: var(--k-fs-s); color: var(--k-ink-soft); }
 /* 미리보기 무대 (캔버스 + 아래 한 줄) */
 .k-stage { flex: none; margin: 0 0 var(--k-s-2); }
@@ -63,7 +63,7 @@
 /* ── 제목 · 안내 ── */
 .k-h { word-break: keep-all; margin: 0 var(--k-s-0) var(--k-s-2); font-family: var(--k-hand); font-size: var(--k-fs-xl); font-weight: 700; letter-spacing: 0.01em; color: var(--k-ink); }
 .k-h.sep { margin-top: var(--k-s-5); padding-top: var(--k-s-4); border-top: 1px dashed var(--k-edge); }
-.k-hint { margin: var(--k-s-3) var(--k-s-0) 0; font-size: var(--k-fs-s); line-height: 1.5; color: var(--k-ink-soft); word-break: keep-all; }
+.k-hint { margin: var(--k-s-3) var(--k-s-0) 0; font-size: var(--k-fs-s); line-height: 1.5; color: var(--k-ink-soft); word-break: keep-all; text-wrap: pretty; }   /* pretty: 끝줄에 한 낱말만 남지 않게 (못 알아듣는 브라우저는 예전 그대로) */
 .k-hint b { color: var(--k-ink); }
 .k-hint--top { margin: 0 0 var(--k-s-3); }
 .k-hint--top:not(:first-child) { margin-top: var(--k-s-4); }   /* 앞 묶음 뒤에서 다음 묶음을 여는 안내는 앞과 16 떨어진다 */
@@ -293,7 +293,7 @@
 .k-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--k-s-2); margin: 0 0 var(--k-s-2); }
 .k-choice > label { position: relative; display: grid; gap: var(--k-s-1); align-content: start; min-height: 72px; padding: var(--k-s-2) var(--k-s-3); border-radius: var(--k-r-btn); border: 1px solid var(--k-line); background: var(--k-wash); color: var(--k-ink); cursor: pointer; }
 .k-choice input { position: absolute; margin: 0; opacity: 0; pointer-events: none; }
-.k-choice b { font-family: var(--k-hand); font-size: 20px; font-weight: 700; word-break: keep-all; }
+.k-choice b { font-family: var(--k-hand); font-size: var(--k-fs-pick); font-weight: 700; word-break: keep-all; }
 .k-choice small { font-size: var(--k-fs-s); line-height: 1.4; color: var(--k-ink-soft); word-break: keep-all; }
 .k-choice > label:has(input:checked) { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; transform: rotate(-0.8deg); }
 .k-choice > label:has(input:checked) small { color: inherit; }   /* 도장 위 설명도 흐리지 않는다 (0.85 면 낮 3.8) */
@@ -333,13 +333,14 @@
 /* ── 버튼 변형: 넓은(--block) · 조용한(--quiet) · 글자 링크(k-link) · 한 번 더 누르면(.armed) ── */
 .k-btn--block { display: block; width: 100%; justify-self: stretch; min-height: 48px; border-radius: var(--k-r-btn); }
 .k-btn--block.k-btn--primary { min-height: 52px; font-size: var(--k-fs-cta); }   /* 화면에 하나뿐인 주 행동 */
-@media (max-height: 520px) { .k-win-foot .k-btn--block.k-btn--primary { min-height: 44px; } }
+@media (max-height: 520px) { .k-win-foot .k-btn--block { min-height: 44px; } .k-win-foot .k-btn--block.k-btn--primary { min-height: 44px; } }
 .k-btn--quiet { display: block; width: 100%; margin-top: var(--k-s-2); min-height: 44px; }
 .k-btn.armed { background: var(--k-danger); color: var(--k-on-danger); border-color: transparent; opacity: 1; }
 .k-link { display: block; width: 100%; min-height: var(--tap-in); margin-top: var(--k-s-2); border: 0; border-radius: var(--k-r-btn); background: transparent; color: var(--k-ink-soft); font: inherit; font-size: var(--k-fs-m); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .k-hint + .k-btn--block { margin-top: var(--k-s-3); }
 /* 줄 단추가 위아래로 이어지면 8 (2026-11-22 사용자: 「항해 직전 시간 정하고 항해하기 단추가 붙어 있다」 — 「1분으로 첫 항해」 · 「○○으로 출항」이 0 이었다) */
 .k-btn--block:not([hidden]) + .k-btn--block:not([hidden]) { margin-top: var(--k-s-2); }
+.k-win-foot .k-btn--block:not([hidden]) + .k-btn--block:not([hidden]) { margin-top: 0; }   /* 고정 줄은 격자의 틈(12)만 — 여백이 겹쳐 20 이 되지 않게 */
 /* 안내 글 바로 아래 칸·단추·줄도 12 띄운다 (2026-11-22 사용자: 「오늘의 한 줄」 아래 글과 시작 단추가 붙어 있던 것 — 숨은 단추가 사이에 있어도) */
 :not(.k-tools, .k-pick-list, .k-grid, .k-picks, .k-actions) > .k-hint:not(.k-hint--top) + :not(p, h1, h2, h3, .k-h, .k-hint, [hidden]),
 :not(.k-tools, .k-pick-list, .k-grid, .k-picks, .k-actions) > .k-hint:not(.k-hint--top) + [hidden] + :not(p, h1, h2, h3, .k-h, .k-hint, [hidden]) { margin-top: var(--k-s-3); }
@@ -382,6 +383,12 @@
 .k-rules li { display: grid; grid-template-columns: 44px 1fr; gap: var(--k-s-2); align-items: baseline; font-size: var(--k-fs-s); line-height: 1.45; word-break: keep-all; }
 .k-rules b { font-size: var(--k-fs-xs); font-weight: 700; color: var(--k-accent-ink); }
 .k-rules span { color: var(--k-ink-soft); }
+/* 손가락으로 쓰는 기기와 마우스로 쓰는 기기에 다르게 보이는 말 (2026-12-29: 해도는 마우스 휠로도 확대되는데 안내는 「두 손가락」뿐이었다) */
+.k-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) { .k-mouse { display: inline; } .k-touch { display: none; } }
+/* 끝줄에 한 낱말(「4」, 「해요」)만 남지 않게 (2026-12-28). 이름은 두 줄을 고르게(balance), 설명은 끝줄만 손본다(pretty). 못 알아듣는 브라우저는 예전 그대로 */
+:is(.k-grid--named, .k-grid--pics, .k-grid--compact) .nm { text-wrap: balance; }
+:is(.k-rules span, .k-rows span, .k-list small, .k-entries span, .k-modal--reading :is(p, li, span)) { text-wrap: pretty; }
 
 /* ── 진행 중 (k-timer): .big 큰 시각 · .sub 한 줄 ── */
 .k-timer .big { margin: var(--k-s-2) var(--k-s-1) 0; font-size: 34px; font-weight: 600; line-height: 1.1; text-align: center; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
@@ -415,7 +422,7 @@
 @media (hover: hover) and (pointer: fine) { .k-menu button:hover { background: var(--k-paper-up); } }
 .k-menu > :is(button, .menuRow) + :is(button, .menuRow) { border-top: 1px dashed var(--k-edge); border-radius: 0 0 var(--k-r-btn) var(--k-r-btn); }
 .k-menu svg { grid-row: 1 / 3; width: 28px; height: 28px; }
-.k-menu span { font-family: var(--k-hand); font-size: 19px; font-weight: 700; line-height: 1.25; }
+.k-menu span { font-family: var(--k-hand); font-size: var(--k-fs-pick); font-weight: 700; line-height: 1.25; }
 .k-menu small { grid-column: 2 / -1; font-size: var(--k-fs-s); line-height: 1.3; word-break: keep-all; color: var(--k-ink-soft); }
 .k-menu > :is(button, .menuRow) + button:is(:focus-visible, :active) { border-top-color: transparent; border-radius: var(--k-r-btn); }   /* 고른 줄은 네 모서리 모두 — 평소엔 위 점선 때문에 아래만 */
 @media (hover: hover) and (pointer: fine) { .k-menu > :is(button, .menuRow) + button:hover { border-top-color: transparent; border-radius: var(--k-r-btn); } }
@@ -583,6 +590,7 @@
   box-shadow: 0 18px 50px var(--k-line); animation: pop 0.45s cubic-bezier(.2, 1.4, .4, 1); }
 .k-modal--center .art { touch-action: pan-y pinch-zoom; }   /* 옆으로 밀면 다음 편지 · 사진 (main.js stepLetter, stepShot) */
 .k-modal--center .art img { width: 170px; height: 170px; object-fit: contain; }
+.k-modal--center .art img.seal { width: auto; height: clamp(52px, 26dvh - 96px, 132px); margin-top: var(--k-s-2); }   /* 첫 항해 도장: 화면 높이가 허락하는 만큼. 568 높이에서 52, 667 에서 77, 844 에서 123 */
 .k-modal--center .art img.place { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--k-r-m); box-shadow: 0 2px 10px var(--k-line); }
 .k-modal--center .art img.story { display: block; width: 100%; height: auto; max-height: 42vh; object-fit: contain; margin: 0 auto var(--k-s-2); border-radius: var(--k-r-m); box-shadow: 0 2px 10px var(--k-line); }
 .k-modal--center .art .paper { margin: var(--k-s-0) auto var(--k-s-2); padding: var(--k-s-4) var(--k-s-4) var(--k-s-3); border-radius: var(--k-r-paper); text-align: left; font-size: var(--k-fs-l); line-height: 28px; letter-spacing: 0.01em; word-break: keep-all;
@@ -614,6 +622,10 @@
 }
 @media (max-width: 560px) {
 .k-toast { top: calc(var(--top) + var(--tap) + var(--k-s-3)); max-width: calc(100vw - 40px); text-align: center; word-break: keep-all; }
+}
+/* 태블릿 폭(561~1200)에서도 단추 줄 아래에 뜬다 (2026-12-29). 가운데 뜨는 알림(최대 480)이 오른쪽 단추 줄에 닿아 폭 600 에서 다섯, 768 에서 넷을 몇 초씩 덮었다. 더 넓으면 단추 줄에도 오른쪽 창에도 닿지 않는다 */
+@media (min-width: 561px) and (max-width: 1200px) {
+.k-toast { top: calc(var(--top) + var(--tap) + var(--k-s-3)); }
 }
 .k-modal--reading h2 { margin: var(--k-s-5) 0 var(--k-s-2); font-size: var(--k-fs-m); font-weight: 600; letter-spacing: 0.04em; color: var(--sand); }
 .k-modal--reading ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--k-s-2); }
@@ -865,7 +877,7 @@ body:not(.clean) .k-round--restore { display: none; }
   border: 1px solid var(--k-edge); border-radius: var(--k-r-l); corner-shape: squircle; background: color-mix(in srgb, var(--k-paper-c) 72%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.08); backdrop-filter: blur(12px) saturate(1.08); box-shadow: var(--k-shadow-2); }
 #chartView .cvTitle { grid-column: 2; display: grid; justify-items: center; text-align: center; }
-#chartView .cvName { margin: 0; font-family: var(--k-hand); font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--k-ink); }
+#chartView .cvName { margin: 0; font-family: var(--k-hand); font-size: var(--k-fs-title); font-weight: 700; line-height: 1.1; color: var(--k-ink); }
 #chartView .cvCount { font-size: var(--k-fs-s); line-height: 1.4; color: var(--k-ink-soft); font-variant-numeric: tabular-nums; }
 #chartView .cvClose { grid-column: 3; justify-self: end; min-height: var(--tap-in); padding: 0 var(--k-s-4); border-radius: calc(var(--k-r-l) - var(--k-s-2)); }   /* 머리띠(r-l) 안 틈 8 — 탭 줄처럼 바깥 − 틈 (2026-11-29 「토글 r값 검토」: 20 안 16 이라 안쪽이 더 둥글던 것) */
 /* 해도 보기 버튼 (2026-11-22 사용자: 「보는 방법 바꾸는 버튼을 우하단 같은 곳에」) — 아래 판 위 오른쪽 끝에 뜬 미리보기 한 칸.
@@ -930,8 +942,9 @@ body:not(.clean) .k-round--restore { display: none; }
 #focusHud:not([hidden]) { animation: k-fade var(--k-t-enter) var(--k-ease); }   /* 집중 알약도 툭 나타나지 않게 */
 .k-toast { transform: translate(-50%, calc(var(--k-rise) / -2)); transition-duration: var(--k-t-enter); }   /* 알림 — 위에서 4px 내려오며 0.22초 (예전 0.6초는 1.3초짜리 알림의 절반을 먹었다) */
 /* 창이 열려 있을 때의 알림 (2026-12-28) — 작은 화면에서는 창이 맨 위까지 와서 3~5초 동안 탭을 가렸다. 아래 「닫기·저장」 줄 바로 위로 */
-@media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
-  .k-toast--low { top: auto; bottom: calc(var(--top) + var(--tap) + 3 * var(--k-s-2) + env(safe-area-inset-bottom)); }
+/* 2026-12-29: 폭 1200 까지 넓혔다. 알림이 단추 줄 아래로 내려온 폭(561~1200)에서는 창의 첫 줄과 같은 높이라 탭을 덮는다. --k-toast-low 는 떠나기 창의 고정 줄 위(main.js placeToast) */
+@media (max-width: 1200px), (orientation: landscape) and (max-height: 520px) {
+  .k-toast--low { top: auto; bottom: var(--k-toast-low, calc(var(--top) + var(--tap) + 3 * var(--k-s-2) + env(safe-area-inset-bottom))); }
 }
 /* 편지·선물 카드는 톡 튀어나오고(pop), 적는 카드(편지 쓰기 · 이름 · 엽서)는 다른 창과 같은 움직임. 닫힐 때는 카드도 창처럼 4px 내려간다 */
 .k-modal--center.bare:not([hidden], .is-opening, .is-opened) > .k-dialog { animation: k-rise var(--k-t-enter) var(--k-ease); }

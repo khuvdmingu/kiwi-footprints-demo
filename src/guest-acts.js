@@ -243,7 +243,7 @@ export function animateGuest(el, id, base = 'assets/') {
   const a = two ? GUEST_ACTS2[id] : GUEST_ACTS[id];
   if (!a || a.off || typeof Image === 'undefined' || !el.animate) return;
   if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const src = base + (two ? 'guest-act2-' : 'guest-act-') + id + '.webp?v=v30.56.0-99fcbd8';
+  const src = base + (two ? 'guest-act2-' : 'guest-act-') + id + '.webp?v=v30.57.0-154e1b3';
   const im = new Image();
   let shown = false;
   const showStill = () => { if (!shown) { shown = true; el.style.opacity = ''; } };

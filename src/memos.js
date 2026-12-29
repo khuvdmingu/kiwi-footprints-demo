@@ -6,8 +6,8 @@
 //  · 기록은 이 기기에만 (localStorage 'memos').
 //  ⚠ 나중에: 푸시 알림으로도 오게 (앱이 꺼져 있어도) — 계획은 docs/MEMOS.md 「다음 단계: 푸시 알림」.
 
-import { keep } from './fresh.js?v=v30.56.0-99fcbd8';
-import { handText } from './hangul.js?v=v30.56.0-99fcbd8';
+import { keep } from './fresh.js?v=v30.57.0-154e1b3';
+import { handText } from './hangul.js?v=v30.57.0-154e1b3';
 
 export const MAX_TEXT = 20;      // 모래에 한 번에 쓰기 좋은 길이 (발자국 글씨가 너무 작아지지 않게)
 export const MAX_MEMOS = 12;

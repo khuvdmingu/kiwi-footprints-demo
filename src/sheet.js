@@ -3,7 +3,7 @@
 //  생성 그림은 칸 안에서 자리가 조금씩 어긋나 있다 → 읽을 때 칸마다 실제로 그려진 범위(알파 > 0)를 한 번 재 두고,
 //  그 범위를 기준으로 맞춰 그린다. 아이콘은 가운데 맞춤(fit), 건물은 바닥 맞춤(stand).
 
-import { SHEET_BOXES } from './sheet-boxes.js?v=v30.56.0-99fcbd8';
+import { SHEET_BOXES } from './sheet-boxes.js?v=v30.57.0-154e1b3';
 
 // 미리 재 둔 칸 (2026-12-27, tools/sheet-boxes.py) — 표에 없거나 크기가 다른 그림만 읽을 때 잰다
 export function knownBoxes(url, img) {

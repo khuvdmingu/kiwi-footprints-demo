@@ -40,6 +40,8 @@ export function wireTabs(panel, key, { load, save, first } = {}) {
   show(load?.('tab.' + key) || first || tabs[0].dataset.tab);
   return show;
 }
+// Tab 이 닿는 것. summary(접는 줄)가 빠져 있으면 그것이 마지막 자리일 때 그 앞에서 처음으로 돌려 버려 닿을 수 없다 (해도의 「목록」, 2026-12-28)
+export const FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex="0"]';
 export function installDialogKeyboard(dialogs) {
   document.addEventListener('keydown', e => {
     if (document.querySelector('#photoViewer[open]')) return; // 네이티브 dialog의 조작을 보존한다.
@@ -48,7 +50,7 @@ export function installDialogKeyboard(dialogs) {
     if (e.key === 'Escape' && e.target?.dataset?.esc === 'own') return;   // 이름을 고치던 칸: Esc 는 창을 닫지 않고 고치기만 그만둔다
     if (e.key === 'Escape') { active.close(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key !== 'Tab' || active.panel.getAttribute('aria-modal') !== 'true') return;
-    const list = [...active.panel.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(visible);
+    const list = [...active.panel.querySelectorAll(FOCUSABLE)].filter(visible);
     const first = list[0], last = list.at(-1); if (!first) return;
     const outside = !active.panel.contains(document.activeElement) || document.activeElement.tabIndex < 0;   // 카드 자체에 초점이 있을 때도 끝에서 돈다
     if (e.shiftKey && (document.activeElement === first || outside)) { last.focus(); e.preventDefault(); }

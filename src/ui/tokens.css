@@ -63,6 +63,8 @@ html[data-ui="modern"] { color-scheme: dark; }                      /* 모던 �
   --k-fs-l: 15px;      /* 강조 숫자 */
   --k-fs-cta: 17px;    /* 화면에 하나뿐인 주 행동 단추 (HIG 큰 단추) */
   --k-fs-xl: 18px;     /* 제목 */
+  --k-fs-pick: 20px;   /* 손글씨로 쓴 고를 것의 이름: 메뉴 줄, 떠나기의 두 카드, 편지 꾸러미의 이름 (2026-12-28: 19와 20이 섞여 있었다) */
+  --k-fs-title: 24px;  /* 창 제목: 꾸미기, 해도 (2026-12-28: 24와 22가 섞여 있었다) */
   --k-font: var(--font);
   --k-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Batang', serif;
   --k-floating-icon: 30px;

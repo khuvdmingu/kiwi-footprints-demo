@@ -6,7 +6,7 @@
 //  · 동작을 시작할 때 그 동작에 맞는 표시가 1.6초 떠올랐다 사라진다 (ACT_EMOTE)
 //  · 잠든 키위는 9~20초마다 꿈 말풍선이 3.5초 — 한 번에 둘까지
 
-import { loadActSheet, sheetIm } from './act-sheet.js?v=v30.56.0-99fcbd8';
+import { loadActSheet, sheetIm } from './act-sheet.js?v=v30.57.0-154e1b3';
 
 export const ACT_EMOTE = { startle: 2, tilt: 3, joy: 6, wiggle: 7, proud: 15, hide: 12, lookup: 15, sneeze: 13, shake: 4, nibble: 14, yawn: 8,
   // v30.53 (2026-12-09) 말풍선이 없던 동작에도 — 있는 16칸으로 (새 그림 없음). 변형(재채기 B·빙글·노래·부끄러움)은 원래 동작 칸을 따른다
@@ -38,7 +38,7 @@ export class Cells {
 
 export class Bubbles {
   constructor(rand = Math.random) { this.rand = rand; this.list = []; this.emotes = new Cells(4, 4, EMOTE_PX); this.dreams = new Cells(4, 2); this.dreamAt = new Map(); }
-  load(base = 'assets/') { this.dreams.src = base + 'dreams.webp?v=v30.56.0-99fcbd8'; return this.emotes.load(base + 'emotes.webp?v=v30.56.0-99fcbd8'); }   // 꿈 그림(0.7MB)은 누가 잠들면 받는다
+  load(base = 'assets/') { this.dreams.src = base + 'dreams.webp?v=v30.57.0-154e1b3'; return this.emotes.load(base + 'emotes.webp?v=v30.57.0-154e1b3'); }   // 꿈 그림(0.7MB)은 누가 잠들면 받는다
   emote(kw, cell, t, life = 1.6) {
     if (cell == null) return;
     this.list = this.list.filter(b => b.kw !== kw);   // 한 키위에 하나만

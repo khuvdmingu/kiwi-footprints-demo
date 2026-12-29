@@ -9,9 +9,9 @@
 //  item key: 'f:<주운 것 id>' · 'c:<낚은 것 id>'
 //  규칙·저장만 — 화면은 main.js (편지 카드 「답장 선물」 · 고르기 칸 · 모래 위 고맙다는 쪽지).
 
-import { thanksLetter } from './letters/index.js?v=v30.56.0-99fcbd8';
-import { eul, ro } from './letters/josa.js?v=v30.56.0-99fcbd8';
-import { keep, rows } from './fresh.js?v=v30.56.0-99fcbd8';
+import { thanksLetter } from './letters/index.js?v=v30.57.0-154e1b3';
+import { eul, ro } from './letters/josa.js?v=v30.57.0-154e1b3';
+import { keep, rows } from './fresh.js?v=v30.57.0-154e1b3';
 
 export const LIKES = {
   gull: { likes: ['c:kelp', 'f:scallop', 'f:feather'] },

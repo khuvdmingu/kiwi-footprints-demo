@@ -3,10 +3,10 @@
 //  모래 한 자락 + 아래 물가(밀려왔다 빠지는 거품 줄)에 입혀 둔 옷마다 키위 한 마리씩(최대 4, 없으면 맨몸 하나).
 //  머리 장식은 섬에서처럼 쉬는 키위(kiwi.webp, 640px 기준) 위에 HEADWEAR 자리로 얹고, 몸째 그린 옷은 그 그림을 쓴다.
 //  키위는 숨 쉬듯 오르내리고, 방금 입힌 옷의 키위는 콩 뛴다. 탭이 보일 때만 움직인다(rAF), 닫으면 그림을 놓는다.
-import { HEADWEAR } from '../headwear.js?v=v30.56.0-99fcbd8';
-import { MORE_BODY } from '../wear-more.js?v=v30.56.0-99fcbd8';
-import { PAL } from '../tokens.js?v=v30.56.0-99fcbd8';
-import { dropShadow } from '../shadow.js?v=v30.56.0-99fcbd8';
+import { HEADWEAR } from '../headwear.js?v=v30.57.0-154e1b3';
+import { MORE_BODY } from '../wear-more.js?v=v30.57.0-154e1b3';
+import { PAL } from '../tokens.js?v=v30.57.0-154e1b3';
+import { dropShadow } from '../shadow.js?v=v30.57.0-154e1b3';
 
 const loadImage = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(src)); im.src = src; });
 const MAX = 4;
@@ -15,9 +15,9 @@ const MAX = 4;
 export function stageCast(worn) {
   // 새 옷(wear-more.js)은 몸째 그린 그림이 없어, 몸에 두르는 것도 머리 장식처럼 쉬는 키위 위에 제자리로 얹는다
   const list = worn.slice(0, MAX).map(it => HEADWEAR[it.id] || MORE_BODY[it.id]
-    ? { id: it.id, name: it.name, body: 'kiwi.webp?v=v30.56.0-99fcbd8', head: HEADWEAR[it.id] || MORE_BODY[it.id] }
+    ? { id: it.id, name: it.name, body: 'kiwi.webp?v=v30.57.0-154e1b3', head: HEADWEAR[it.id] || MORE_BODY[it.id] }
     : { id: it.id, name: it.name, body: it.img, head: null });
-  return list.length ? list : [{ id: null, name: '맨몸', body: 'kiwi.webp?v=v30.56.0-99fcbd8', head: null }];
+  return list.length ? list : [{ id: null, name: '맨몸', body: 'kiwi.webp?v=v30.57.0-154e1b3', head: null }];
 }
 
 export class KiwiStage {
@@ -61,7 +61,7 @@ export class KiwiStage {
     const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     c.clearRect(0, 0, W, H);
     // v29.12 바닥: 섬 그림체 붓질 모래 (Codex, stock/stage) — 읽히기 전엔 비워 둔다
-    if (!this.bg) { this.bg = new Image(); this.bg.src = this.base + 'stage-sand.webp?v=v30.56.0-99fcbd8'; }
+    if (!this.bg) { this.bg = new Image(); this.bg.src = this.base + 'stage-sand.webp?v=v30.57.0-154e1b3'; }
     if (this.bg.complete && this.bg.naturalWidth) { const r = Math.max(W / this.bg.naturalWidth, H / this.bg.naturalHeight), bw = this.bg.naturalWidth * r, bh = this.bg.naturalHeight * r; c.drawImage(this.bg, (W - bw) / 2, H - bh, bw, bh); }
     const n = this.cast.length, size = Math.min(H * 0.8, (W * 0.9) / Math.max(1, n) * 1.1), gap = Math.min(size * 0.86, W * 0.88 / Math.max(1, n)), x0 = W / 2 - gap * (n - 1) / 2, ground = H * 0.9;
     this.cast.forEach((k, i) => {

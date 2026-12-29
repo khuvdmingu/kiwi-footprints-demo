@@ -49,7 +49,7 @@ body.dressing #breathOffer { display: none; }
 .more summary::-webkit-details-marker { display: none; }
 .more summary::before { content: '▸'; font-size: var(--k-fs-s); opacity: 0.7; transition: transform var(--k-t-state) var(--k-ease); }
 .more[open] summary::before { transform: rotate(90deg); }
-.more summary small { font-weight: 400; opacity: 0.6; white-space: normal; font-family: var(--font); line-height: 1.35; }
+.more summary small { font-weight: 400; white-space: normal; font-family: var(--font); line-height: 1.35; }   /* 색은 부품(.k-more > summary small)의 옅은 잉크 그대로. 여기서 한 번 더 흐리게(0.6) 해서 해도의 「목록」 설명만 대비가 2.4 였다 (2026-12-28) */
 
 /* ── 메뉴: 꾸미기 · 설정 · [소리 | 켜짐] · 작품 설명 ── */
 #soundBtn .mute, #soundBtn[data-on="0"] .wave { display: none; }

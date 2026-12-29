@@ -28,8 +28,8 @@ export const parseDay = s => {
 };
 export const longDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}`;
 
-import { fresh } from './fresh.js?v=v30.56.0-99fcbd8';
-import { handText } from './hangul.js?v=v30.56.0-99fcbd8';
+import { fresh } from './fresh.js?v=v30.57.0-154e1b3';
+import { handText } from './hangul.js?v=v30.57.0-154e1b3';
 export class Days {
   constructor(load, save) {
     this.save = save;

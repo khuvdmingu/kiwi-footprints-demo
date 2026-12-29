@@ -30,7 +30,7 @@
 .k-wrap-prints.k-wrap-prints { position: absolute; left: 12px; bottom: 20px; width: 72px; height: 60px; }
 .k-wrap-prints path { fill: none; stroke: var(--wp-ink); stroke-width: 2; stroke-linecap: round; opacity: 0.24; }
 .k-wrap-names { position: absolute; right: 16px; bottom: 28px; display: grid; gap: 4px; text-align: right; color: var(--wp-ink); max-width: 108px; word-break: keep-all; }
-.k-wrap-names b { font-family: var(--k-hand); font-size: 20px; line-height: 24px; font-weight: 700; }
+.k-wrap-names b { font-family: var(--k-hand); font-size: var(--k-fs-pick); line-height: 24px; font-weight: 700; }
 .k-wrap-names span { font-size: 12px; line-height: 16px; opacity: 0.84; }
 .k-wrap-twine { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .k-wrap-twine path { fill: none; stroke-linecap: round; }

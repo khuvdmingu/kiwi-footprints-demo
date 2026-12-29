@@ -11,15 +11,15 @@
 //      그림을 처음 읽을 때 알파를 훑어 부리 끝·몸 바닥을 찾아 크기·콕 각도를 맞춘다 (setKiwiSprite).
 //  (x, y) = 발이 땅에 닿는 점. k = 몸 크기 단위 (꼬리 −0.41k ~ 부리 끝 +0.8k, 머리 꼭대기 −0.86k)
 
-import { angleDiff, clamp, dist, Path } from './util.js?v=v30.56.0-99fcbd8';
-import { PAL as T, LIGHT } from './tokens.js?v=v30.56.0-99fcbd8';
-import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.56.0-99fcbd8';
-import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.56.0-99fcbd8';
-import { sheetIm, drawCell } from './act-sheet.js?v=v30.56.0-99fcbd8';
-import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.56.0-99fcbd8';
-import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.56.0-99fcbd8';
-import { BODYWEAR } from './bodywear.js?v=v30.56.0-99fcbd8';
-import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.56.0-99fcbd8';
+import { angleDiff, clamp, dist, Path } from './util.js?v=v30.57.0-154e1b3';
+import { PAL as T, LIGHT } from './tokens.js?v=v30.57.0-154e1b3';
+import { ACTS, VARIANTS, WAKE_ACT, pickIdleAct } from './acts.js?v=v30.57.0-154e1b3';
+import { ACT_HEADS, HEAD_MODES, HEAD_REST } from './act-heads.js?v=v30.57.0-154e1b3';
+import { sheetIm, drawCell } from './act-sheet.js?v=v30.57.0-154e1b3';
+import { HEADWEAR, HEADWEAR_FADE } from './headwear.js?v=v30.57.0-154e1b3';
+import { SWEEP_SPEED, SWEEP_REACH, SWEEP_WOBBLE } from './sweep.js?v=v30.57.0-154e1b3';
+import { BODYWEAR } from './bodywear.js?v=v30.57.0-154e1b3';
+import { WEAR_MODES, WEAR_BODY, WEAR_REST } from './act-wear.js?v=v30.57.0-154e1b3';
 
 let ID = 0;
 export let REACH = 0.8;             // 몸을 숙였을 때 부리 끝이 땅에 닿는 가로 거리 (k 배수) — 그림에서 다시 잰다
@@ -130,8 +130,9 @@ export function setKiwiSleep(img) {
 //  (켠 직후 키위들이 숲에서 걸어 나오는 몇 초 동안 초당 11장. 필터를 빼면 55장). 사파리는 이 필터를 오랫동안 지원하지 않았다.
 //  → 키위 한 마리를 작은 캔버스에 그대로 그리고, 검정을 (1 − 밝기)만큼 얹어(source-atop) 어둡게 한 뒤 한 번에 붙인다.
 //    밝기 필터는 색에 밝기를 곱하는 것이고 겹쳐 그리기도 곱셈과 덧셈뿐이라 결과가 같다 (반올림으로 색 한 단계까지 다를 수 있다).
-//  상자: 발밑(x, y − 뛴 높이)에서 옆으로 · 위로 · 아래로 (k 배수). 가장 크게 뻗는 것(콕 찍을 때 기운 그림 틀)이 1.39 · 1.50 · 0.68 이었다
-export const DIM_BOX = [1.6, 1.75, 0.85];
+//  상자: 발밑(x, y − 뛴 높이)에서 옆으로 · 위로 · 아래로 (k 배수). 동작 80가지와 쉬기 · 콕 · 잠을 옷 163벌로 27만 번 그려 잰 가장 큰 값이
+//  옆 1.39(콕 찍을 때 기운 그림 틀) · 위 1.72(기뻐 뛰기 + 사슴뿔) · 아래 0.68 이다. 더 높은 머리 장식이 생기면 위를 다시 잰다 (test/canvas-filter.test.mjs)
+export const DIM_BOX = [1.6, 1.95, 0.85];
 const DIM_MAX = 1024;   // 이보다 큰 상자(아주 크게 찍는 그림)는 예전처럼 필터로 그린다
 const DIM = { cv: null, c: null };
 function dimBegin(ctx, kw, b) {

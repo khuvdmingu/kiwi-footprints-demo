@@ -10,7 +10,7 @@
 //    files.json 이 없으면(개발 중·옛 배포) 예전처럼 버전 저장소에 넣는다.
 //  - 새 버전을 올린 뒤 처음 열 때는 화면이 새 버전이고 워커는 아직 옛 버전이다. 그래서 주소의 꼬리표(?v=)가 가리키는
 //    버전의 목록을 보고 찾는다 — 옛 목록으로 찾으면 새 코드가 옛 그림을 받는다.
-const VERSION = 'v30.56.0-99fcbd8';
+const VERSION = 'v30.57.0-154e1b3';
 const CACHE = 'kiwi-footprints-' + VERSION, ASSETS = 'kiwi-footprints-assets', LIST = './files.json';
 
 // 그 버전의 지문 목록. 이 버전 것은 설치할 때 받아 저장소에 넣어 둔다(워커가 다시 켜지면 거기서 읽고, 못 넣었으면 다시 받는다)
